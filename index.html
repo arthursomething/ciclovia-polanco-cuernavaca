@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Vía Cuernavaca · Soumaya → El Sifón</title>
+  <meta name="description" content="Ciclovía del antiguo Ferrocarril México–Cuernavaca, tramo a tramo: dónde entrar, altimetría, denuncias y clima de los próximos 5 días.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800&family=JetBrains+Mono:wght@500;700&display=swap">
+</head>
+<body>
+  <aside>
+    <header>
+      <div class="eyebrow">Antiguo Ferrocarril México–Cuernavaca</div>
+      <h1>Ciclovía de Soumaya a El Sifón</h1>
+      <div class="stats">
+        <div class="stat"><b id="s-km"></b><span>km</span></div>
+        <div class="stat"><b id="s-up"></b><span>m de subida</span></div>
+        <div class="stat"><b id="s-top"></b><span>m altitud final</span></div>
+        <div class="stat"><b id="s-unc"></b><span>tramos confusos</span></div>
+      </div>
+      <button class="today" id="wx-today" type="button" hidden></button>
+    </header>
+    <nav role="tablist" aria-label="Secciones">
+      <button role="tab" aria-selected="true" aria-controls="tab-tramos" data-tab="tramos">Tramo a tramo</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-entrar" data-tab="entrar">Dónde entrar</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-clima" data-tab="clima">Clima</button>
+      <button role="tab" aria-selected="false" aria-controls="tab-perfil" data-tab="perfil">Perfil y riesgo</button>
+    </nav>
+
+    <section class="tab" id="tab-tramos" role="tabpanel">
+      <div class="legend">
+        <span><i style="background:#e8590c"></i>Ciclovía marcada</span>
+        <span><i style="background:#c92a2a"></i>Por calle, banqueta o sin marcar</span>
+        <span><i style="background:#e8590c;opacity:.45"></i>Extensión a La Cima</span>
+        <span><i style="background:#000;outline:1px solid var(--muted)"></i>Casas sobre la vía</span>
+        <span><i style="background:repeating-linear-gradient(90deg,#5c636a 0 6px,transparent 6px 10px)"></i>Rodeo por calle</span>
+      </div>
+      <p class="note">Toca cualquier punto para centrar el mapa. "Calle" abre Street View en ese punto; "Mapillary" abre fotos tomadas por ciclistas.</p>
+      <div id="list-tramos"></div>
+    </section>
+
+    <section class="tab" id="tab-entrar" role="tabpanel" hidden>
+      <div class="near">
+        <b>Toca el mapa donde estás</b> (o usa tu ubicación) y te digo por qué calles conectar con la ruta.
+        <div class="links"><button class="btn primary" id="btn-gps" type="button">Usar mi ubicación</button></div>
+        <div id="near-out"></div>
+      </div>
+      <div class="row">
+        <label for="f-kind">Mostrar</label>
+        <select id="f-kind">
+          <option value="avenida">Cruces de avenidas</option>
+          <option value="calle">Entradas por calle</option>
+          <option value="peatonal">Andadores y escaleras</option>
+          <option value="puente">Puentes ciclistas</option>
+          <option value="barrera">Bolardos y rejas</option>
+        </select>
+        <input id="f-q" type="search" placeholder="Buscar calle…" aria-label="Buscar calle">
+      </div>
+      <div id="list-entrar"></div>
+    </section>
+
+    <section class="tab" id="tab-clima" role="tabpanel" hidden>
+      <p class="note">Pronóstico de hoy y los 4 días siguientes en los dos extremos de la ruta. El Sifón está 660 m más arriba que Polanco: casi siempre hace más frío y llueve antes.</p>
+      <div id="wx-out" aria-live="polite"></div>
+    </section>
+
+    <section class="tab" id="tab-perfil" role="tabpanel" hidden>
+      <h2>Altimetría</h2>
+      <canvas id="c-prof" aria-label="Perfil de elevación"></canvas>
+      <p class="note">Suavizada a 500 m. Desde el km 13 la subida es casi continua (2 a 4 %), con la rampa más fuerte cerca del km 31.</p>
+      <h2>Denuncias cerca del trazo</h2>
+      <canvas id="c-crime" aria-label="Denuncias por medio kilómetro"></canvas>
+      <p class="note">Carpetas de investigación de la FGJ CDMX (2023–2024) a menos de 150 m de la ruta, cada 500 m: robo a transeúnte, robo de objetos, robo de bicicleta, lesiones, abuso sexual y homicidio. Pocas denuncias en la zona rural no equivale a seguridad: también hay menos gente que denuncie.</p>
+      <div id="list-crime"></div>
+      <h2>Descargas</h2>
+      <div class="links">
+        <a class="btn" href="descargas/ciclovia-cuernavaca-soumaya-sifon.gpx" download>Ruta (GPX)</a>
+        <a class="btn" href="descargas/ciclovia-cuernavaca-capas.kml" download>Capas (KML)</a>
+      </div>
+    </section>
+
+    <footer>Datos: © colaboradores de OpenStreetMap (ODbL) · elevación y clima Open-Meteo · FGJ CDMX datos abiertos. Trazo generado en octubre de 2026.</footer>
+  </aside>
+  <div id="map" aria-label="Mapa de la ruta"></div>
+  <script type="module" src="/src/main.ts"></script>
+</body>
+</html>
