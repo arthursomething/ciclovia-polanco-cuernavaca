@@ -159,18 +159,15 @@ function render(fc: Forecast[]) {
 
   // Resumen de hoy en el encabezado
   const [s, e] = fc;
-  const chip = $<HTMLButtonElement>('#wx-today');
   const rain = Math.max(s.daily.precipitation_probability_max[0] ?? 0, e.daily.precipitation_probability_max[0] ?? 0);
-  chip.innerHTML = `<span class="lbl">Hoy</span>` +
-    `<span class="v">Polanco<b>${r0(s.daily.temperature_2m_max[0])}°</b></span>` +
-    `<span class="v">El Sifón<b>${r0(e.daily.temperature_2m_max[0])}°</b></span>` +
-    `<span class="v">Lluvia<b>${r0(rain)}%</b></span>` +
-    '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>';
-  chip.setAttribute('aria-label', 'Ver el pronóstico de 5 días');
-  chip.hidden = false;
+  $('#wx-today').innerHTML =
+    `<span class="v">Polanco <b>${r0(s.daily.temperature_2m_max[0])}°</b></span>` +
+    `<span class="v">Sifón <b>${r0(e.daily.temperature_2m_max[0])}°</b></span>` +
+    `<span class="v"><b>${r0(rain)}%</b> lluvia</span>`;
 }
 
 function renderError(err: unknown) {
+  $('#wx-today').innerHTML = '<span class="v">Sin pronóstico</span>';
   $('#wx-out').innerHTML = `<div class="wx-err"><b>No pude cargar el pronóstico.</b><p class="note">${err instanceof Error ? err.message : 'Sin conexión'}.</p><button class="btn" id="wx-retry" type="button">Reintentar</button></div>`;
   $('#wx-retry').addEventListener('click', loadWeather);
 }

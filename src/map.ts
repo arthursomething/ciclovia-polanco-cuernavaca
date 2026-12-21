@@ -101,7 +101,8 @@ const barrierL = L.layerGroup(D.barriers.map((b) => L.circleMarker([b.lat, b.lon
 
 const maxC = Math.max(...D.crime.map((c) => c.total));
 export const crimeL = L.layerGroup(D.crime.filter((c) => c.total > 0).map((c) =>
-  L.circle(c.pt, { radius: 120 + (230 * c.total) / maxC, stroke: false, fillColor: C.red, fillOpacity: 0.06 + (0.3 * c.total) / maxC })
+  // Tamaño en píxeles (no en metros) para que se lea igual en vista general y de cerca
+  L.circleMarker(c.pt, { radius: 4 + (14 * Math.sqrt(c.total / maxC)), stroke: false, fillColor: C.red, fillOpacity: 0.12 + (0.4 * c.total) / maxC })
     .bindPopup(`<h4>${c.total} denuncias (2023–2024)</h4><div class="kv">km ${c.km0.toFixed(1)}–${c.km1.toFixed(1)} · ${c.violent} con violencia · ${c.night} de noche${c.bike ? ' · ' + c.bike + ' robo de bici' : ''}</div>`)));
 
 L.control.layers(
@@ -123,6 +124,14 @@ const panelOffset = () => {
 };
 map.fitBounds(L.latLngBounds(D.path), { paddingTopLeft: [panelOffset() + 24, 24], paddingBottomRight: [24, 24] });
 syncDetail();
+
+// Punto que sigue al cursor sobre el perfil de elevación
+const hoverM = L.circleMarker([0, 0], { radius: 6, color: C.surface, weight: 2.5, fillColor: C.ink, fillOpacity: 1, interactive: false });
+export function hoverPoint(p: LatLon | null) {
+  if (!p) { map.removeLayer(hoverM); return; }
+  hoverM.setLatLng(p);
+  if (!map.hasLayer(hoverM)) hoverM.addTo(map);
+}
 
 // Anillo que marca el punto al que se acercó el mapa desde una tarjeta
 let focusRing: L.Marker | null = null;

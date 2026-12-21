@@ -22,16 +22,41 @@
         <div class="stat"><b id="s-top"></b><span>m altitud final</span></div>
         <div class="stat"><b id="s-unc"></b><span>tramos confusos</span></div>
       </div>
-      <button class="today" id="wx-today" type="button" hidden></button>
-    </header>
-    <nav role="tablist" aria-label="Secciones">
-      <button role="tab" aria-selected="true" aria-controls="tab-tramos" data-tab="tramos">Tramo a tramo</button>
-      <button role="tab" aria-selected="false" aria-controls="tab-entrar" data-tab="entrar">Dónde entrar</button>
-      <button role="tab" aria-selected="false" aria-controls="tab-clima" data-tab="clima">Clima</button>
-      <button role="tab" aria-selected="false" aria-controls="tab-perfil" data-tab="perfil">Perfil y riesgo</button>
-    </nav>
 
-    <section class="tab" id="tab-tramos" role="tabpanel">
+      <!-- Resúmenes que abren su vista de detalle -->
+      <div class="summary">
+        <button class="sum-row" type="button" data-open="clima" aria-label="Ver el pronóstico de 5 días">
+          <span class="lbl">Clima</span>
+          <span class="sum-body" id="wx-today"><span class="v">Cargando pronóstico…</span></span>
+          <svg class="chev" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+        </button>
+        <button class="sum-row" type="button" data-open="riesgo" aria-label="Ver denuncias cerca de la ruta">
+          <span class="lbl">Riesgo</span>
+          <span class="sum-body" id="risk-sum"></span>
+          <svg class="chev" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <nav role="tablist" aria-label="Secciones" id="tabs">
+      <button role="tab" aria-selected="true" aria-controls="view-ruta" data-view="ruta">Ruta</button>
+      <button role="tab" aria-selected="false" aria-controls="view-entrar" data-view="entrar">Dónde entrar</button>
+    </nav>
+    <div class="subnav" id="subnav" hidden>
+      <button class="back" type="button" id="btn-back">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>
+        Volver
+      </button>
+      <span class="subtitle" id="subtitle"></span>
+    </div>
+
+    <!-- Ruta: perfil + tramo a tramo -->
+    <section class="tab" id="view-ruta" role="tabpanel">
+      <div class="profile">
+        <canvas id="c-prof" role="img" aria-label="Perfil de elevación de la ruta"></canvas>
+        <p class="note">Altitud por kilómetro. Toca el perfil para ir a ese punto del mapa.</p>
+      </div>
+      <h2>Tramo a tramo</h2>
       <div class="legend">
         <span><i class="sw-route"></i>Ciclovía marcada</span>
         <span><i class="sw-unclear"></i>Sin marcar o por calle</span>
@@ -39,11 +64,16 @@
         <span><i class="sw-alt"></i>Rodeo por calle</span>
         <span><i class="sw-ext"></i>Extensión a La Cima</span>
       </div>
-      <p class="note">Toca un punto para acercar el mapa. Para ver cómo está el lugar, cambia a la capa Satélite.</p>
       <div id="list-tramos"></div>
+      <h2>Descargas</h2>
+      <div class="links">
+        <a class="btn" href="descargas/ciclovia-cuernavaca-soumaya-sifon.gpx" download>Ruta (GPX)</a>
+        <a class="btn" href="descargas/ciclovia-cuernavaca-capas.kml" download>Capas (KML)</a>
+      </div>
     </section>
 
-    <section class="tab" id="tab-entrar" role="tabpanel" hidden>
+    <!-- Dónde entrar -->
+    <section class="tab" id="view-entrar" role="tabpanel" hidden>
       <div class="near">
         <b>Toca el mapa donde estás</b> o usa tu ubicación para ver por qué calles llegar a la ruta.
         <div class="links"><button class="btn primary" id="btn-gps" type="button">Usar mi ubicación</button></div>
@@ -63,24 +93,20 @@
       <div id="list-entrar"></div>
     </section>
 
-    <section class="tab" id="tab-clima" role="tabpanel" hidden>
+    <!-- Detalle: clima -->
+    <section class="tab" id="view-clima" hidden>
       <p class="note">Hoy y los 4 días siguientes en los dos extremos de la ruta. El Sifón está 660 m más arriba que Polanco: casi siempre hace más frío y llueve antes.</p>
       <div id="wx-out" aria-live="polite"></div>
     </section>
 
-    <section class="tab" id="tab-perfil" role="tabpanel" hidden>
-      <h2>Altimetría</h2>
-      <canvas id="c-prof" aria-label="Perfil de elevación"></canvas>
-      <p class="note">Metros sobre el nivel del mar por kilómetro. Desde el km 13 la subida es casi continua (2 a 4 %), con la rampa más fuerte cerca del km 31. Bandas rojas: tramos confusos.</p>
-      <h2>Denuncias cerca del trazo</h2>
-      <canvas id="c-crime" aria-label="Denuncias por medio kilómetro"></canvas>
-      <p class="note">Carpetas de investigación de la FGJ CDMX (2023–2024) a menos de 150 m de la ruta, cada 500 m: robo a transeúnte, robo de objetos, robo de bicicleta, lesiones, abuso sexual y homicidio. Pocas denuncias en la zona rural no equivale a seguridad: también hay menos gente que denuncie.</p>
+    <!-- Detalle: riesgo -->
+    <section class="tab" id="view-riesgo" hidden>
+      <div class="risk-stats" id="risk-stats"></div>
+      <h2>Denuncias cada 500 m</h2>
+      <canvas id="c-crime" role="img" aria-label="Denuncias por medio kilómetro"></canvas>
+      <p class="note">Carpetas de investigación de la FGJ CDMX (2023–2024) a menos de 150 m de la ruta: robo a transeúnte, robo de objetos, robo de bicicleta, lesiones, abuso sexual y homicidio. Rojo sólido: con violencia. Pocas denuncias en la zona rural no equivale a seguridad: también hay menos gente que denuncie.</p>
+      <h2>Tramos con más denuncias</h2>
       <div id="list-crime"></div>
-      <h2>Descargas</h2>
-      <div class="links">
-        <a class="btn" href="descargas/ciclovia-cuernavaca-soumaya-sifon.gpx" download>Ruta (GPX)</a>
-        <a class="btn" href="descargas/ciclovia-cuernavaca-capas.kml" download>Capas (KML)</a>
-      </div>
     </section>
 
     <footer>© OpenStreetMap (ODbL) · Open-Meteo · FGJ CDMX. Trazo de octubre de 2026.</footer>

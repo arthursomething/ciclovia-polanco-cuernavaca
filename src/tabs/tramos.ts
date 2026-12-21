@@ -34,11 +34,6 @@ export function renderTramos() {
 
   D.bridges.filter((b) => b.len >= 60).forEach((b) => events.push({ km: b.km, lat: b.pt[0], lon: b.pt[1], title: 'Puente ciclista', tags: [['t-ok', `${b.len} m`]], body: '' }));
 
-  [...D.crime].sort((a, b) => b.total - a.total).slice(0, 6).forEach((c) => events.push({
-    km: c.km0, lat: c.pt[0], lon: c.pt[1], title: 'Zona con más denuncias', tags: [['t-warn', `${c.total} en 2 años`]],
-    body: `${c.violent} con violencia, ${c.night} de noche, sobre todo robo a transeúnte y de objetos.`,
-  }));
-
   D.invasions.forEach((z) => {
     const c = z.seg[Math.floor(z.seg.length / 2)];
     const span = z.km1 - z.km0;
