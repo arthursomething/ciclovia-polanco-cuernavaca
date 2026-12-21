@@ -36,4 +36,4 @@ public/descargas/   ruta en GPX y capas en KML
 - Elevación y clima: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). El pronóstico no necesita API key.
 - Denuncias: carpetas de investigación de la FGJ CDMX, [datos abiertos](https://datos.cdmx.gob.mx/), 2023–2024.
 
-OpenStreetMap no tiene todas las construcciones ni todos los cambios recientes en la vía: confirma con la capa satelital o con las fotos de Mapillary antes de salir.
+OpenStreetMap no tiene todas las construcciones ni todos los cambios recientes en la vía: confirma con la capa satelital antes de salir.

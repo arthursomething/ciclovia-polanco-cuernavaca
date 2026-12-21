@@ -1,7 +1,7 @@
 import L from 'leaflet';
 import { D, type LatLon } from '../data';
 import { flyTo, map } from '../map';
-import { $, barrierES, bindItems, crossingES, dist, linkRow, post } from '../ui';
+import { $, barrierES, bindItems, crossingES, dist, post } from '../ui';
 
 interface Row { km: number; lat: number; lon: number; name: string; sub: string }
 
@@ -24,7 +24,7 @@ function listEntradas() {
 
   const box = $('#list-entrar');
   box.innerHTML = rows.length
-    ? rows.map((r) => `<div class="item" tabindex="0" data-la="${r.lat}" data-lo="${r.lon}">${post(r.km)}<div><h3>${r.name}</h3>${r.sub ? `<p>${r.sub}</p>` : ''}${linkRow(r.lat, r.lon)}</div></div>`).join('')
+    ? rows.map((r) => `<div class="item" tabindex="0" data-la="${r.lat}" data-lo="${r.lon}">${post(r.km)}<div><h3>${r.name}</h3>${r.sub ? `<p>${r.sub}</p>` : ''}</div></div>`).join('')
     : '<p class="note">Nada con ese nombre.</p>';
   bindItems(box, (el) => flyTo(+el.dataset.la!, +el.dataset.lo!));
 }
@@ -50,7 +50,7 @@ function nearest(p: LatLon) {
   const box = $('#near-out');
   box.innerHTML = `<p class="note" style="margin-top:10px">Estás a ${bestRoute < 1000 ? Math.round(bestRoute) + ' m' : (bestRoute / 1000).toFixed(1) + ' km'} en línea recta de la ruta. Entradas más cercanas:</p>` +
     out.map((o) => `<div class="item" tabindex="0" data-la="${o.lat}" data-lo="${o.lon}">${post(o.km)}<div><h3>${o.name || (o.kind === 'escaleras' ? 'Escaleras' : o.kind === 'peatonal' ? 'Andador' : 'Calle sin nombre')}</h3>` +
-      `<p>${Math.round(o.d)} m en línea recta · ${o.kind}</p>${linkRow(o.lat, o.lon)}</div></div>`).join('') +
+      `<p>${Math.round(o.d)} m en línea recta · ${o.kind}</p></div></div>`).join('') +
     '<p class="note">Distancia en línea recta: si hay una avenida grande en medio, busca un puente o un cruce con semáforo en la lista de arriba.</p>';
   bindItems(box, (el) => flyTo(+el.dataset.la!, +el.dataset.lo!));
 }

@@ -1,7 +1,7 @@
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { D, type LatLon } from './data';
-import { barrierES, crossingES, fmtL, linkRow } from './ui';
+import { barrierES, crossingES, fmtL } from './ui';
 
 export const SIG = '#e8590c';
 export const WARN = '#c92a2a';
@@ -65,20 +65,20 @@ const dot = (pt: LatLon, radius: number, fill: string, extra: L.CircleMarkerOpti
   L.circleMarker(pt, { radius, color: '#fff', weight: 2, fillColor: fill, fillOpacity: 1, ...extra });
 
 const crossL = L.layerGroup(D.crossings.filter((c) => c.major).map((c) => dot([c.lat, c.lon], 7, '#f08c00')
-  .bindPopup(`<h4>Cruce: ${c.street || 'avenida'}</h4><div class="kv">km ${c.km} · ${crossingES(c.crossing)}</div>${linkRow(c.lat, c.lon)}`)));
+  .bindPopup(`<h4>Cruce: ${c.street || 'avenida'}</h4><div class="kv">km ${c.km} · ${crossingES(c.crossing)}</div>`)));
 crossL.addTo(map);
 
 const bridgeL = L.layerGroup(D.bridges.map((b) => dot(b.pt, 6, '#1c7ed6')
-  .bindPopup(`<h4>Puente ciclista</h4><div class="kv">km ${b.km} · ${b.len} m</div>${linkRow(b.pt[0], b.pt[1])}`)));
+  .bindPopup(`<h4>Puente ciclista</h4><div class="kv">km ${b.km} · ${b.len} m</div>`)));
 bridgeL.addTo(map);
 
 const houseL = L.layerGroup(D.houses.map((h) => L.circleMarker([h.lat, h.lon], { radius: h.dist <= 8 ? 5 : 3.5, color: WARN, weight: 1, fillColor: WARN, fillOpacity: h.dist <= 8 ? 0.9 : 0.45 })
-  .bindPopup(`<h4>Construcción a ${h.dist} m del trazo</h4><div class="kv">km ${h.km}${h.type && h.type !== 'construcción' ? ' · ' + h.type : ''}</div>${linkRow(h.lat, h.lon)}`)));
+  .bindPopup(`<h4>Construcción a ${h.dist} m del trazo</h4><div class="kv">km ${h.km}${h.type && h.type !== 'construcción' ? ' · ' + h.type : ''}</div>`)));
 houseL.addTo(map);
 
 export const entryL = L.layerGroup(D.entries.filter((e) => e.kind === 'calle' || e.kind === 'avenida').map((e) =>
   L.circleMarker([e.lat, e.lon], { radius: 3.5, color: '#2b8a3e', weight: 1, fillColor: '#2b8a3e', fillOpacity: 0.9 })
-    .bindPopup(`<h4>Entrada: ${e.name || 'calle sin nombre'}</h4><div class="kv">km ${e.km}</div>${linkRow(e.lat, e.lon)}`)));
+    .bindPopup(`<h4>Entrada: ${e.name || 'calle sin nombre'}</h4><div class="kv">km ${e.km}</div>`)));
 
 const barrierL = L.layerGroup(D.barriers.map((b) => L.circleMarker([b.lat, b.lon], { radius: 3, color: '#495057', weight: 1, fillColor: '#adb5bd', fillOpacity: 1 })
   .bindPopup(`<h4>${barrierES(b.barrier)}</h4><div class="kv">km ${b.km}</div>`)));
@@ -100,4 +100,17 @@ L.control.layers(
 L.control.scale({ imperial: false }).addTo(map);
 map.fitBounds(L.latLngBounds(D.path), { padding: [20, 20] });
 
-export function flyTo(la: number, lo: number, z = 18) { map.flyTo([la, lo], z, { duration: 0.6 }); }
+// Anillo que marca el punto al que se acercó el mapa desde una tarjeta
+let focusRing: L.Marker | null = null;
+let focusTimer = 0;
+
+export function flyTo(la: number, lo: number, z = 18) {
+  map.flyTo([la, lo], z, { duration: 0.6 });
+  if (focusRing) map.removeLayer(focusRing);
+  clearTimeout(focusTimer);
+  focusRing = L.marker([la, lo], {
+    icon: L.divIcon({ className: '', html: '<span class="focus-ring"></span>', iconSize: [0, 0] }),
+    interactive: false, keyboard: false, zIndexOffset: 1000,
+  }).addTo(map);
+  focusTimer = window.setTimeout(() => { if (focusRing) { map.removeLayer(focusRing); focusRing = null; } }, 4000);
+}
