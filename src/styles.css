@@ -24,7 +24,6 @@
   --ease: cubic-bezier(.16, 1, .3, 1);
 
   --f-ui: "Geist", "SF Pro Text", "Helvetica Neue", system-ui, sans-serif;
-  --f-serif: "Newsreader", "Iowan Old Style", Georgia, serif;
   --f-mono: "Geist Mono", "SF Mono", ui-monospace, Menlo, monospace;
   --panel-w: 384px;
   --gap: 12px;
@@ -70,7 +69,7 @@ aside {
 header { padding: 22px 22px 18px; }
 .eyebrow { font: 500 10.5px/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 h1 {
-  font: 400 28px/1.1 var(--f-serif); letter-spacing: -.02em; color: var(--ink);
+  font: 600 24px/1.15 var(--f-ui); letter-spacing: -.035em; color: var(--ink);
   margin: 10px 0 18px; text-wrap: balance;
 }
 .stats { display: grid; grid-template-columns: repeat(4, 1fr); border-top: 1px solid var(--line); }
@@ -181,7 +180,7 @@ footer { padding: 10px 22px 12px; border-top: 1px solid var(--line); font-size: 
 .wx-day { padding: 16px 0 18px; border-top: 1px solid var(--line); animation: rise .5s var(--ease) both; animation-delay: calc(var(--i, 0) * 50ms); }
 .wx-day:first-child { border-top: 0; padding-top: 4px; }
 .wx-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 12px; }
-.wx-head h3 { margin: 0; font: 400 19px/1.1 var(--f-serif); letter-spacing: -.01em; color: var(--ink); }
+.wx-head h3 { margin: 0; font: 600 16px/1.2 var(--f-ui); letter-spacing: -.02em; color: var(--ink); }
 .wx-head .date { font: 11.5px var(--f-mono); color: var(--muted); }
 .wx-head .tag { margin-left: auto; align-self: center; }
 .wx-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
@@ -259,7 +258,7 @@ footer { padding: 10px 22px 12px; border-top: 1px solid var(--line); font-size: 
   nav { position: sticky; top: 0; z-index: 2; background: var(--surface); }
   .tab { overflow: visible; }
   header { padding: 14px 16px 12px; }
-  h1 { font-size: 22px; margin: 6px 0 12px; }
+  h1 { font-size: 20px; margin: 6px 0 12px; }
   .stat { padding-top: 10px; }
   .stat b { font-size: 15px; }
   .today { margin-top: 12px; padding: 8px 10px; gap: 10px; }
