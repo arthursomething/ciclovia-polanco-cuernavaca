@@ -86,7 +86,7 @@ function dayLabel(iso: string, i: number) {
 }
 
 const r0 = (n: number) => Math.round(n);
-const pct = (n: number | null | undefined) => (n == null ? '–' : `${r0(n)} %`);
+const pct = (n: number | null | undefined) => (n == null ? '–' : `${r0(n)}%`);
 
 /** Primera hora de luz (6–19 h) con probabilidad de lluvia ≥ 40 %. */
 function rainFrom(h: Hourly, day: string) {
@@ -100,7 +100,7 @@ function rainFrom(h: Hourly, day: string) {
 
 function hourBars(h: Hourly, day: string) {
   const vals = h.time.map((t, i) => (t.startsWith(day) ? h.precipitation_probability[i] ?? 0 : null)).filter((v): v is number => v !== null);
-  return `<div class="wx-bars" role="img" aria-label="Probabilidad de lluvia por hora">${vals.map((v, i) => `<i style="height:${Math.max(4, v)}%" title="${i} h · ${v} %"></i>`).join('')}</div>` +
+  return `<div class="wx-bars" role="img" aria-label="Probabilidad de lluvia por hora">${vals.map((v, i) => `<i style="height:${Math.max(5, v)}%;opacity:${(0.18 + 0.82 * v / 100).toFixed(2)}" title="${i} h · ${v}%"></i>`).join('')}</div>` +
     '<div class="wx-axis"><span>0 h</span><span>6</span><span>12</span><span>18</span><span>23</span></div>';
 }
 
@@ -135,10 +135,10 @@ function renderPoint(f: Forecast, p: (typeof POINTS)[number], i: number) {
   const d = f.daily;
   return `<div class="wx-pt">
     <div class="where">${p.name} · ${p.ele.toLocaleString('es-MX')} m</div>
+    <div class="temp">${r0(d.temperature_2m_max[i])}° <span>${r0(d.temperature_2m_min[i])}°</span></div>
     <div class="sky">${sky(d.weather_code[i])}</div>
-    <div class="temp">${r0(d.temperature_2m_max[i])}° <span>/ ${r0(d.temperature_2m_min[i])}°</span></div>
     <div class="kv">Lluvia ${pct(d.precipitation_probability_max[i])}${d.precipitation_sum[i] >= 0.1 ? ` · ${d.precipitation_sum[i].toFixed(1)} mm` : ''}</div>
-    <div class="kv">Viento ${r0(d.wind_speed_10m_max[i])} km/h · ráfagas ${r0(d.wind_gusts_10m_max[i])}</div>
+    <div class="kv" title="Viento sostenido – ráfagas">Viento ${r0(d.wind_speed_10m_max[i])}–${r0(d.wind_gusts_10m_max[i])} km/h</div>
     ${hourBars(f.hourly, d.time[i])}
   </div>`;
 }
@@ -149,19 +149,24 @@ function render(fc: Forecast[]) {
     const { name, date } = dayLabel(day, i);
     const [cls, txt] = verdict(fc, i);
     const t = tips(fc, i);
-    return `<article class="wx-day">
+    return `<article class="wx-day" style="--i:${i}">
       <div class="wx-head"><h3>${name}</h3><span class="date">${date}</span><span class="tag ${cls}">${txt}</span></div>
       <div class="wx-grid">${POINTS.map((p, k) => renderPoint(fc[k], p, i)).join('')}</div>
       ${t.map((x) => `<p class="wx-tip">${x}</p>`).join('')}
     </article>`;
   }).join('') +
-    `<p class="note">Barras azules: probabilidad de lluvia por hora. Pronóstico de <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, consultado el ${new Date().toLocaleString('es-MX', { timeZone: TZ, dateStyle: 'long', timeStyle: 'short' })}.</p>`;
+    `<p class="note" style="margin-top:8px">Barras: probabilidad de lluvia por hora. Pronóstico de <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, consultado el ${new Date().toLocaleString('es-MX', { timeZone: TZ, dateStyle: 'long', timeStyle: 'short' })}.</p>`;
 
   // Resumen de hoy en el encabezado
   const [s, e] = fc;
   const chip = $<HTMLButtonElement>('#wx-today');
   const rain = Math.max(s.daily.precipitation_probability_max[0] ?? 0, e.daily.precipitation_probability_max[0] ?? 0);
-  chip.innerHTML = `<span>Hoy</span> <span>Polanco <b>${r0(s.daily.temperature_2m_max[0])}°</b></span> <span>El Sifón <b>${r0(e.daily.temperature_2m_max[0])}°</b></span> <span>lluvia <b>${r0(rain)} %</b></span><span class="go">5 días →</span>`;
+  chip.innerHTML = `<span class="lbl">Hoy</span>` +
+    `<span class="v">Polanco<b>${r0(s.daily.temperature_2m_max[0])}°</b></span>` +
+    `<span class="v">El Sifón<b>${r0(e.daily.temperature_2m_max[0])}°</b></span>` +
+    `<span class="v">Lluvia<b>${r0(rain)}%</b></span>` +
+    '<svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>';
+  chip.setAttribute('aria-label', 'Ver el pronóstico de 5 días');
   chip.hidden = false;
 }
 

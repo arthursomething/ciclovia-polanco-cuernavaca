@@ -1,6 +1,6 @@
 import { D } from '../data';
 import { flyTo } from '../map';
-import { $, bindItems, crossingES, fmtL, post } from '../ui';
+import { $, bindItems, crossingES, fmtL, post, tags } from '../ui';
 
 interface RouteEvent { km: number; lat: number; lon: number; zoom?: number; title: string; tags: [string, string][]; body: string }
 
@@ -53,6 +53,6 @@ export function renderTramos() {
   const box = $('#list-tramos');
   box.innerHTML = events.map((e, i) =>
     `<div class="item" tabindex="0" data-i="${i}">${post(e.km)}<div><h3>${e.title}</h3>${e.body ? `<p>${e.body}</p>` : ''}` +
-    `${e.tags.map((t) => `<span class="tag ${t[0]}">${t[1]}</span>`).join('')}</div></div>`).join('');
+    `${tags(e.tags)}</div></div>`).join('');
   bindItems(box, (el) => { const e = events[+el.dataset.i!]; flyTo(e.lat, e.lon, e.zoom || 18); });
 }

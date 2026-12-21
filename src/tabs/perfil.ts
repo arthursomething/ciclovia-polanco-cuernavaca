@@ -1,6 +1,6 @@
 import { D } from '../data';
-import { crimeL, flyTo, map, SIG } from '../map';
-import { $, bindItems, post } from '../ui';
+import { crimeL, flyTo, map } from '../map';
+import { $, bindItems, cssVar, post } from '../ui';
 
 function setup(cv: HTMLCanvasElement): [CanvasRenderingContext2D, number, number] {
   const r = cv.getBoundingClientRect();
@@ -12,39 +12,62 @@ function setup(cv: HTMLCanvasElement): [CanvasRenderingContext2D, number, number
   return [c, r.width, r.height];
 }
 
+const L_PAD = 34, R_PAD = 4;
+
+/** Rejilla horizontal punteada y etiquetas de ejes, en el estilo del resto de la interfaz. */
+function grid(c: CanvasRenderingContext2D, w: number, h: number, ys: number[], yOf: (v: number) => number, xOf: (km: number) => number) {
+  const faint = cssVar('--faint'), line = cssVar('--line');
+  c.font = '10px "Geist Mono", ui-monospace, monospace';
+  c.textBaseline = 'middle';
+  c.lineWidth = 1;
+  c.setLineDash([2, 3]);
+  c.strokeStyle = line;
+  ys.forEach((v) => {
+    const y = Math.round(yOf(v)) + 0.5;
+    c.beginPath(); c.moveTo(L_PAD, y); c.lineTo(w - R_PAD, y); c.stroke();
+    c.fillStyle = faint; c.fillText(String(v), 0, y);
+  });
+  c.setLineDash([]);
+  c.textBaseline = 'alphabetic';
+  for (let k = 0; k <= 45; k += 10) { c.fillStyle = faint; c.fillText(String(k), xOf(k) - 4, h - 2); }
+}
+
 export function drawCharts() {
-  const cs = getComputedStyle(document.documentElement);
-  const ink = cs.getPropertyValue('--muted').trim();
-  const line = cs.getPropertyValue('--line').trim();
+  const accent = cssVar('--accent'), red = cssVar('--red');
 
   // Perfil de elevación, suavizado con media móvil de 5 puntos
   let [c, w, h] = setup($<HTMLCanvasElement>('#c-prof'));
   const e = D.profile.map((p) => p.ele);
   const sm = e.map((_, i) => { const s = e.slice(Math.max(0, i - 2), i + 3); return s.reduce((a, b) => a + b) / s.length; });
   const lo = 2200, hi = 3000;
-  const X = (km: number) => 36 + ((w - 44) * km) / D.total_km;
-  const Y = (v: number) => 10 + (h - 34) * (1 - (v - lo) / (hi - lo));
-  c.font = '11px JetBrains Mono, monospace'; c.fillStyle = ink; c.strokeStyle = line; c.lineWidth = 1;
-  for (let v = lo; v <= hi; v += 200) { c.beginPath(); c.moveTo(36, Y(v)); c.lineTo(w - 8, Y(v)); c.stroke(); c.fillText(String(v), 0, Y(v) + 4); }
-  for (let k = 0; k <= 45; k += 5) c.fillText(String(k), X(k) - 6, h - 6);
-  const trace = () => { c.beginPath(); sm.forEach((v, i) => { const x = X(D.profile[i].km), y = Y(v); if (i) c.lineTo(x, y); else c.moveTo(x, y); }); };
-  trace(); c.lineTo(X(D.total_km), Y(lo)); c.lineTo(X(0), Y(lo)); c.closePath(); c.fillStyle = 'rgba(232,89,12,.18)'; c.fill();
-  trace(); c.strokeStyle = SIG; c.lineWidth = 2.2; c.stroke();
-  D.unclear.forEach((u) => { c.fillStyle = 'rgba(201,42,42,.18)'; c.fillRect(X(u.km0), 10, Math.max(2, X(u.km1) - X(u.km0)), h - 34); });
+  const X = (km: number) => L_PAD + ((w - L_PAD - R_PAD) * km) / D.total_km;
+  const Y = (v: number) => 6 + (h - 24) * (1 - (v - lo) / (hi - lo));
 
-  // Denuncias por medio kilómetro (total y, encima, con violencia)
+  // Tramos confusos como bandas suaves detrás de la curva
+  c.fillStyle = red; c.globalAlpha = 0.08;
+  D.unclear.forEach((u) => c.fillRect(X(u.km0), 6, Math.max(2, X(u.km1) - X(u.km0)), h - 24));
+  c.globalAlpha = 1;
+  grid(c, w, h, [2200, 2400, 2600, 2800, 3000], Y, X);
+
+  const trace = () => { c.beginPath(); sm.forEach((v, i) => { const x = X(D.profile[i].km), y = Y(v); if (i) c.lineTo(x, y); else c.moveTo(x, y); }); };
+  trace(); c.lineTo(X(D.total_km), Y(lo)); c.lineTo(X(0), Y(lo)); c.closePath();
+  c.fillStyle = accent; c.globalAlpha = 0.1; c.fill(); c.globalAlpha = 1;
+  trace(); c.strokeStyle = accent; c.lineWidth = 1.75; c.lineJoin = 'round'; c.stroke();
+
+  // Denuncias por medio kilómetro: total (tenue) y con violencia (sólido)
   [c, w, h] = setup($<HTMLCanvasElement>('#c-crime'));
-  const m = Math.max(...D.crime.map((b) => b.total));
-  const Yc = (v: number) => 8 + (h - 30) * (1 - v / m);
-  const Xc = (km: number) => 36 + ((w - 44) * km) / D.total_km;
-  const bw = ((w - 44) * 0.5) / D.total_km;
-  c.font = '11px JetBrains Mono, monospace'; c.fillStyle = ink; c.strokeStyle = line; c.lineWidth = 1;
-  for (let v = 0; v <= m; v += 10) { c.beginPath(); c.moveTo(36, Yc(v)); c.lineTo(w - 8, Yc(v)); c.stroke(); c.fillText(String(v), 4, Yc(v) + 4); }
-  for (let k = 0; k <= 45; k += 5) c.fillText(String(k), Xc(k) - 6, h - 6);
+  const m = Math.ceil(Math.max(...D.crime.map((b) => b.total)) / 10) * 10;
+  const Yc = (v: number) => 6 + (h - 24) * (1 - v / m);
+  const Xc = (km: number) => L_PAD + ((w - L_PAD - R_PAD) * km) / D.total_km;
+  const bw = Math.max(1, ((w - L_PAD - R_PAD) * 0.5) / D.total_km - 1);
+  const ticks: number[] = [];
+  for (let v = 0; v <= m; v += m > 40 ? 20 : 10) ticks.push(v);
+  grid(c, w, h, ticks, Yc, Xc);
   D.crime.forEach((b) => {
-    c.fillStyle = 'rgba(201,42,42,.35)'; c.fillRect(Xc(b.km0), Yc(b.total), bw - 1, Yc(0) - Yc(b.total));
-    c.fillStyle = '#c92a2a'; c.fillRect(Xc(b.km0), Yc(b.violent), bw - 1, Yc(0) - Yc(b.violent));
+    c.fillStyle = red; c.globalAlpha = 0.22; c.fillRect(Xc(b.km0), Yc(b.total), bw, Yc(0) - Yc(b.total));
+    c.globalAlpha = 0.9; c.fillRect(Xc(b.km0), Yc(b.violent), bw, Yc(0) - Yc(b.violent));
   });
+  c.globalAlpha = 1;
 }
 
 export function initPerfil() {

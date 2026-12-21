@@ -4,7 +4,11 @@ export const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.qu
 export const fmt = (n: number) => n.toLocaleString('es-MX');
 export const fmtL = (m: number) => (m >= 1000 ? (m / 1000).toFixed(1) + ' km' : m + ' m');
 
-export const post = (km: number) => `<div class="post"><small>KM</small>${(+km).toFixed(1)}</div>`;
+export const post = (km: number) => `<div class="km"><b>${(+km).toFixed(1)}</b><span>km</span></div>`;
+export const tags = (t: [string, string][]) => (t.length ? `<div class="tags">${t.map(([c, s]) => `<span class="tag ${c}">${s}</span>`).join('')}</div>` : '');
+
+/** Lee un color de las variables CSS (para Leaflet y canvas, que no entienden var()). */
+export const cssVar = (name: string) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
 export function crossingES(c: string) {
   return ({ traffic_signals: 'con semáforo', marked: 'paso marcado', zebra: 'paso de cebra', uncontrolled: 'sin semáforo', unmarked: 'sin marcar' } as Record<string, string>)[c] || 'tipo de cruce sin dato';
@@ -21,8 +25,9 @@ export const dist = (a: LatLon, b: LatLon) => {
 
 /** Hace clicables (y activables con Enter) los .item de un contenedor. */
 export function bindItems(container: HTMLElement, onGo: (el: HTMLElement) => void) {
-  container.querySelectorAll<HTMLElement>('.item').forEach((el) => {
+  container.querySelectorAll<HTMLElement>('.item').forEach((el, i) => {
     el.setAttribute('role', 'button');
+    el.style.setProperty('--i', String(i));
     el.addEventListener('click', () => onGo(el));
     el.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); onGo(el); } });
   });
