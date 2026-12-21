@@ -1,7 +1,7 @@
 import L from 'leaflet';
 import { D, type LatLon } from '../data';
 import { flyTo, map } from '../map';
-import { $, barrierES, bindItems, crossingES, dist, post } from '../ui';
+import { $, barrierES, bindItems, crossingES, cssVar, dist, post } from '../ui';
 
 interface Row { km: number; lat: number; lon: number; name: string; sub: string }
 
@@ -29,8 +29,8 @@ function listEntradas() {
   bindItems(box, (el) => flyTo(+el.dataset.la!, +el.dataset.lo!));
 }
 
-let youM: L.CircleMarker | null = null;
-const nearL = L.layerGroup().addTo(map);
+/** Tu punto y las líneas a las entradas más cercanas. Visible solo con esta pestaña abierta. */
+export const nearL = L.layerGroup();
 
 /** Desde un punto cualquiera, las 5 entradas más cercanas a la ruta. */
 function nearest(p: LatLon) {
@@ -42,10 +42,10 @@ function nearest(p: LatLon) {
   let bestRoute = Infinity;
   for (const q of D.path) bestRoute = Math.min(bestRoute, dist(p, q));
 
+  const blue = cssVar('--blue');
   nearL.clearLayers();
-  if (youM) map.removeLayer(youM);
-  youM = L.circleMarker(p, { radius: 8, color: '#fff', weight: 3, fillColor: '#1c7ed6', fillOpacity: 1 }).addTo(map);
-  out.forEach((o) => nearL.addLayer(L.polyline([p, [o.lat, o.lon]], { color: '#1c7ed6', weight: 2, dashArray: '4 6' })));
+  out.forEach((o) => nearL.addLayer(L.polyline([p, [o.lat, o.lon]], { color: blue, weight: 1.5, dashArray: '3 5', interactive: false })));
+  nearL.addLayer(L.circleMarker(p, { radius: 7, color: cssVar('--surface'), weight: 3, fillColor: blue, fillOpacity: 1, interactive: false }));
 
   const box = $('#near-out');
   box.innerHTML = `<p class="note" style="margin-top:10px">Estás a ${bestRoute < 1000 ? Math.round(bestRoute) + ' m' : (bestRoute / 1000).toFixed(1) + ' km'} en línea recta de la ruta. Entradas más cercanas:</p>` +
