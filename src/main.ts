@@ -1,93 +1,174 @@
+import 'leaflet/dist/leaflet.css';
 import './styles.css';
 import type L from 'leaflet';
-import { D } from './data';
-import { crimeL, entryL, map } from './map';
-import { $, fmt } from './ui';
-import { drawProfile, initProfile } from './profile';
+import { D, loadRoute, R, ROUTES, setRoute, type RouteId } from './data';
+import { crimeL, entryL, frame, galleryL, map, mountRoute, unmountRoute } from './map';
+import { $, FAC, fmt } from './ui';
+import { activeRoute, initGallery, setActive } from './gallery';
+import { drawProfile, initProfile, resetProfile } from './profile';
 import { renderTramos } from './tabs/tramos';
-import { initEntrar, nearL } from './tabs/entrar';
-import { drawCrime, initRiesgo } from './tabs/riesgo';
+import { initEntrar, nearL, renderEntrar } from './tabs/entrar';
+import { drawCrime, initRiesgo, renderRiesgo } from './tabs/riesgo';
 import { loadWeather } from './tabs/clima';
 
-$('#s-km').textContent = D.total_km.toFixed(1);
-$('#s-up').textContent = fmt(D.gain_smooth);
-$('#s-top').textContent = fmt(D.ele1);
-$('#s-unc').textContent = String(D.unclear.length);
-
-initProfile();
-renderTramos();
-initEntrar();
-initRiesgo();
-loadWeather();
-
 /*
-  Navegación del panel
-  - Pestañas (ruta, entrar): las dos formas principales de usar el mapa.
-  - Vistas de detalle (clima, riesgo): se abren desde los resúmenes del encabezado y tienen "Volver".
-  El estado vive en el hash (#entrar, #clima, #riesgo) para que el botón atrás del navegador o del celular funcione.
+  Navegación (todo vive en el hash, para que el botón atrás y los enlaces directos funcionen)
+    #/                    galería: el mapa con todas las rutas y sus tarjetas
+    #/larga               ruta abierta, pestaña Ruta
+    #/larga/entrar        pestaña Dónde entrar
+    #/larga/clima|riesgo  vistas de detalle, con "Volver"
 */
 type View = 'ruta' | 'entrar' | 'clima' | 'riesgo';
+interface Place { route: RouteId | null; view: View }
 const TABS: View[] = ['ruta', 'entrar'];
-const DETAIL: Record<string, string> = { clima: 'Clima · 5 días', riesgo: 'Riesgo · denuncias' };
-const VIEW_LAYERS: Partial<Record<View, L.Layer[]>> = { entrar: [entryL, nearL], riesgo: [crimeL] };
+const VIEWS: View[] = ['ruta', 'entrar', 'clima', 'riesgo'];
+const DETAIL: Partial<Record<View, string>> = { clima: 'Clima · 5 días', riesgo: 'Riesgo · denuncias' };
+const layersOf = (v: View): L.Layer[] => (v === 'entrar' ? [entryL, nearL] : v === 'riesgo' ? [crimeL] : []);
 
-const views: View[] = ['ruta', 'entrar', 'clima', 'riesgo'];
-const parse = (h: string): View => (views.includes(h.slice(1) as View) ? (h.slice(1) as View) : 'ruta');
+function parse(): Place {
+  const p = location.hash.replace(/^#\/?/, '').split('/');
+  // Enlaces de la versión anterior (#clima, #riesgo, #entrar) apuntaban a la ruta de Cuernavaca
+  if (VIEWS.includes(p[0] as View)) return { route: 'cuernavaca', view: p[0] as View };
+  const route = ROUTES.find((r) => r.id === p[0])?.id ?? null;
+  return { route, view: route && VIEWS.includes(p[1] as View) ? (p[1] as View) : 'ruta' };
+}
+const hashOf = ({ route, view }: Place) => (route ? `#/${route}${view === 'ruta' ? '' : '/' + view}` : '#/');
+
+let place: Place = { route: null, view: 'ruta' };
 let lastTab: View = 'ruta';
-let current: View | null = null;
-let openedInApp = false; // si la vista de detalle se abrió desde aquí, "Volver" usa el historial
+let depth = 0; // pasos dados dentro de la página: si hay, "volver" usa el historial
+let ticket = 0;
 
-function show(view: View) {
-  if (view === current) return;
-  current = view;
-  const isDetail = view in DETAIL;
-  if (!isDetail) lastTab = view;
-
-  $('#tabs').hidden = isDetail;
-  $('#subnav').hidden = !isDetail;
-  if (isDetail) $('#subtitle').textContent = DETAIL[view];
-  document.querySelectorAll<HTMLButtonElement>('#tabs button').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.view === view)));
+function showView(view: View) {
+  place.view = view;
+  const title = DETAIL[view];
+  if (!title) lastTab = view;
+  $('#tabs').hidden = !!title;
+  $('#subnav').hidden = !title;
+  if (title) $('#subtitle').textContent = title;
+  document.querySelectorAll<HTMLButtonElement>('#tabs button').forEach((b) => { const on = b.dataset.view === view; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; });
   document.querySelectorAll<HTMLButtonElement>('.sum-row').forEach((b) => b.classList.toggle('active', b.dataset.open === view));
-  views.forEach((v) => { $('#view-' + v).hidden = v !== view; });
-
-  for (const [v, layers] of Object.entries(VIEW_LAYERS)) layers!.forEach((l) => (v === view ? map.addLayer(l) : map.removeLayer(l)));
-
+  VIEWS.forEach((v) => { $('#view-' + v).hidden = v !== view; });
+  const on = layersOf(view);
+  [entryL, nearL, crimeL].forEach((l) => (on.includes(l) ? map.addLayer(l) : map.removeLayer(l)));
   if (view === 'ruta') drawProfile();
   if (view === 'riesgo') drawCrime();
 
-  // Volver arriba del contenido de la vista; en celular, dejar las pestañas a la vista
+  // Volver arriba del contenido; en celular, dejar las pestañas a la vista
   $('#view-' + view).scrollTop = 0;
   const aside = $('aside'), header = $('header');
   if (aside.scrollTop > header.offsetHeight) aside.scrollTop = header.offsetHeight;
 }
 
-function go(view: View) {
-  const hash = view === 'ruta' ? '' : '#' + view;
-  if (location.hash === hash) return;
-  if (view in DETAIL) openedInApp = true;
-  history.pushState(null, '', hash || location.pathname + location.search);
-  show(view);
+function fillHeader() {
+  const calc = !!D.legs;
+  $('#r-title').textContent = R.heading;
+  $('#s-km').textContent = R.km.toFixed(1);
+  $('#s-up').textContent = fmt(R.up);
+  $('#s-pct').textContent = R.pct + '%';
+  $('#s-unc').textContent = String(R.streets);
+  $('#s-unc-l').textContent = calc ? 'tramos por calle' : 'tramos confusos';
+  $('#wx-note').textContent = R.wxNote;
+  $('#foot').textContent = calc ? 'Ruta calculada en diciembre de 2026.' : 'Trazo de octubre de 2026.';
+  $('#files').innerHTML = R.files.map(([n, f]) => `<a class="btn" href="descargas/${f}" download>${n}</a>`).join('');
+
+  // De qué está hecha la ruta (solo si se conoce el tipo de carril)
+  $('#mix').innerHTML = calc
+    ? `<div class="mix" role="img" aria-label="${[1, 2, 3, 0].map((f) => `${FAC[f as 0]}: ${R.mix[f]} km`).join(', ')}">${[1, 2, 3, 0].map((f) => `<i class="m${f}" style="flex:${R.mix[f]}"></i>`).join('')}</div>` +
+      `<div class="mix-key">${[1, 2, 3, 0].map((f) => `<span><i class="m${f}"></i>${FAC[f as 0]} <b>${R.mix[f]}</b> km</span>`).join('')}</div>`
+    : '';
+  const legend: [string, string][] = calc
+    ? [['sw-route', 'Ciclovía'], ['sw-bus', 'Carril bus-bici'], ['sw-unclear', 'Por calle']]
+    : [['sw-route', 'Ciclovía marcada'], ['sw-unclear', 'Sin marcar o por calle'], ['sw-inv', 'Casas sobre la vía'], ['sw-alt', 'Rodeo por calle'], ['sw-ext', 'Extensión a La Cima']];
+  $('#legend').innerHTML = legend.map(([c, t]) => `<span><i class="${c}"></i>${t}</span>`).join('');
 }
 
-function back() {
-  if (openedInApp) { openedInApp = false; history.back(); }
-  else { history.replaceState(null, '', lastTab === 'ruta' ? location.pathname + location.search : '#' + lastTab); show(lastTab); }
+function setMode(mode: 'gallery' | 'route') {
+  document.body.dataset.mode = mode;
+  $('aside').inert = mode === 'gallery';
+  $('#gallery').inert = mode === 'route';
+  map.invalidateSize({ animate: false });
 }
 
-document.querySelectorAll<HTMLButtonElement>('#tabs button').forEach((b) => b.addEventListener('click', () => go(b.dataset.view as View)));
+async function render(next: Place, first = false) {
+  const my = ++ticket;
+  if (!next.route) {
+    place = next;
+    unmountRoute();
+    [nearL].forEach((l) => map.removeLayer(l));
+    galleryL.addTo(map);
+    setMode('gallery');
+    document.title = 'Rutas en bici · Ciudad de México';
+    setActive(activeRoute(), { scroll: true });
+    frame(ROUTES.flatMap((r) => r.line), !first);
+    return;
+  }
+  if (place.route !== next.route || !D || document.body.dataset.mode === 'gallery') {
+    document.body.classList.add('loading');
+    let got;
+    try { got = await loadRoute(next.route); }
+    catch { if (my === ticket) { document.body.classList.remove('loading'); history.replaceState(null, '', '#/'); render({ route: null, view: 'ruta' }); } return; }
+    if (my !== ticket) return; // el usuario ya eligió otra cosa
+    document.body.classList.remove('loading');
+    setRoute(got.data, got.meta);
+    setActive(next.route);
+    map.removeLayer(galleryL);
+    map.removeLayer(nearL);
+    mountRoute(R.loop);
+    setMode('route');
+    document.title = `${R.title} · Rutas en bici CDMX`;
+    fillHeader();
+    resetProfile();
+    renderTramos();
+    renderEntrar();
+    renderRiesgo();
+    loadWeather();
+    $('aside').scrollTop = 0;
+    frame(D.path, !first);
+    if (!first) $('#r-title').focus({ preventScroll: true });
+  }
+  place = next;
+  showView(next.view);
+}
+
+function go(next: Place) {
+  const h = hashOf(next);
+  if (h === hashOf(place)) return;
+  history.pushState(null, '', h);
+  depth++;
+  render(next);
+}
+/** Sube un nivel: de detalle a pestaña, o de ruta a galería. */
+function up(next: Place) {
+  if (depth > 0 && next.route === place.route) { history.back(); return; }
+  go(next);
+}
+const back = () => up({ route: place.route, view: lastTab });
+
+initProfile();
+initEntrar();
+initRiesgo();
+initGallery((id) => go({ route: id, view: 'ruta' }));
+
+document.querySelectorAll<HTMLButtonElement>('#tabs button').forEach((b) => b.addEventListener('click', () => go({ route: place.route, view: b.dataset.view as View })));
 document.querySelectorAll<HTMLButtonElement>('.sum-row').forEach((b) => b.addEventListener('click', () => {
   const v = b.dataset.open as View;
-  if (current === v) back(); else go(v);
+  if (place.view === v) back(); else go({ route: place.route, view: v });
 }));
 $('#btn-back').addEventListener('click', back);
-addEventListener('keydown', (e) => { if (e.key === 'Escape' && current && current in DETAIL) back(); });
-addEventListener('popstate', () => show(parse(location.hash)));
+$('#btn-all').addEventListener('click', () => go({ route: null, view: 'ruta' }));
+addEventListener('keydown', (e) => {
+  if (e.key !== 'Escape' || !place.route) return;
+  if (DETAIL[place.view]) back(); else go({ route: null, view: 'ruta' });
+});
+addEventListener('popstate', () => { depth = Math.max(0, depth - 1); render(parse()); });
 
 // Teclado en las pestañas: flechas izquierda/derecha
 $('#tabs').addEventListener('keydown', (e) => {
   if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-  const i = TABS.indexOf(lastTab), n = TABS[(i + (e.key === 'ArrowRight' ? 1 : TABS.length - 1)) % TABS.length];
-  go(n); $<HTMLButtonElement>(`#tabs button[data-view="${n}"]`).focus();
+  const n = TABS[(TABS.indexOf(lastTab) + 1) % TABS.length];
+  go({ route: place.route, view: n });
+  $<HTMLButtonElement>(`#tabs button[data-view="${n}"]`).focus();
 });
 
-show(parse(location.hash));
+render(parse(), true);

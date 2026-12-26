@@ -3,24 +3,34 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Vía Cuernavaca · Soumaya → El Sifón</title>
-  <meta name="description" content="Ciclovía del antiguo Ferrocarril México–Cuernavaca, tramo a tramo: dónde entrar, altimetría, denuncias y clima de los próximos 5 días.">
+  <title>Rutas en bici · Ciudad de México</title>
+  <meta name="description" content="Rutas por la red de ciclovías de la CDMX, tramo a tramo: dónde entrar, altimetría, denuncias y clima de los próximos 5 días.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
   <meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
 </head>
-<body>
-  <aside>
+<body data-mode="gallery">
+  <!-- Galería: el mapa de la ciudad con todas las rutas y una tarjeta por ruta -->
+  <div class="intro">
+    <h1>Rutas en bici por la Ciudad de México</h1>
+    <p>Elige una para ver el trazo, el clima y los puntos de cuidado.</p>
+  </div>
+  <div class="gallery" id="gallery" role="region" aria-label="Rutas"><div class="cards" id="cards"></div></div>
+
+  <aside aria-label="Detalle de la ruta" inert>
     <header>
-      <div class="eyebrow">Antiguo Ferrocarril México–Cuernavaca</div>
-      <h1>Ciclovía de Soumaya a El Sifón</h1>
+      <button class="all" type="button" id="btn-all">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>
+        Todas las rutas
+      </button>
+      <h1 id="r-title" tabindex="-1"></h1>
       <div class="stats">
         <div class="stat"><b id="s-km"></b><span>km</span></div>
         <div class="stat"><b id="s-up"></b><span>m de subida</span></div>
-        <div class="stat"><b id="s-top"></b><span>m altitud final</span></div>
-        <div class="stat"><b id="s-unc"></b><span>tramos confusos</span></div>
+        <div class="stat"><b id="s-pct"></b><span>en ciclovía</span></div>
+        <div class="stat"><b id="s-unc"></b><span id="s-unc-l"></span></div>
       </div>
 
       <!-- Resúmenes que abren su vista de detalle -->
@@ -56,20 +66,13 @@
         <canvas id="c-prof" role="img" aria-label="Perfil de elevación de la ruta"></canvas>
         <p class="note">Altitud por kilómetro. Toca el perfil para ir a ese punto del mapa.</p>
       </div>
+      <div id="mix"></div>
       <h2>Tramo a tramo</h2>
-      <div class="legend">
-        <span><i class="sw-route"></i>Ciclovía marcada</span>
-        <span><i class="sw-unclear"></i>Sin marcar o por calle</span>
-        <span><i class="sw-inv"></i>Casas sobre la vía</span>
-        <span><i class="sw-alt"></i>Rodeo por calle</span>
-        <span><i class="sw-ext"></i>Extensión a La Cima</span>
-      </div>
+      <div class="chips" id="f-tramos" role="group" aria-label="Filtrar la lista"></div>
+      <div class="legend" id="legend"></div>
       <div id="list-tramos"></div>
       <h2>Descargas</h2>
-      <div class="links">
-        <a class="btn" href="descargas/ciclovia-cuernavaca-soumaya-sifon.gpx" download>Ruta (GPX)</a>
-        <a class="btn" href="descargas/ciclovia-cuernavaca-capas.kml" download>Capas (KML)</a>
-      </div>
+      <div class="links" id="files"></div>
     </section>
 
     <!-- Dónde entrar -->
@@ -82,10 +85,11 @@
       <div class="row">
         <label for="f-kind">Mostrar</label>
         <select id="f-kind">
+          <option value="metro">Estaciones de metro</option>
           <option value="avenida">Cruces de avenidas</option>
           <option value="calle">Entradas por calle</option>
           <option value="peatonal">Andadores y escaleras</option>
-          <option value="puente">Puentes ciclistas</option>
+          <option value="puente">Puentes</option>
           <option value="barrera">Bolardos y rejas</option>
         </select>
         <input id="f-q" type="search" placeholder="Buscar calle…" aria-label="Buscar calle">
@@ -95,7 +99,7 @@
 
     <!-- Detalle: clima -->
     <section class="tab" id="view-clima" hidden>
-      <p class="note">Hoy y los 4 días siguientes en los dos extremos de la ruta. El Sifón está 660 m más arriba que Polanco: casi siempre hace más frío y llueve antes.</p>
+      <p class="note" id="wx-note"></p>
       <div id="wx-out" aria-live="polite"></div>
     </section>
 
@@ -105,11 +109,13 @@
       <h2>Denuncias cada 500 m</h2>
       <canvas id="c-crime" role="img" aria-label="Denuncias por medio kilómetro"></canvas>
       <p class="note">Carpetas de investigación de la FGJ CDMX (2023–2024) a menos de 150 m de la ruta: robo a transeúnte, robo de objetos, robo de bicicleta, lesiones, abuso sexual y homicidio. Rojo sólido: con violencia. Pocas denuncias en la zona rural no equivale a seguridad: también hay menos gente que denuncie.</p>
+      <h2>Denuncias por kilómetro</h2>
+      <div class="compare" id="risk-compare"></div>
       <h2>Tramos con más denuncias</h2>
       <div id="list-crime"></div>
     </section>
 
-    <footer>© OpenStreetMap (ODbL) · Open-Meteo · FGJ CDMX. Trazo de octubre de 2026.</footer>
+    <footer>© OpenStreetMap (ODbL) · Open-Meteo · FGJ CDMX. <span id="foot"></span></footer>
   </aside>
   <div id="map" aria-label="Mapa de la ruta"></div>
   <script type="module" src="/src/main.ts"></script>

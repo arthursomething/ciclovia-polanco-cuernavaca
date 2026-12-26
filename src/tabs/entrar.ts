@@ -9,7 +9,8 @@ function listEntradas() {
   const k = $<HTMLSelectElement>('#f-kind').value;
   const q = $<HTMLInputElement>('#f-q').value.trim().toLowerCase();
   let rows: Row[];
-  if (k === 'puente') rows = D.bridges.map((b) => ({ km: b.km, lat: b.pt[0], lon: b.pt[1], name: 'Puente ciclista', sub: `${b.len} m` }));
+  if (k === 'puente') rows = D.bridges.map((b) => ({ km: b.km, lat: b.pt[0], lon: b.pt[1], name: 'Puente', sub: `${b.len} m` }));
+  else if (k === 'metro') rows = (D.metro ?? []).map((m) => ({ km: m.km, lat: m.lat, lon: m.lon, name: 'Estación ' + m.name.replace(/^Metro /, ''), sub: `a ${m.dist} m de la ruta` }));
   else if (k === 'barrera') rows = D.barriers.map((b) => ({ km: b.km, lat: b.lat, lon: b.lon, name: barrierES(b.barrier), sub: '' }));
   else if (k === 'avenida') rows = D.crossings.filter((c) => c.major).map((c) => ({ km: c.km, lat: c.lat, lon: c.lon, name: c.street || 'Avenida', sub: crossingES(c.crossing) }))
     .concat(D.entries.filter((e) => e.kind === 'avenida').map((e) => ({ km: e.km, lat: e.lat, lon: e.lon, name: e.name || 'Avenida', sub: e.cls })));
@@ -55,12 +56,23 @@ function nearest(p: LatLon) {
   bindItems(box, (el) => flyTo(+el.dataset.la!, +el.dataset.lo!));
 }
 
+/** Al abrir una ruta: solo las opciones que tienen datos. */
+export function renderEntrar() {
+  const has: Record<string, boolean> = { metro: !!D.metro?.length, puente: !!D.bridges.length, barrera: !!D.barriers.length };
+  const sel = $<HTMLSelectElement>('#f-kind');
+  [...sel.options].forEach((o) => { o.hidden = o.disabled = has[o.value] === false; });
+  sel.value = has.metro ? 'metro' : 'avenida';
+  $<HTMLInputElement>('#f-q').value = '';
+  $('#near-out').innerHTML = '';
+  nearL.clearLayers();
+  listEntradas();
+}
+
 export function initEntrar() {
   $('#f-kind').addEventListener('change', listEntradas);
   $('#f-q').addEventListener('input', listEntradas);
-  listEntradas();
 
-  map.on('click', (e: L.LeafletMouseEvent) => { if (!$('#tab-entrar').hidden) nearest([e.latlng.lat, e.latlng.lng]); });
+  map.on('click', (e: L.LeafletMouseEvent) => { if (document.body.dataset.mode === 'route' && !$('#view-entrar').hidden) nearest([e.latlng.lat, e.latlng.lng]); });
   $('#btn-gps').addEventListener('click', () => {
     const out = $('#near-out');
     if (!navigator.geolocation) { out.innerHTML = '<p class="note">Tu navegador no permite ubicación aquí. Toca el mapa en tu punto.</p>'; return; }

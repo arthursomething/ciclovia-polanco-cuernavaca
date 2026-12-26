@@ -1,22 +1,21 @@
-import { D } from '../data';
+import { D, R, ROUTES } from '../data';
 import { flyTo } from '../map';
 import { drawGrid, setupCanvas, xScale, yRange } from '../profile';
 import { $, bindItems, cssVar, fmt, post } from '../ui';
 
 const sum = (k: 'total' | 'violent' | 'bike' | 'night') => D.crime.reduce((a, b) => a + b[k], 0);
-const TOTAL = sum('total'), VIOLENT = sum('violent'), BIKE = sum('bike'), NIGHT = sum('night');
-const HOT = [...D.crime].sort((a, b) => b.total - a.total);
+let HOT: typeof D.crime = [];
 
 export function drawCrime() {
   const [c, w, h] = setupCanvas($<HTMLCanvasElement>('#c-crime'));
   const red = cssVar('--red');
-  const m = Math.ceil(HOT[0].total / 10) * 10;
+  const m = Math.ceil(HOT[0].total / 20) * 20;
   const X = xScale(w);
   const [t, b] = yRange(h);
   const Y = (v: number) => t + (b - t) * (1 - v / m);
   const bw = Math.max(1, X(0.5) - X(0) - 1);
   const ticks: number[] = [];
-  for (let v = 0; v <= m; v += m > 40 ? 20 : 10) ticks.push(v);
+  for (let v = 0; v <= m; v += Math.max(10, Math.ceil(m / 80) * 20)) ticks.push(v);
   drawGrid(c, w, h, ticks, Y, X);
   c.fillStyle = red;
   D.crime.forEach((bin) => {
@@ -27,6 +26,12 @@ export function drawCrime() {
 }
 
 export function initRiesgo() {
+  addEventListener('resize', () => { if (D && !$('#view-riesgo').hidden) drawCrime(); });
+}
+
+export function renderRiesgo() {
+  HOT = [...D.crime].sort((a, b) => b.total - a.total);
+  const TOTAL = sum('total'), VIOLENT = sum('violent'), BIKE = sum('bike'), NIGHT = sum('night');
   // Resumen en el encabezado
   const hot = HOT[0];
   $('#risk-sum').innerHTML = `<span class="v"><b>${fmt(TOTAL)}</b> denuncias</span><span class="v">más en km <b>${hot.km0.toFixed(1)}</b></span>`;
@@ -43,5 +48,9 @@ export function initRiesgo() {
     `<div class="item" tabindex="0" data-la="${b.pt[0]}" data-lo="${b.pt[1]}">${post(b.km0)}<div><h3>${b.total} denuncias</h3>` +
     `<p>${b.violent} con violencia · ${b.night} de noche${b.bike ? ' · ' + b.bike + ' robo de bici' : ''}</p></div></div>`).join('');
   bindItems(box, (el) => flyTo(+el.dataset.la!, +el.dataset.lo!, 16));
-  addEventListener('resize', () => { if (!$('#view-riesgo').hidden) drawCrime(); });
+
+  // Por kilómetro, para que rutas de distinto largo se puedan comparar
+  const top = Math.max(...ROUTES.map((r) => r.perKm));
+  $('#risk-compare').innerHTML = ROUTES.map((r) =>
+    `<div class="cmp${r.id === R.id ? ' on' : ''}"><span>${r.title}</span><i><b style="width:${(100 * r.perKm) / top}%"></b></i><em>${r.perKm.toFixed(1)}</em></div>`).join('');
 }

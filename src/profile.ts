@@ -32,16 +32,29 @@ export function drawGrid(c: CanvasRenderingContext2D, w: number, h: number, ys: 
   c.setLineDash([]);
   c.textBaseline = 'alphabetic';
   c.fillStyle = faint;
-  for (let k = 0; k <= 45; k += 10) c.fillText(String(k), xOf(k) - 4, h - 2);
+  const every = D.total_km > 100 ? 25 : 10;
+  for (let k = 0; k < D.total_km - every * 0.25; k += every) c.fillText(String(k), xOf(k) - 4, h - 2);
 }
 
 export const xScale = (w: number) => (km: number) => L_PAD + ((w - L_PAD - R_PAD) * km) / D.total_km;
 export const yRange = (h: number) => [TOP, h - BOTTOM] as const;
 
 // Perfil suavizado con media móvil de 5 puntos
-const ele = D.profile.map((p) => p.ele);
-const smooth = ele.map((_, i) => { const s = ele.slice(Math.max(0, i - 2), i + 3); return s.reduce((a, b) => a + b) / s.length; });
-const LO = 2200, HI = 3000;
+let smooth: number[] = [];
+let ticks: number[] = [];
+
+/** Prepara la escala vertical para la ruta abierta: marcas redondas que cubren todo el rango. */
+function setScale() {
+  const ele = D.profile.map((p) => p.ele);
+  smooth = ele.map((_, i) => { const s = ele.slice(Math.max(0, i - 2), i + 3); return s.reduce((a, b) => a + b) / s.length; });
+  const min = Math.min(...smooth), max = Math.max(...smooth);
+  // La escala redonda más ajustada; mínimo 200 m, para que una ruta plana se vea plana
+  let best = Infinity;
+  for (const step of [100, 200, 300, 400, 500]) for (const n of [2, 3]) {
+    const lo = Math.floor(min / (step / 2)) * (step / 2), span = step * n;
+    if (lo + span >= max && span < best) { best = span; ticks = Array.from({ length: n + 1 }, (_, i) => lo + step * i); }
+  }
+}
 
 /** Punto del trazo en un kilómetro dado (búsqueda binaria sobre la distancia acumulada). */
 function pointAtKm(km: number): LatLon {
@@ -64,12 +77,12 @@ export function drawProfile() {
   const accent = cssVar('--accent'), red = cssVar('--red'), ink = cssVar('--ink'), surface = cssVar('--surface');
   const X = xScale(w);
   const [t, b] = yRange(h);
-  const Y = (v: number) => t + (b - t) * (1 - (v - LO) / (HI - LO));
+  const Y = (v: number) => t + (b - t) * (1 - (v - ticks[0]) / (ticks[ticks.length - 1] - ticks[0]));
 
   c.fillStyle = red; c.globalAlpha = 0.08;
   D.unclear.forEach((u) => c.fillRect(X(u.km0), t, Math.max(2, X(u.km1) - X(u.km0)), b - t));
   c.globalAlpha = 1;
-  drawGrid(c, w, h, [2200, 2600, 3000], Y, X);
+  drawGrid(c, w, h, ticks, Y, X);
 
   const trace = () => { c.beginPath(); smooth.forEach((v, i) => { const x = X(D.profile[i].km), y = Y(v); if (i) c.lineTo(x, y); else c.moveTo(x, y); }); };
   trace(); c.lineTo(X(D.total_km), b); c.lineTo(X(0), b); c.closePath();
@@ -103,6 +116,8 @@ export function initProfile() {
   });
   cv.addEventListener('pointerleave', () => { cursorKm = null; hoverPoint(null); drawProfile(); });
   cv.addEventListener('click', (ev) => { const p = pointAtKm(kmFromEvent(ev)); flyTo(p[0], p[1], 16); });
-  drawProfile();
-  addEventListener('resize', () => { if (cv.offsetParent) drawProfile(); });
+  addEventListener('resize', () => { if (D && cv.offsetParent) drawProfile(); });
 }
+
+/** Al abrir una ruta. */
+export function resetProfile() { cursorKm = null; setScale(); }

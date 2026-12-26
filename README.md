@@ -1,15 +1,21 @@
-# Ciclovía Polanco–Cuernavaca
+# Rutas en bici por la Ciudad de México
 
-Mapa interactivo de la ciclovía del antiguo Ferrocarril México–Cuernavaca, del Museo Soumaya (Polanco) a la cicloestación El Sifón (Tlalpan): 45.8 km, 777 m de subida acumulada.
+Galería de rutas sobre la red de ciclovías de la CDMX. La entrada es el mapa de la ciudad con todas las rutas y una tarjeta por cada una; al elegirla se abre su detalle.
 
-El panel tiene dos pestañas y dos resúmenes:
+| Ruta | km | Subida | En ciclovía |
+|---|---|---|---|
+| **Soumaya a El Sifón**: la antigua vía del tren a Cuernavaca | 45.8 | 777 m | 92% |
+| **Vuelta a la ciudad**: circuito que sale de Polanco y regresa | 39.1 | 106 m | 95% |
+| **La más larga**: de Fierro del Toro a Huipulco, sin repetir camino | 180.8 | 498 m | 96% |
 
-- **Ruta** (pestaña): perfil de elevación interactivo (pasa el cursor para ver el punto en el mapa, toca para ir ahí) y la lista tramo a tramo: tramos confusos, cruces de avenidas, puentes, casas construidas sobre la vía y sus rodeos. Al final, descargas en GPX y KML.
-- **Dónde entrar** (pestaña): entradas por calle, andadores, puentes y bolardos. Toca el mapa (o usa tu ubicación) para ver las 5 entradas más cercanas.
-- **Clima** (resumen en el encabezado → detalle): hoy y los 4 días siguientes en Polanco (2,269 m) y El Sifón (2,933 m), con lluvia por hora y avisos de frío, viento y UV. Se consulta en vivo cada vez que abres la página.
-- **Riesgo** (resumen en el encabezado → detalle): denuncias de la FGJ CDMX a menos de 150 m del trazo, por medio kilómetro, y los tramos con más denuncias. Activa la capa de denuncias en el mapa mientras está abierto.
+Cada ruta tiene:
 
-Cada vista tiene su dirección (`#entrar`, `#clima`, `#riesgo`), así que el botón atrás del navegador funciona y se pueden compartir enlaces directos.
+- **Ruta**: perfil de elevación interactivo, tipo de carril y lista tramo a tramo con filtros. Descarga en GPX.
+- **Dónde entrar**: estaciones cercanas, cruces, calles, puentes y bolardos. Toca el mapa para ver las 5 entradas más cercanas.
+- **Clima**: hoy y los 4 días siguientes en dos puntos de la ruta (Open-Meteo, en vivo).
+- **Riesgo**: denuncias de la FGJ CDMX (2023–2024) a menos de 150 m, y comparación por kilómetro entre rutas.
+
+Direcciones: `#/`, `#/larga`, `#/larga/entrar`, `#/larga/clima`, `#/larga/riesgo`.
 
 ## Uso
 
@@ -20,26 +26,22 @@ npm run build     # build estático en dist/
 npm run deploy    # publica dist/ en la rama gh-pages
 ```
 
-## Estructura
+## Cómo se calcularon las rutas
 
-```
-src/
-  data/route.json   trazo y capas (extraídos de OpenStreetMap, octubre 2026)
-  data.ts           tipos de los datos y extremos de la ruta
-  main.ts           navegación del panel (pestañas, vistas de detalle, capas por vista)
-  map.ts            mapa Leaflet y capas
-  profile.ts        perfil de elevación interactivo y utilidades de gráficas
-  tabs/tramos.ts    lista tramo a tramo
-  tabs/entrar.ts    entradas y "más cercano a mí"
-  tabs/clima.ts     pronóstico a 5 días (Open-Meteo)
-  tabs/riesgo.ts    resumen, gráfica y lista de denuncias
-public/descargas/   ruta en GPX y capas en KML
-```
+En `pipeline/` (Node, sin dependencias). Los datos descargados quedan en `pipeline/cache/`, fuera del repo.
 
-## Datos
+1. `cycle.overpassql`, `roads.overpassql`: red ciclista y calles de OpenStreetMap.
+2. `graph.mjs`: grafo dirigido; respeta sentidos y distingue ciclovía separada, ciclocarril y bus-bici.
+3. `corridors.mjs`, `connectors.mjs`: junta los dos lados de una avenida en un corredor y busca enlaces cortos por calle.
+4. `longest.mjs`, `realize.mjs`: busca el camino más largo sin repetir corredor y lo traza sobre las calles reales. Encontrar el máximo exacto no es viable a esta escala: es la mejor de decenas de búsquedas, no un récord demostrado.
+5. `loop.mjs`: circuito alrededor del centro que premia la amplitud y castiga la calle.
+6. `audit.mjs`: revisa sentidos, continuidad y tramos repetidos.
+7. `crime-fetch.mjs`, `build-route.mjs`, `make-index.mjs`: denuncias, elevación, guía de calles e índice de la galería.
 
-- Trazo, cruces, entradas y construcciones: © colaboradores de [OpenStreetMap](https://www.openstreetmap.org/copyright) (ODbL).
-- Elevación y clima: [Open-Meteo](https://open-meteo.com/) (CC BY 4.0). El pronóstico no necesita API key.
-- Denuncias: carpetas de investigación de la FGJ CDMX, [datos abiertos](https://datos.cdmx.gob.mx/), 2023–2024.
+Para agregar una ruta: generar `src/data/routes/<id>.json`, sumarla a `make-index.mjs` y a `ROUTES` en `src/data.ts`.
 
-OpenStreetMap no tiene todas las construcciones ni todos los cambios recientes en la vía: confirma con la capa satelital antes de salir.
+## Límites
+
+Los trazos dependen de lo que está mapeado en OpenStreetMap y no se han recorrido en persona. La ciclovía puede estar cerrada, invadida o en obra: revisa el trazo antes de salir.
+
+Datos: © OpenStreetMap (ODbL), Open-Meteo, FGJ CDMX.

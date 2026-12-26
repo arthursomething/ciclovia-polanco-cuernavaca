@@ -1,14 +1,14 @@
-import { ENDS } from '../data';
+import { R, ROUTES, type RouteId, type WxPoint } from '../data';
 import { $ } from '../ui';
 
 /**
- * Pronóstico de 5 días (hoy + 4) en los dos extremos de la ruta, vía Open-Meteo (sin API key).
+ * Pronóstico de 5 días (hoy + 4) en dos puntos de cada ruta, vía Open-Meteo (sin API key).
  * Se pide con la altitud real de cada punto para que el modelo corrija la temperatura.
  */
 
 const DAYS = 5;
 const TZ = 'America/Mexico_City';
-const CACHE_KEY = 'wx-v1';
+const CACHE_KEY = 'wx-v2';
 const CACHE_MS = 30 * 60 * 1000;
 
 interface Daily {
@@ -19,7 +19,8 @@ interface Daily {
 interface Hourly { time: string[]; precipitation_probability: (number | null)[]; temperature_2m: number[] }
 interface Forecast { daily: Daily; hourly: Hourly }
 
-const POINTS = [ENDS.start, ENDS.end];
+// Una sola consulta para todas las rutas: sirve a las tarjetas de la galería y al detalle
+const POINTS: WxPoint[] = ROUTES.flatMap((r) => r.wx);
 
 function url() {
   const p = new URLSearchParams({
@@ -104,7 +105,7 @@ function hourBars(h: Hourly, day: string) {
     '<div class="wx-axis"><span>0 h</span><span>6</span><span>12</span><span>18</span><span>23</span></div>';
 }
 
-function verdict(fc: Forecast[], i: number): [string, string] {
+export function verdict(fc: Forecast[], i: number): [string, string] {
   const rain = Math.max(...fc.map((f) => f.daily.precipitation_probability_max[i] ?? 0));
   const gust = Math.max(...fc.map((f) => f.daily.wind_gusts_10m_max[i]));
   const storm = fc.some((f) => f.daily.weather_code[i] >= 95);
@@ -115,23 +116,24 @@ function verdict(fc: Forecast[], i: number): [string, string] {
   return ['t-ok', 'Buen día para rodar'];
 }
 
-function tips(fc: Forecast[], i: number) {
+function tips(fc: Forecast[], pts: WxPoint[], i: number) {
   const day = fc[0].daily.time[i];
   const out: string[] = [];
-  const rs = rainFrom(fc[0].hourly, day), re = rainFrom(fc[1].hourly, day);
-  if (re !== null || rs !== null) {
-    const first = Math.min(rs ?? 99, re ?? 99);
-    const where = re !== null && (rs === null || re <= rs) ? 'El Sifón' : 'Polanco';
-    out.push(`Lluvia posible desde las ${first} h en ${where}: conviene estar de regreso antes.`);
+  const hrs = fc.map((f) => rainFrom(f.hourly, day));
+  if (hrs.some((h) => h !== null)) {
+    const first = Math.min(...hrs.map((h) => h ?? 99));
+    const at = hrs[1] === first ? 1 : 0;
+    out.push(`Lluvia posible desde las ${first} h en ${pts[at].name}: conviene terminar antes.`);
   }
-  const coldMin = fc[1].daily.temperature_2m_min[i];
-  if (coldMin <= 6) out.push(`Al amanecer El Sifón baja a ${r0(coldMin)}°: lleva capa y guantes para la bajada.`);
+  const mins = fc.map((f) => f.daily.temperature_2m_min[i]);
+  const cold = mins[1] <= mins[0] ? 1 : 0;
+  if (mins[cold] <= 6) out.push(`Al amanecer ${pts[cold].name} baja a ${r0(mins[cold])}°: lleva capa y guantes.`);
   const uv = Math.max(...fc.map((f) => f.daily.uv_index_max[i]));
-  if (uv >= 8) out.push(`UV ${r0(uv)} al mediodía: bloqueador, sobre todo en la parte alta sin sombra.`);
+  if (uv >= 8) out.push(`UV ${r0(uv)} al mediodía: bloqueador, sobre todo donde no hay sombra.`);
   return out;
 }
 
-function renderPoint(f: Forecast, p: (typeof POINTS)[number], i: number) {
+function renderPoint(f: Forecast, p: WxPoint, i: number) {
   const d = f.daily;
   return `<div class="wx-pt">
     <div class="where">${p.name} · ${p.ele.toLocaleString('es-MX')} m</div>
@@ -143,26 +145,22 @@ function renderPoint(f: Forecast, p: (typeof POINTS)[number], i: number) {
   </div>`;
 }
 
-function render(fc: Forecast[]) {
+function render(fc: Forecast[], pts: WxPoint[]) {
   const days = fc[0].daily.time.slice(0, DAYS);
   $('#wx-out').innerHTML = days.map((day, i) => {
     const { name, date } = dayLabel(day, i);
     const [cls, txt] = verdict(fc, i);
-    const t = tips(fc, i);
     return `<article class="wx-day" style="--i:${i}">
       <div class="wx-head"><h3>${name}</h3><span class="date">${date}</span><span class="tag ${cls}">${txt}</span></div>
-      <div class="wx-grid">${POINTS.map((p, k) => renderPoint(fc[k], p, i)).join('')}</div>
-      ${t.map((x) => `<p class="wx-tip">${x}</p>`).join('')}
+      <div class="wx-grid">${pts.map((p, k) => renderPoint(fc[k], p, i)).join('')}</div>
+      ${tips(fc, pts, i).map((x) => `<p class="wx-tip">${x}</p>`).join('')}
     </article>`;
   }).join('') +
     `<p class="note" style="margin-top:8px">Barras: probabilidad de lluvia por hora. Pronóstico de <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, consultado el ${new Date().toLocaleString('es-MX', { timeZone: TZ, dateStyle: 'long', timeStyle: 'short' })}.</p>`;
 
   // Resumen de hoy en el encabezado
-  const [s, e] = fc;
-  const rain = Math.max(s.daily.precipitation_probability_max[0] ?? 0, e.daily.precipitation_probability_max[0] ?? 0);
-  $('#wx-today').innerHTML =
-    `<span class="v">Polanco <b>${r0(s.daily.temperature_2m_max[0])}°</b></span>` +
-    `<span class="v">Sifón <b>${r0(e.daily.temperature_2m_max[0])}°</b></span>` +
+  const rain = Math.max(...fc.map((f) => f.daily.precipitation_probability_max[0] ?? 0));
+  $('#wx-today').innerHTML = pts.map((p, k) => `<span class="v">${p.short} <b>${r0(fc[k].daily.temperature_2m_max[0])}°</b></span>`).join('') +
     `<span class="v"><b>${r0(rain)}%</b> lluvia</span>`;
 }
 
@@ -172,7 +170,22 @@ function renderError(err: unknown) {
   $('#wx-retry').addEventListener('click', loadWeather);
 }
 
+let pending: Promise<Forecast[]> | null = null;
+const all = () => (pending ??= fetchForecast().catch((e) => { pending = null; throw e; }));
+const slice = (fc: Forecast[], id: RouteId) => { const i = ROUTES.findIndex((r) => r.id === id) * 2; return fc.slice(i, i + 2); };
+
+/** Resumen de hoy para las tarjetas de la galería. Si falla, la tarjeta simplemente no lo muestra. */
+export async function todayFor(id: RouteId) {
+  const fc = slice(await all(), id);
+  const [cls, text] = verdict(fc, 0);
+  const t = fc.map((f) => r0(f.daily.temperature_2m_max[0]));
+  return { cls, text, temp: Math.min(...t) === Math.max(...t) ? `${t[0]}°` : `${Math.min(...t)}–${Math.max(...t)}°` };
+}
+
+/** Pronóstico de la ruta abierta. */
 export async function loadWeather() {
+  const { id, wx } = R;
+  $('#wx-today').innerHTML = '<span class="v">Cargando pronóstico…</span>';
   $('#wx-out').innerHTML = Array.from({ length: DAYS }, () => '<div class="skel"></div>').join('');
-  try { render(await fetchForecast()); } catch (err) { renderError(err); }
+  try { const fc = await all(); if (R.id === id) render(slice(fc, id), wx); } catch (err) { if (R.id === id) renderError(err); }
 }

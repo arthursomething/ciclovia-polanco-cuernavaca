@@ -1,8 +1,10 @@
-import raw from './data/route.json';
+import index from './data/index.json';
 
 export type LatLon = [number, number];
+/** 0 calle · 1 ciclovía separada · 2 ciclocarril pintado · 3 carril bus-bici */
+export type Facility = 0 | 1 | 2 | 3;
 
-export interface Unclear { kind: 'otro' | 'banqueta' | 'calle' | 'sin_marcar' | 'sendero'; km0: number; km1: number; len: number; start: LatLon; end: LatLon }
+export interface Unclear { kind: 'otro' | 'banqueta' | 'calle' | 'sin_marcar' | 'sendero'; km0: number; km1: number; len: number; start: LatLon; end: LatLon; via?: string }
 export interface Bridge { km: number; len: number; pt: LatLon }
 export interface Entry { km: number; lat: number; lon: number; name: string; kind: 'avenida' | 'peatonal' | 'calle' | 'escaleras' | 'servicio'; cls: string; bridge: boolean }
 export interface Crossing { km: number; lat: number; lon: number; name: string; crossing: string; street: string; major: boolean }
@@ -14,20 +16,60 @@ export interface Landmark { name: string; km: number; lat: number; lon: number }
 export interface KmPost { km: number; pt: LatLon; place: string }
 export interface Detour { name: string; L: number; via: string; pts: LatLon[] }
 export interface Invasion { z: number; km0: number; km1: number; status: string; title: string; where: string; why: string; alts: Detour[]; seg: LatLon[] }
-export interface NetWay { id: string; name: string; pts: LatLon[] }
+export interface Leg { km0: number; km1: number; name: string; fac: Facility; pt: LatLon }
+export interface Metro { km: number; lat: number; lon: number; name: string; dist: number }
 
 export interface RouteData {
-  total_km: number; gain: number; gain_smooth: number; ele0: number; ele1: number; ele_max: number;
+  total_km: number; gain_smooth: number; ele0: number; ele1: number; ele_max: number;
   path: LatLon[]; cum: number[]; ext: LatLon[]; ext_km: number;
-  network: NetWay[]; unclear: Unclear[]; bridges: Bridge[]; entries: Entry[]; crossings: Crossing[];
+  unclear: Unclear[]; bridges: Bridge[]; entries: Entry[]; crossings: Crossing[];
   barriers: Barrier[]; houses: House[]; house_zones: HouseZone[]; profile: { km: number; ele: number }[];
   crime: CrimeBin[]; landmarks: Landmark[]; kms: KmPost[]; invasions: Invasion[];
+  /** Solo en rutas calculadas: guía calle por calle, tipo de carril por tramo [km0, km1, tipo] y metro cercano. */
+  legs?: Leg[]; infra?: [number, number, Facility][]; metro?: Metro[];
 }
 
-export const D = raw as unknown as RouteData;
+export type RouteId = 'cuernavaca' | 'circuito' | 'larga';
+export interface WxPoint { name: string; short: string; lat: number; lon: number; ele: number }
+export interface RouteMeta {
+  id: RouteId; kind: string; title: string; heading: string; blurb: string; files: [string, string][]; wx: [WxPoint, WxPoint]; wxNote: string; loop: boolean;
+  km: number; up: number; pct: number; streets: number; mix: number[]; crimes: number; perKm: number; eleMin: number; eleMax: number; spark: number[]; line: LatLon[];
+}
 
-/** Inicio y final de la ruta, usados para el pronóstico. */
-export const ENDS = {
-  start: { name: 'Polanco', sub: 'Museo Soumaya', lat: D.landmarks[0].lat, lon: D.landmarks[0].lon, ele: D.ele0 },
-  end: { name: 'El Sifón', sub: 'Cicloestación', lat: D.landmarks[D.landmarks.length - 1].lat, lon: D.landmarks[D.landmarks.length - 1].lon, ele: D.ele1 },
-};
+type Raw = Omit<RouteMeta, 'id' | 'kind' | 'title' | 'heading' | 'blurb' | 'files' | 'wx' | 'wxNote' | 'loop'> & { wx: { lat: number; lon: number; ele: number }[] };
+const I = index as unknown as Record<RouteId, Raw>;
+const make = (id: RouteId, t: Pick<RouteMeta, 'kind' | 'title' | 'heading' | 'blurb' | 'files' | 'wxNote' | 'loop'>, names: [string, string][]): RouteMeta =>
+  ({ id, ...I[id], ...t, wx: I[id].wx.map((p, i) => ({ ...p, name: names[i][0], short: names[i][1] })) as [WxPoint, WxPoint] });
+
+/** Para agregar una ruta: generar sus datos con pipeline/ y sumarla aquí. */
+export const ROUTES: RouteMeta[] = [
+  make('cuernavaca', {
+    kind: 'Vía histórica', title: 'Soumaya a El Sifón', heading: 'Ciclovía de Soumaya a El Sifón', loop: false,
+    blurb: 'La antigua vía del tren a Cuernavaca, de Polanco al bosque del Ajusco. Casi todo es subida.',
+    files: [['Ruta (GPX)', 'ciclovia-cuernavaca-soumaya-sifon.gpx'], ['Capas (KML)', 'ciclovia-cuernavaca-capas.kml']],
+    wxNote: 'Hoy y los 4 días siguientes en los dos extremos de la ruta. El Sifón está 660 m más arriba que Polanco: casi siempre hace más frío y llueve antes.',
+  }, [['Polanco', 'Polanco'], ['El Sifón', 'Sifón']]),
+  make('circuito', {
+    kind: 'Circuito', title: 'Vuelta a la ciudad', heading: 'Vuelta a la ciudad', loop: true,
+    blurb: 'Un anillo que sale de Polanco y regresa al mismo punto, por el sur, el oriente y el norte.',
+    files: [['Ruta (GPX)', 'circuito.gpx']],
+    wxNote: 'Hoy y los 4 días siguientes en la salida y en el punto más al sur del circuito.',
+  }, [['Polanco', 'Polanco'], ['Extremo sur', 'Sur']]),
+  make('larga', {
+    kind: 'Reto', title: 'La más larga', heading: 'La ruta más larga por ciclovía', loop: false,
+    blurb: 'De Fierro del Toro, en el límite con Morelos, a Huipulco. Cruza la ciudad entera sin repetir camino.',
+    files: [['Ruta (GPX)', 'larga.gpx']],
+    wxNote: 'Hoy y los 4 días siguientes en la salida y la llegada. Fierro del Toro está 700 m más arriba que la ciudad: espera frío en la bajada.',
+  }, [['Fierro del Toro', 'Salida'], ['Huipulco', 'Llegada']]),
+];
+
+/** Datos completos de la ruta abierta. Cambia con loadRoute(); los módulos la leen en vivo. */
+export let D: RouteData;
+export let R: RouteMeta;
+const files = import.meta.glob<{ default: unknown }>('./data/routes/*.json');
+
+export async function loadRoute(id: RouteId) {
+  const data = (await files[`./data/routes/${id}.json`]()).default as RouteData;
+  return { data, meta: ROUTES.find((r) => r.id === id)! };
+}
+export function setRoute(data: RouteData, meta: RouteMeta) { D = data; R = meta; }

@@ -1,8 +1,10 @@
-import type { LatLon } from './data';
+import type { Facility, LatLon } from './data';
 
 export const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector(s) as T;
 export const fmt = (n: number) => n.toLocaleString('es-MX');
 export const fmtL = (m: number) => (m >= 1000 ? (m / 1000).toFixed(1) + ' km' : m + ' m');
+
+export const FAC: Record<Facility, string> = { 0: 'Por calle', 1: 'Ciclovía separada', 2: 'Ciclocarril', 3: 'Carril bus-bici' };
 
 export const post = (km: number) => `<div class="km"><b>${(+km).toFixed(1)}</b><span>km</span></div>`;
 export const tags = (t: [string, string][]) => (t.length ? `<div class="tags">${t.map(([c, s]) => `<span class="tag ${c}">${s}</span>`).join('')}</div>` : '');
