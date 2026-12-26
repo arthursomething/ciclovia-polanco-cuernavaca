@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Rutas en bici · Ciudad de México</title>
+  <meta name="description" content="Rutas por la red de ciclovías de la CDMX, tramo a tramo: dónde entrar, altimetría, denuncias y clima de los próximos 5 días.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
+  <meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
+  <script type="module" crossorigin src="./assets/index-BEfxtLdp.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-e2ztIYRA.css">
+</head>
+<body data-mode="gallery">
+  <!-- Galería: el mapa de la ciudad con todas las rutas y una tarjeta por ruta -->
+  <div class="intro">
+    <h1>Rutas en bici por la Ciudad de México</h1>
+    <p>Elige una para ver el trazo, el clima y los puntos de cuidado.</p>
+  </div>
+  <div class="gallery" id="gallery" role="region" aria-label="Rutas"><div class="cards" id="cards"></div></div>
+
+  <aside aria-label="Detalle de la ruta" inert>
+    <header>
+      <button class="all" type="button" id="btn-all">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>
+        Todas las rutas
+      </button>
+      <h1 id="r-title" tabindex="-1"></h1>
+      <div class="stats">
+        <div class="stat"><b id="s-km"></b><span>km</span></div>
+        <div class="stat"><b id="s-up"></b><span>m de subida</span></div>
+        <div class="stat"><b id="s-pct"></b><span>en ciclovía</span></div>
+        <div class="stat"><b id="s-unc"></b><span id="s-unc-l"></span></div>
+      </div>
+
+      <!-- Resúmenes que abren su vista de detalle -->
+      <div class="summary">
+        <button class="sum-row" type="button" data-open="clima" aria-label="Ver el pronóstico de 5 días">
+          <span class="lbl">Clima</span>
+          <span class="sum-body" id="wx-today"><span class="v">Cargando pronóstico…</span></span>
+          <svg class="chev" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+        </button>
+        <button class="sum-row" type="button" data-open="riesgo" aria-label="Ver denuncias cerca de la ruta">
+          <span class="lbl">Riesgo</span>
+          <span class="sum-body" id="risk-sum"></span>
+          <svg class="chev" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <nav role="tablist" aria-label="Secciones" id="tabs">
+      <button role="tab" aria-selected="true" aria-controls="view-ruta" data-view="ruta">Ruta</button>
+      <button role="tab" aria-selected="false" aria-controls="view-entrar" data-view="entrar">Dónde entrar</button>
+    </nav>
+    <div class="subnav" id="subnav" hidden>
+      <button class="back" type="button" id="btn-back">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>
+        Volver
+      </button>
+      <span class="subtitle" id="subtitle"></span>
+    </div>
+
+    <!-- Ruta: perfil + tramo a tramo -->
+    <section class="tab" id="view-ruta" role="tabpanel">
+      <div class="profile">
+        <canvas id="c-prof" role="img" aria-label="Perfil de elevación de la ruta"></canvas>
+        <p class="note">Altitud por kilómetro. Toca el perfil para ir a ese punto del mapa.</p>
+      </div>
+      <div id="mix"></div>
+      <h2>Tramo a tramo</h2>
+      <div class="chips" id="f-tramos" role="group" aria-label="Filtrar la lista"></div>
+      <div class="legend" id="legend"></div>
+      <div id="list-tramos"></div>
+      <h2>Descargas</h2>
+      <div class="links" id="files"></div>
+    </section>
+
+    <!-- Dónde entrar -->
+    <section class="tab" id="view-entrar" role="tabpanel" hidden>
+      <div class="near">
+        <b>Toca el mapa donde estás</b> o usa tu ubicación para ver por qué calles llegar a la ruta.
+        <div class="links"><button class="btn primary" id="btn-gps" type="button">Usar mi ubicación</button></div>
+        <div id="near-out"></div>
+      </div>
+      <div class="row">
+        <label for="f-kind">Mostrar</label>
+        <select id="f-kind">
+          <option value="metro">Estaciones de metro</option>
+          <option value="avenida">Cruces de avenidas</option>
+          <option value="calle">Entradas por calle</option>
+          <option value="peatonal">Andadores y escaleras</option>
+          <option value="puente">Puentes</option>
+          <option value="barrera">Bolardos y rejas</option>
+        </select>
+        <input id="f-q" type="search" placeholder="Buscar calle…" aria-label="Buscar calle">
+      </div>
+      <div id="list-entrar"></div>
+    </section>
+
+    <!-- Detalle: clima -->
+    <section class="tab" id="view-clima" hidden>
+      <p class="note" id="wx-note"></p>
+      <div id="wx-out" aria-live="polite"></div>
+    </section>
+
+    <!-- Detalle: riesgo -->
+    <section class="tab" id="view-riesgo" hidden>
+      <div class="risk-stats" id="risk-stats"></div>
+      <h2>Denuncias cada 500 m</h2>
+      <canvas id="c-crime" role="img" aria-label="Denuncias por medio kilómetro"></canvas>
+      <p class="note">Carpetas de investigación de la FGJ CDMX (2023–2024) a menos de 150 m de la ruta: robo a transeúnte, robo de objetos, robo de bicicleta, lesiones, abuso sexual y homicidio. Rojo sólido: con violencia. Pocas denuncias en la zona rural no equivale a seguridad: también hay menos gente que denuncie.</p>
+      <h2>Denuncias por kilómetro</h2>
+      <div class="compare" id="risk-compare"></div>
+      <h2>Tramos con más denuncias</h2>
+      <div id="list-crime"></div>
+    </section>
+
+    <footer>© OpenStreetMap (ODbL) · Open-Meteo · FGJ CDMX. <span id="foot"></span></footer>
+  </aside>
+  <div id="map" aria-label="Mapa de la ruta"></div>
+</body>
+</html>
