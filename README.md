@@ -7,6 +7,7 @@ Galería de rutas sobre la red de ciclovías de la CDMX. La entrada es el mapa d
 | **Soumaya a El Sifón**: la antigua vía del tren a Cuernavaca | 45.8 | 777 m | 92% |
 | **Vuelta a la ciudad**: circuito que sale de Polanco y regresa | 39.1 | 106 m | 95% |
 | **La más larga**: de Fierro del Toro a Huipulco, sin repetir camino | 180.8 | 498 m | 96% |
+| **La larga desde El Sifón**: la misma, sin los primeros 13 km | 167.4 | 372 m | 95% |
 
 Cada ruta tiene:
 
@@ -37,6 +38,8 @@ En `pipeline/` (Node, sin dependencias). Los datos descargados quedan en `pipeli
 5. `loop.mjs`: circuito alrededor del centro que premia la amplitud y castiga la calle.
 6. `audit.mjs`: revisa sentidos, continuidad y tramos repetidos.
 7. `crime-fetch.mjs`, `build-route.mjs`, `make-index.mjs`: denuncias, elevación, guía de calles e índice de la galería.
+
+Para acortar una ruta que ya existe: `node pipeline/cut-route.mjs <origen> <id> <lat,lon del nuevo inicio> "<título>"`. No necesita los datos de OpenStreetMap.
 
 Para agregar una ruta: generar `src/data/routes/<id>.json`, sumarla a `make-index.mjs` y a `ROUTES` en `src/data.ts`.
 
