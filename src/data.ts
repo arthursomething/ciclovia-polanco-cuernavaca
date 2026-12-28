@@ -27,9 +27,11 @@ export interface RouteData {
   crime: CrimeBin[]; landmarks: Landmark[]; kms: KmPost[]; invasions: Invasion[];
   /** Solo en rutas calculadas: guía calle por calle, tipo de carril por tramo [km0, km1, tipo] y metro cercano. */
   legs?: Leg[]; infra?: [number, number, Facility][]; metro?: Metro[];
+  /** Tramo [km0, km1] sin datos de denuncias. No es lo mismo que cero denuncias. */
+  crime_gap?: [number, number];
 }
 
-export type RouteId = 'cuernavaca' | 'circuito' | 'larga' | 'sifon';
+export type RouteId = 'cuernavaca' | 'circuito' | 'larga' | 'dinamos';
 export interface WxPoint { name: string; short: string; lat: number; lon: number; ele: number }
 export interface RouteMeta {
   id: RouteId; kind: string; title: string; heading: string; blurb: string; files: [string, string][]; wx: [WxPoint, WxPoint]; wxNote: string; loop: boolean;
@@ -61,12 +63,12 @@ export const ROUTES: RouteMeta[] = [
     files: [['Ruta (GPX)', 'larga.gpx']],
     wxNote: 'Hoy y los 4 días siguientes en la salida y la llegada. Fierro del Toro está 700 m más arriba que la ciudad: espera frío en la bajada.',
   }, [['Fierro del Toro', 'Salida'], ['Huipulco', 'Llegada']]),
-  make('sifon', {
-    kind: 'Reto', title: 'La larga desde El Sifón', heading: 'La ruta larga desde El Sifón', loop: false,
-    blurb: 'La más larga, sin ir hasta Fierro del Toro: empieza 13 km después, en El Sifón, y termina en Huipulco.',
-    files: [['Ruta (GPX)', 'sifon.gpx']],
-    wxNote: 'Hoy y los 4 días siguientes en la salida y la llegada. El Sifón está casi 700 m más arriba que Huipulco: espera frío en la bajada.',
-  }, [['El Sifón', 'Salida'], ['Huipulco', 'Llegada']]),
+  make('dinamos', {
+    kind: 'Reto', title: 'La larga desde Los Dinamos', heading: 'La ruta larga desde Los Dinamos', loop: false,
+    blurb: 'Baja del Cuarto Dinamo por la carretera del bosque, entra a la ciclovía en Magdalena Contreras y sigue La más larga hasta Huipulco.',
+    files: [['Ruta (GPX)', 'dinamos.gpx']],
+    wxNote: 'Hoy y los 4 días siguientes en la salida y la llegada. El Cuarto Dinamo está más de 800 m más arriba que Huipulco: espera frío en la bajada.',
+  }, [['Cuarto Dinamo', 'Salida'], ['Huipulco', 'Llegada']]),
 ];
 
 /** Datos completos de la ruta abierta. Cambia con loadRoute(); los módulos la leen en vivo. */

@@ -7,7 +7,7 @@ Galería de rutas sobre la red de ciclovías de la CDMX. La entrada es el mapa d
 | **Soumaya a El Sifón**: la antigua vía del tren a Cuernavaca | 45.8 | 777 m | 92% |
 | **Vuelta a la ciudad**: circuito que sale de Polanco y regresa | 39.1 | 106 m | 95% |
 | **La más larga**: de Fierro del Toro a Huipulco, sin repetir camino | 180.8 | 498 m | 96% |
-| **La larga desde El Sifón**: la misma, sin los primeros 13 km | 167.4 | 372 m | 95% |
+| **La larga desde Los Dinamos**: baja del Cuarto Dinamo y sigue La más larga hasta Huipulco | 151.1 | 339 m | 89% |
 
 Cada ruta tiene:
 
@@ -40,6 +40,18 @@ En `pipeline/` (Node, sin dependencias). Los datos descargados quedan en `pipeli
 7. `crime-fetch.mjs`, `build-route.mjs`, `make-index.mjs`: denuncias, elevación, guía de calles e índice de la galería.
 
 Para acortar una ruta que ya existe: `node pipeline/cut-route.mjs <origen> <id> <lat,lon del nuevo inicio> "<título>"`. No necesita los datos de OpenStreetMap.
+
+Para darle otro inicio (así se hizo la de Los Dinamos), desde `pipeline/` y con los datos de la zona en `cache/` (`roads`, `cycle`, `points` → `pts.json`, `places` → `poi.json`):
+
+```bash
+node approach.mjs larga 19.2657,-99.2940 dinamos-nodos.json    # camino por calles hasta la ruta; dice dónde entra
+node build-route.mjs dinamos-inicio dinamos-nodos.json --tramo # datos de ese tramo
+node cut-route.mjs larga dinamos 19.3042144,-99.2390697 "La larga desde Los Dinamos: Cuarto Dinamo a Huipulco" dinamos-inicio
+```
+
+Si faltan las denuncias en `cache/`, el tramo queda marcado como sin datos (`crime_gap`) y la página lo dice.
+
+`make-index.mjs` conserva la red ciclista de fondo; `--red` la regenera y necesita los datos de toda la ciudad.
 
 Para agregar una ruta: generar `src/data/routes/<id>.json`, sumarla a `make-index.mjs` y a `ROUTES` en `src/data.ts`.
 

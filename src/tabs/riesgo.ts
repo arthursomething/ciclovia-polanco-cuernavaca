@@ -43,6 +43,10 @@ export function renderRiesgo() {
     [fmt(BIKE), 'robo de bici'],
   ].map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
 
+  const gap = D.crime_gap;
+  $('#risk-gap').hidden = !gap;
+  if (gap) $('#risk-gap').textContent = `Sin datos de denuncias del km ${gap[0]} al ${gap[1]}: ese tramo no está contado, no significa que sea seguro.`;
+
   const box = $('#list-crime');
   box.innerHTML = HOT.slice(0, 8).map((b) =>
     `<div class="item" tabindex="0" data-la="${b.pt[0]}" data-lo="${b.pt[1]}">${post(b.km0)}<div><h3>${b.total} denuncias</h3>` +
