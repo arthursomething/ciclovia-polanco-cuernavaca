@@ -27,15 +27,15 @@ export interface RouteData {
   crime: CrimeBin[]; landmarks: Landmark[]; kms: KmPost[]; invasions: Invasion[];
   /** Solo en rutas calculadas: guía calle por calle, tipo de carril por tramo [km0, km1, tipo] y metro cercano. */
   legs?: Leg[]; infra?: [number, number, Facility][]; metro?: Metro[];
-  /** Tramo [km0, km1] sin datos de denuncias. No es lo mismo que cero denuncias. */
+  /** Tramo [km0, km1] sin datos de denuncias: hoy, la ruta completa. No es lo mismo que cero denuncias. */
   crime_gap?: [number, number];
 }
 
-export type RouteId = 'cuernavaca' | 'circuito' | 'larga' | 'dinamos';
+export type RouteId = 'cuernavaca' | 'circuito' | 'larga' | 'dinamos' | 'dinamos-polanco';
 export interface WxPoint { name: string; short: string; lat: number; lon: number; ele: number }
 export interface RouteMeta {
   id: RouteId; kind: string; title: string; heading: string; blurb: string; files: [string, string][]; wx: [WxPoint, WxPoint]; wxNote: string; loop: boolean;
-  km: number; up: number; pct: number; streets: number; mix: number[]; crimes: number; perKm: number; eleMin: number; eleMax: number; spark: number[]; line: LatLon[];
+  km: number; up: number; pct: number; streets: number; mix: number[]; crimes: number; perKm: number | null; eleMin: number; eleMax: number; spark: number[]; line: LatLon[];
 }
 
 type Raw = Omit<RouteMeta, 'id' | 'kind' | 'title' | 'heading' | 'blurb' | 'files' | 'wx' | 'wxNote' | 'loop'> & { wx: { lat: number; lon: number; ele: number }[] };
@@ -64,11 +64,17 @@ export const ROUTES: RouteMeta[] = [
     wxNote: 'Hoy y los 4 días siguientes en la salida y la llegada. Fierro del Toro está 700 m más arriba que la ciudad: espera frío en la bajada.',
   }, [['Fierro del Toro', 'Salida'], ['Huipulco', 'Llegada']]),
   make('dinamos', {
-    kind: 'Reto', title: 'La larga desde Los Dinamos', heading: 'La ruta larga desde Los Dinamos', loop: false,
-    blurb: 'Baja del Cuarto Dinamo por la carretera del bosque, entra a la ciclovía en Magdalena Contreras y sigue La más larga hasta Huipulco.',
+    kind: 'Reto', title: 'Huipulco a Los Dinamos', heading: 'De Huipulco a Los Dinamos, la larga', loop: false,
+    blurb: 'Recorre la ciudad por ciclovía y sube al Cuarto Dinamo. Los últimos 9 km son por la carretera del bosque.',
     files: [['Ruta (GPX)', 'dinamos.gpx']],
-    wxNote: 'Hoy y los 4 días siguientes en la salida y la llegada. El Cuarto Dinamo está más de 800 m más arriba que Huipulco: espera frío en la bajada.',
-  }, [['Cuarto Dinamo', 'Salida'], ['Huipulco', 'Llegada']]),
+    wxNote: 'Hoy y los 4 días siguientes en la salida y la llegada. El Cuarto Dinamo está más de 800 m más arriba que Huipulco: llegas cansado y con más frío.',
+  }, [['Huipulco', 'Salida'], ['Cuarto Dinamo', 'Llegada']]),
+  make('dinamos-polanco', {
+    kind: 'Reto', title: 'Polanco a Los Dinamos', heading: 'De Polanco a Los Dinamos', loop: false,
+    blurb: 'Sale del Museo Jumex, rodea el centro y el sur por ciclovía y sube al Cuarto Dinamo. Los últimos 9 km son por carretera.',
+    files: [['Ruta (GPX)', 'dinamos-polanco.gpx']],
+    wxNote: 'Hoy y los 4 días siguientes en la salida y la llegada. El Cuarto Dinamo está más de 800 m más arriba que Polanco: llegas cansado y con más frío.',
+  }, [['Museo Jumex', 'Salida'], ['Cuarto Dinamo', 'Llegada']]),
 ];
 
 /** Datos completos de la ruta abierta. Cambia con loadRoute(); los módulos la leen en vivo. */

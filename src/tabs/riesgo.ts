@@ -7,6 +7,7 @@ const sum = (k: 'total' | 'violent' | 'bike' | 'night') => D.crime.reduce((a, b)
 let HOT: typeof D.crime = [];
 
 export function drawCrime() {
+  if (!HOT.length) return;
   const [c, w, h] = setupCanvas($<HTMLCanvasElement>('#c-crime'));
   const red = cssVar('--red');
   const m = Math.ceil(HOT[0].total / 20) * 20;
@@ -31,6 +32,12 @@ export function initRiesgo() {
 
 export function renderRiesgo() {
   HOT = [...D.crime].sort((a, b) => b.total - a.total);
+  // Sin denuncias descargadas no se muestra un cero: parecería una ruta sin riesgo
+  const none = !HOT.length;
+  $('#risk-gap').hidden = !none;
+  $('#risk-data').hidden = none;
+  compare();
+  if (none) { $('#risk-sum').innerHTML = '<span class="v">Sin datos todavía</span>'; return; }
   const TOTAL = sum('total'), VIOLENT = sum('violent'), BIKE = sum('bike'), NIGHT = sum('night');
   // Resumen en el encabezado
   const hot = HOT[0];
@@ -43,18 +50,16 @@ export function renderRiesgo() {
     [fmt(BIKE), 'robo de bici'],
   ].map(([n, l]) => `<div class="stat"><b>${n}</b><span>${l}</span></div>`).join('');
 
-  const gap = D.crime_gap;
-  $('#risk-gap').hidden = !gap;
-  if (gap) $('#risk-gap').textContent = `Sin datos de denuncias del km ${gap[0]} al ${gap[1]}: ese tramo no está contado, no significa que sea seguro.`;
-
   const box = $('#list-crime');
   box.innerHTML = HOT.slice(0, 8).map((b) =>
     `<div class="item" tabindex="0" data-la="${b.pt[0]}" data-lo="${b.pt[1]}">${post(b.km0)}<div><h3>${b.total} denuncias</h3>` +
     `<p>${b.violent} con violencia · ${b.night} de noche${b.bike ? ' · ' + b.bike + ' robo de bici' : ''}</p></div></div>`).join('');
   bindItems(box, (el) => flyTo(+el.dataset.la!, +el.dataset.lo!, 16));
+}
 
-  // Por kilómetro, para que rutas de distinto largo se puedan comparar
-  const top = Math.max(...ROUTES.map((r) => r.perKm));
+/** Por kilómetro, para que rutas de distinto largo se puedan comparar. */
+function compare() {
+  const top = Math.max(...ROUTES.map((r) => r.perKm ?? 0));
   $('#risk-compare').innerHTML = ROUTES.map((r) =>
-    `<div class="cmp${r.id === R.id ? ' on' : ''}"><span>${r.title}</span><i><b style="width:${(100 * r.perKm) / top}%"></b></i><em>${r.perKm.toFixed(1)}</em></div>`).join('');
+    `<div class="cmp${r.id === R.id ? ' on' : ''}"><span>${r.title}</span><i><b style="width:${(100 * (r.perKm ?? 0)) / top}%"></b></i><em>${r.perKm?.toFixed(1) ?? '–'}</em></div>`).join('');
 }

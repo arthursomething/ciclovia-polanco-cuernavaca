@@ -27,7 +27,7 @@
       </button>
       <h1 id="r-title" tabindex="-1"></h1>
       <div class="stats">
-        <div class="stat"><b id="s-km"></b><span>km</span></div>
+        <div class="stat"><b id="s-km"></b><span id="s-km-l">km</span></div>
         <div class="stat"><b id="s-up"></b><span>m de subida</span></div>
         <div class="stat"><b id="s-pct"></b><span>en ciclovía</span></div>
         <div class="stat"><b id="s-unc"></b><span id="s-unc-l"></span></div>
@@ -105,15 +105,17 @@
 
     <!-- Detalle: riesgo -->
     <section class="tab" id="view-riesgo" hidden>
+      <p class="note" id="risk-gap" hidden>Todavía no hay datos de denuncias para esta ruta: falta descargarlos del portal de la ciudad. No significa que sea segura.</p>
+      <div id="risk-data">
       <div class="risk-stats" id="risk-stats"></div>
-      <p class="note" id="risk-gap" hidden></p>
       <h2>Denuncias cada 500 m</h2>
       <canvas id="c-crime" role="img" aria-label="Denuncias por medio kilómetro"></canvas>
       <p class="note">Carpetas de investigación de la FGJ CDMX (2023–2024) a menos de 150 m de la ruta: robo a transeúnte, robo de objetos, robo de bicicleta, lesiones, abuso sexual y homicidio. Rojo sólido: con violencia. Pocas denuncias en la zona rural no equivale a seguridad: también hay menos gente que denuncie.</p>
-      <h2>Denuncias por kilómetro</h2>
-      <div class="compare" id="risk-compare"></div>
       <h2>Tramos con más denuncias</h2>
       <div id="list-crime"></div>
+      </div>
+      <h2>Denuncias por kilómetro</h2>
+      <div class="compare" id="risk-compare"></div>
     </section>
 
     <footer>© OpenStreetMap (ODbL) · Open-Meteo · FGJ CDMX. <span id="foot"></span></footer>
