@@ -38,12 +38,13 @@ function url() {
 function readCache(): Forecast[] | null {
   try {
     const c = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null');
-    if (c && Date.now() - c.at < CACHE_MS) return c.data;
+    // La URL incluye los puntos: si cambian las rutas, lo guardado ya no corresponde
+    if (c && c.url === url() && Date.now() - c.at < CACHE_MS) return c.data;
   } catch { /* almacenamiento no disponible */ }
   return null;
 }
 function writeCache(data: Forecast[]) {
-  try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data })); } catch { /* ignorar */ }
+  try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), url: url(), data })); } catch { /* ignorar */ }
 }
 
 async function fetchForecast(): Promise<Forecast[]> {
