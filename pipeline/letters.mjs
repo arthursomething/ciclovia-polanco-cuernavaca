@@ -4,23 +4,48 @@
 // Deja cache/letra-<x>-nodos.json (entrada de build-route.mjs) y cache/letra-<x>-<n>.json con las mejores opciones.
 import { load, cache, xy } from './graph.mjs'; import { Heap } from './heap.mjs'; import { writeFileSync } from 'node:fs';
 
-const [word, box = '19.35,-99.20,19.45,-99.12', secs = '40'] = process.argv.slice(2);
+const [word, area, secs = '40'] = process.argv.slice(2), box = area || '19.405,-99.178,19.442,-99.128';
 if (!word) throw new Error('uso: node letters.mjs CDMX [sur,oeste,norte,este] [segundos]');
 
 // Cada letra es un solo trazo continuo en una caja de 1 x 1 (y hacia arriba). Donde hace falta, regresa sobre lo andado.
+const O = [[0, .3], [0, .7], [.3, 1], [.7, 1], [1, .7], [1, .3], [.7, 0], [.3, 0], [0, .3]];
 const SHAPES = {
+  A: [[[0, 0], [.5, 1], [1, 0], [.8, .4], [.2, .4]], [[0, 0], [.2, 1], [.8, 1], [1, 0], [.9, .5], [.1, .5]], [[0, 0], [0, .8], [.2, 1], [.8, 1], [1, .8], [1, 0], [1, .5], [0, .5]]],
+  B: [[[0, .5], [0, 1], [.65, 1], [.85, .85], [.85, .65], [.65, .5], [0, .5], [0, 0], [.75, 0], [1, .15], [1, .35], [.65, .5]]],
   C: [[[1, .82], [.75, 1], [.25, 1], [0, .75], [0, .25], [.25, 0], [.75, 0], [1, .18]], [[1, .75], [1, 1], [0, 1], [0, 0], [1, 0], [1, .25]]],
   D: [[[0, 0], [0, 1], [.6, 1], [1, .7], [1, .3], [.6, 0], [0, 0]], [[0, 0], [0, 1], [.7, 1], [1, .75], [1, .25], [.7, 0], [0, 0]]],
+  E: [[[1, 1], [0, 1], [0, .5], [.8, .5], [0, .5], [0, 0], [1, 0]]],
+  F: [[[1, 1], [0, 1], [0, .5], [.8, .5], [0, .5], [0, 0]]],
+  G: [[[1, .75], [1, 1], [0, 1], [0, 0], [1, 0], [1, .45], [.5, .45]], [[1, .8], [.75, 1], [.25, 1], [0, .75], [0, .25], [.25, 0], [1, 0], [1, .45], [.5, .45]]],
+  H: [[[0, 1], [0, 0], [0, .5], [1, .5], [1, 1], [1, 0]]],
+  I: [[[0, 1], [1, 1], [.5, 1], [.5, 0], [0, 0], [1, 0]]],
+  J: [[[.3, 1], [1, 1], [1, .2], [.8, 0], [.2, 0], [0, .25]], [[1, 1], [1, 0], [0, 0], [0, .3]]],
+  K: [[[0, 0], [0, 1], [0, .5], [1, 1], [0, .5], [1, 0]]],
+  L: [[[0, 1], [0, 0], [1, 0]]],
   M: [[[0, 0], [0, 1], [.5, .4], [1, 1], [1, 0]], [[0, 0], [0, 1], [.5, .15], [1, 1], [1, 0]]],
-  X: [[[0, 0], [1, 1], [.5, .5], [0, 1], [1, 0]], [[0, 1], [1, 0], [.5, .5], [1, 1], [0, 0]], [[1, 0], [0, 1], [.5, .5], [0, 0], [1, 1]]],
+  N: [[[0, 0], [0, 1], [1, 0], [1, 1]]],
+  O: [O, Array.from({ length: 17 }, (_, i) => [.5 + .5 * Math.cos((i * Math.PI) / 8), .5 + .5 * Math.sin((i * Math.PI) / 8)])],
+  P: [[[0, 0], [0, 1], [.75, 1], [1, .85], [1, .6], [.75, .45], [0, .45]], [[0, 0], [0, 1], [1, 1], [1, .45], [0, .45]]],
+  Q: [[[1, -.05], [.8, .15], [1, .4], [1, .7], [.7, 1], [.3, 1], [0, .7], [0, .3], [.3, 0], [.65, 0], [.8, .15], [.55, .4]]],
+  R: [[[0, 0], [0, 1], [.75, 1], [1, .85], [1, .6], [.75, .45], [0, .45], [1, 0]], [[0, 0], [0, 1], [1, 1], [1, .45], [0, .45], [.5, .45], [1, 0]]],
+  S: [[[1, .8], [1, 1], [0, 1], [0, .5], [1, .5], [1, 0], [0, 0], [0, .2]], [[1, .85], [.75, 1], [.25, 1], [0, .8], [0, .6], [.25, .5], [.75, .5], [1, .4], [1, .2], [.75, 0], [.25, 0], [0, .15]]],
+  T: [[[0, 1], [1, 1], [.5, 1], [.5, 0]]],
+  U: [[[0, 1], [0, 0], [1, 0], [1, 1]], [[0, 1], [0, .25], [.25, 0], [.75, 0], [1, .25], [1, 1]]],
+  V: [[[0, 1], [.5, 0], [1, 1]]],
+  W: [[[0, 1], [.25, 0], [.5, .7], [.75, 0], [1, 1]], [[0, 1], [0, 0], [.5, .6], [1, 0], [1, 1]]],
+  X: [[[0, 0], [1, 1], [.5, .5], [0, 1], [1, 0]], [[0, 1], [1, 0], [.5, .5], [1, 1], [0, 0]]],
+  Y: [[[0, 1], [.5, .5], [1, 1], [.5, .5], [.5, 0]]],
+  Z: [[[0, 1], [1, 1], [0, 0], [1, 0]]],
 };
+// Al revés también vale: muchas calles son de un solo sentido
+for (const k in SHAPES) SHAPES[k].push(...SHAPES[k].map((s) => [...s].reverse()));
 
 const [S, W, N, E] = box.split(',').map(Number), g = load(), P = g.lat.map((a, i) => xy(a, g.lon[i]));
 const lo = xy(S, W), hi = xy(N, E), CELL = 100, cell = new Map(), key = (x, y) => Math.floor(x / CELL) * 1e4 + Math.floor(y / CELL);
-// Fuera vías rápidas y calles de servicio sin carril. Avenidas principales y andadores se permiten, pero cuestan el triple
+// Fuera vías rápidas y calles de servicio sin carril. Avenidas principales y andadores se permiten, pero cuestan más
 const type = (e) => g.ways.get(e.w).tags.highway;
 const fine = (e) => e.fac || !/^(trunk|trunk_link|service)$/.test(type(e));
-const cost = (e) => (e.fac ? .9 : /^(primary|primary_link|footway|path)$/.test(type(e)) ? 3 : e.c ** .5);
+const cost = (e) => (e.fac ? .9 : /^(footway|path)$/.test(type(e)) ? 8 : /^primary/.test(type(e)) ? 3 : e.c ** .5);
 const out = g.out.map((l) => l.filter(fine));
 P.forEach((p, i) => { if (out[i].length && p[0] > lo[0] && p[0] < hi[0] && p[1] > lo[1] && p[1] < hi[1]) { const k = key(...p); if (!cell.has(k)) cell.set(k, []); cell.get(k).push(i); } });
 const near = (p, R) => { let b = -1, bd = R; for (let u = -1; u < 2; u++) for (let v = -1; v < 2; v++) for (const i of cell.get(key(p[0] + u * CELL, p[1] + v * CELL)) ?? []) { const d = Math.hypot(P[i][0] - p[0], P[i][1] - p[1]); if (d < bd) { bd = d; b = i; } } return b; };
@@ -67,7 +92,7 @@ for (const ch of word.toUpperCase()) {
   while (Date.now() - t0 < secs * 1000) {
     n++; const late = (Date.now() - t0) / 1000 > secs * .5 && best.length && Math.random() < .8;
     if (late) { const b = best[Math.floor(Math.random() * best.length)], k = .4; keep(tryAt({ ...b, cx: b.cx + R(-150, 150) * k, cy: b.cy + R(-150, 150) * k, size: b.size * R(.93, 1.07), turn: b.turn + R(-.05, .05), wide: b.wide * R(.93, 1.07) })); }
-    else keep(tryAt({ shape: SHAPES[ch][Math.floor(Math.random() * SHAPES[ch].length)], cx: R(lo[0], hi[0]), cy: R(lo[1], hi[1]), size: R(700, 2000), turn: R(-.3, .3), wide: R(.6, .95) }));
+    else keep(tryAt({ shape: SHAPES[ch][Math.floor(Math.random() * SHAPES[ch].length)], cx: R(lo[0], hi[0]), cy: R(lo[1], hi[1]), size: R(700, 1700), turn: R(-.3, .3), wide: R(.6, .95) }));
   }
   best.slice(0, 6).forEach((b, i) => writeFileSync(cache(`letra-${ch}-${i}.json`), JSON.stringify(b)));
   if (best[0]) writeFileSync(cache(`letra-${ch}-nodos.json`), JSON.stringify(trim(best[0].q)));

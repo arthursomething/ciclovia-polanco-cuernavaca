@@ -40,13 +40,15 @@ ROUTES.forEach((r) => {
 /** Deja en el mapa de la galería solo las líneas de un grupo. */
 export function showGroup(g: Group) {
   galleryL.clearLayers();
+  dim = g === 'letras' ? 0.12 : 0.45; // las letras se enciman: solo se lee la elegida
   ROUTES.filter((r) => r.group === g).forEach((r) => { const l = lines.get(r.id)!; [l.casing, l.line, l.hit].forEach((x) => galleryL.addLayer(x)); });
 }
+let dim = 0.45;
 export function onRoutePick(fn: (id: RouteId) => void) { lines.forEach((l, id) => l.hit.on('click', () => fn(id))); }
 export function highlight(id: RouteId) {
   lines.forEach((l, k) => {
     const on = k === id;
-    l.line.setStyle({ color: on ? C.accent : C.ink, weight: on ? 4 : 2, opacity: on ? 1 : 0.45 });
+    l.line.setStyle({ color: on ? C.accent : C.ink, weight: on ? 4 : 2, opacity: on ? 1 : dim });
     l.casing.setStyle({ opacity: on ? 0.95 : 0 });
   });
   const a = lines.get(id)!;

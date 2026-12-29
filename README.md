@@ -67,14 +67,14 @@ Las denuncias de La más larga vienen de la versión anterior, solo donde las do
 
 ### Letras
 
-`letters.mjs` busca dónde dibujar una letra con calles: prueba miles de lugares, tamaños y giros, respeta los sentidos y se queda con los trazos que más se parecen. Evita vías rápidas; avenidas principales y andadores cuestan el triple, pero no están prohibidos.
+`letters.mjs` busca dónde dibujar una letra con calles: prueba miles de lugares, tamaños y giros, respeta los sentidos y se queda con los trazos que más se parecen. Evita vías rápidas; avenidas principales y andadores cuestan más, pero no están prohibidos.
 
 ```bash
 node letters.mjs C 19.35,-99.20,19.45,-99.12 60   # deja las 6 mejores en cache/letra-C-0.json, letra-C-1.json, ...
 node build-route.mjs letra-c letra-C-nodos.json --titulo="Letra C"
 ```
 
-La búsqueda es al azar: cada corrida da opciones distintas y conviene escoger a ojo. Las publicadas (C, D, M y X) se escogieron así entre dos corridas; su línea exacta está en el GPX. Para otra letra hay que sumar su trazo a `SHAPES`. Su altitud sale del modelo Copernicus de 90 m, el mismo de Open-Meteo.
+La búsqueda es al azar: cada corrida da opciones distintas y conviene escoger a ojo. El abecedario publicado se escogió así, en una zona de unos 3 por 4 km del centro; su línea exacta está en cada GPX. `SHAPES` tiene el trazo de cada letra. La altitud sale del modelo Copernicus de 90 m, el mismo de Open-Meteo. La página toma del índice todas las rutas `letra-*`, sin tocar `src/data.ts`.
 
 `make-index.mjs` conserva la red ciclista de fondo; `--red` la regenera y necesita los datos de toda la ciudad.
 

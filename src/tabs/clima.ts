@@ -20,7 +20,9 @@ interface Hourly { time: string[]; precipitation_probability: (number | null)[];
 interface Forecast { daily: Daily; hourly: Hourly }
 
 // Una sola consulta para todas las rutas: sirve a las tarjetas de la galería y al detalle
-const POINTS: WxPoint[] = ROUTES.flatMap((r) => r.wx);
+// Las letras están a menos de 4 km entre sí: comparten los puntos de la primera
+const ASK = ROUTES.filter((r, i) => r.group === 'rutas' || ROUTES.findIndex((x) => x.group === 'letras') === i);
+const POINTS: WxPoint[] = ASK.flatMap((r) => r.wx);
 
 function url() {
   const p = new URLSearchParams({
@@ -173,7 +175,7 @@ function renderError(err: unknown) {
 
 let pending: Promise<Forecast[]> | null = null;
 const all = () => (pending ??= fetchForecast().catch((e) => { pending = null; throw e; }));
-const slice = (fc: Forecast[], id: RouteId) => { const i = ROUTES.findIndex((r) => r.id === id) * 2; return fc.slice(i, i + 2); };
+const slice = (fc: Forecast[], id: RouteId) => { const own = ASK.findIndex((r) => r.id === id), i = (own < 0 ? ASK.length - 1 : own) * 2; return fc.slice(i, i + 2); };
 
 /** Resumen de hoy para las tarjetas de la galería. Si falla, la tarjeta simplemente no lo muestra. */
 export async function todayFor(id: RouteId) {

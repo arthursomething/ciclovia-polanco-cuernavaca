@@ -28,11 +28,12 @@ export const shown = () => ROUTES.filter((r) => r.group === group);
 
 const INTRO: Record<Group, string> = {
   rutas: 'Elige una para ver el trazo, el clima y los puntos de cuidado. Los km van de inicio a fin: el regreso no está incluido.',
-  letras: 'Rutas cortas que dibujan una letra en el mapa. Graba el recorrido con tu app y síguelo en orden: el trazo depende de las calles, no todas tienen ciclovía.',
+  letras: 'El abecedario dibujado con calles del centro. Elige una letra, síguela en orden y graba el recorrido con tu app. Muchos tramos van por calle, sin ciclovía.',
 };
 export function setGroup(g: Group) {
   group = g;
   showGroup(g);
+  $('#cards').classList.toggle('tiles', g === 'letras');
   document.querySelectorAll<HTMLElement>('.card').forEach((c) => { c.hidden = c.dataset.group !== g; });
   document.querySelectorAll<HTMLButtonElement>('#groups button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.group === g)));
   $('#intro-text').textContent = INTRO[g];
@@ -52,18 +53,19 @@ export function setActive(id: RouteId, opts: { scroll?: boolean; fit?: boolean }
 
 export function initGallery(open: (id: RouteId) => void) {
   const box = $('#cards');
-  box.innerHTML = ROUTES.map((r, i) => `
+  box.innerHTML = ROUTES.map((r, i) => (r.group === 'letras' ? `
+    <button type="button" class="card tile" data-id="${r.id}" data-group="letras" style="--i:0" aria-label="${r.title}, ${r.km.toFixed(1)} km">${shape(r)}<b>${r.km.toFixed(1)} km</b></button>` : `
     <button type="button" class="card" data-id="${r.id}" data-group="${r.group}" style="--i:${i}">
       <span class="card-top"><span class="kind">${r.kind}</span><span class="card-wx" data-wx="${r.id}"></span></span>
       <strong>${r.title}</strong>
       <span class="blurb">${r.blurb}</span>
-      ${r.group === 'letras' ? shape(r) : spark(r.spark)}
+      ${spark(r.spark)}
       <span class="facts">
         <span><b>${r.km.toFixed(1)}</b> km${r.loop ? '' : ' de ida'}</span>
         <span><b>${fmt(r.up)}</b> m de subida</span>
         <span><b>${r.pct}%</b> en ciclovía</span>
       </span>
-    </button>`).join('');
+    </button>`)).join('');
 
   const cards = [...box.querySelectorAll<HTMLButtonElement>('.card')];
   let dwell = 0;
@@ -97,7 +99,7 @@ export function initGallery(open: (id: RouteId) => void) {
   // Tocar una línea en el mapa: primero la elige, la segunda vez la abre
   onRoutePick((id) => { if (document.body.dataset.mode !== 'gallery') return; if (id === active) open(id); else setActive(id, { scroll: true, fit: true }); });
 
-  ROUTES.forEach((r) => todayFor(r.id).then((w) => {
+  ROUTES.filter((r) => r.group === 'rutas').forEach((r) => todayFor(r.id).then((w) => {
     $(`[data-wx="${r.id}"]`).innerHTML = `<b>${w.temp}</b> <span class="tag ${w.cls}">${w.text}</span>`;
   }).catch(() => { /* sin pronóstico: la tarjeta funciona igual */ }));
 }
