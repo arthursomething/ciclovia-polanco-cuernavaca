@@ -18,6 +18,9 @@ export function drawCrime() {
   const ticks: number[] = [];
   for (let v = 0; v <= m; v += Math.max(10, Math.ceil(m / 80) * 20)) ticks.push(v);
   drawGrid(c, w, h, ticks, Y, X);
+  // Tramos sin datos: franja gris, para que el hueco no se lea como cero denuncias
+  c.fillStyle = cssVar('--faint'); c.globalAlpha = 0.18;
+  D.crime_gaps?.forEach(([k0, k1]) => c.fillRect(X(k0), t, X(k1) - X(k0), b - t));
   c.fillStyle = red;
   D.crime.forEach((bin) => {
     c.globalAlpha = 0.22; c.fillRect(X(bin.km0), Y(bin.total), bw, Y(0) - Y(bin.total));
@@ -36,15 +39,18 @@ export function renderRiesgo() {
   const none = !HOT.length;
   $('#risk-gap').hidden = !none;
   $('#risk-data').hidden = none;
+  const gap = R.gapKm ?? 0;
+  $('#risk-partial').hidden = !gap;
+  $('#risk-partial').textContent = `Datos parciales: faltan denuncias en ${gap.toFixed(1)} de ${R.km.toFixed(1)} km (franjas grises). El total real es mayor.`;
   compare();
   if (none) { $('#risk-sum').innerHTML = '<span class="v">Sin datos todavía</span>'; return; }
   const TOTAL = sum('total'), VIOLENT = sum('violent'), BIKE = sum('bike'), NIGHT = sum('night');
   // Resumen en el encabezado
   const hot = HOT[0];
-  $('#risk-sum').innerHTML = `<span class="v"><b>${fmt(TOTAL)}</b> denuncias</span><span class="v">más en km <b>${hot.km0.toFixed(1)}</b></span>`;
+  $('#risk-sum').innerHTML = `<span class="v"><b>${fmt(TOTAL)}</b> denuncias${gap ? ' (parcial)' : ''}</span>${gap ? '' : `<span class="v">más en km <b>${hot.km0.toFixed(1)}</b></span>`}`;
 
   $('#risk-stats').innerHTML = [
-    [fmt(TOTAL), 'denuncias en 2 años'],
+    [fmt(TOTAL), `denuncias en 2 años${gap ? ' (parcial)' : ''}`],
     [fmt(VIOLENT), 'con violencia'],
     [fmt(NIGHT), 'de noche'],
     [fmt(BIKE), 'robo de bici'],
@@ -61,5 +67,5 @@ export function renderRiesgo() {
 function compare() {
   const top = Math.max(...ROUTES.map((r) => r.perKm ?? 0));
   $('#risk-compare').innerHTML = ROUTES.map((r) =>
-    `<div class="cmp${r.id === R.id ? ' on' : ''}"><span>${r.title}</span><i><b style="width:${(100 * (r.perKm ?? 0)) / top}%"></b></i><em>${r.perKm?.toFixed(1) ?? '–'}</em></div>`).join('');
+    `<div class="cmp${r.id === R.id ? ' on' : ''}"><span>${r.title}${r.gapKm ? ' (parcial)' : ''}</span><i><b style="width:${(100 * (r.perKm ?? 0)) / top}%"></b></i><em>${r.perKm?.toFixed(1) ?? '–'}</em></div>`).join('');
 }

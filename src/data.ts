@@ -29,13 +29,15 @@ export interface RouteData {
   legs?: Leg[]; infra?: [number, number, Facility][]; metro?: Metro[];
   /** Tramo [km0, km1] sin datos de denuncias: hoy, la ruta completa. No es lo mismo que cero denuncias. */
   crime_gap?: [number, number];
+  /** Tramos [km0, km1] sin denuncias descargadas: el total de la ruta es parcial. */
+  crime_gaps?: [number, number][];
 }
 
 export type RouteId = 'cuernavaca' | 'circuito' | 'larga' | 'dinamos' | 'dinamos-polanco';
 export interface WxPoint { name: string; short: string; lat: number; lon: number; ele: number }
 export interface RouteMeta {
   id: RouteId; kind: string; title: string; heading: string; blurb: string; files: [string, string][]; wx: [WxPoint, WxPoint]; wxNote: string; loop: boolean;
-  km: number; up: number; pct: number; streets: number; mix: number[]; crimes: number; perKm: number | null; eleMin: number; eleMax: number; spark: number[]; line: LatLon[];
+  km: number; up: number; pct: number; streets: number; mix: number[]; crimes: number; perKm: number | null; eleMin: number; eleMax: number; spark: number[]; gapKm?: number; line: LatLon[];
 }
 
 type Raw = Omit<RouteMeta, 'id' | 'kind' | 'title' | 'heading' | 'blurb' | 'files' | 'wx' | 'wxNote' | 'loop'> & { wx: { lat: number; lon: number; ele: number }[] };
@@ -59,10 +61,10 @@ export const ROUTES: RouteMeta[] = [
   }, [['Polanco', 'Polanco'], ['Extremo sur', 'Sur']]),
   make('larga', {
     kind: 'Reto', title: 'La más larga', heading: 'La ruta más larga por ciclovía', loop: false,
-    blurb: 'De Fierro del Toro, en el límite con Morelos, a Huipulco. Cruza la ciudad entera sin repetir camino.',
+    blurb: 'De Huipulco a Fierro del Toro, en el límite con Morelos. Cruza la ciudad entera y termina con la subida al Ajusco.',
     files: [['Ruta (GPX)', 'larga.gpx']],
-    wxNote: 'Hoy y los 4 días siguientes en la salida y la llegada. Fierro del Toro está 700 m más arriba que la ciudad: espera frío en la bajada.',
-  }, [['Fierro del Toro', 'Salida'], ['Huipulco', 'Llegada']]),
+    wxNote: 'Hoy y los 4 días siguientes en la salida y la llegada. Fierro del Toro está 700 m más arriba que Huipulco: llegas cansado y con más frío.',
+  }, [['Huipulco', 'Salida'], ['Fierro del Toro', 'Llegada']]),
   make('dinamos', {
     kind: 'Reto', title: 'Huipulco a Los Dinamos', heading: 'De Huipulco a Los Dinamos, la larga', loop: false,
     blurb: 'Recorre la ciudad por ciclovía y sube al Cuarto Dinamo. Los últimos 9 km son por la carretera del bosque.',
