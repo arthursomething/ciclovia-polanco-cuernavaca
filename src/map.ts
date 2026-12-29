@@ -1,5 +1,5 @@
 import L from 'leaflet';
-import { D, ROUTES, type LatLon, type RouteId } from './data';
+import { D, R, ROUTES, type Group, type LatLon, type RouteId } from './data';
 import { barrierES, crossingES, cssVar, fmtL } from './ui';
 
 // Paleta tomada del CSS para que el mapa siga el tema claro/oscuro
@@ -36,8 +36,12 @@ ROUTES.forEach((r) => {
   // Línea ancha invisible: hace fácil tocar la ruta con el dedo
   const hit = L.polyline(r.line, { color: C.accent, weight: 22, opacity: 0.001 });
   lines.set(r.id, { casing, line, hit });
-  [casing, line, hit].forEach((l) => galleryL.addLayer(l));
 });
+/** Deja en el mapa de la galería solo las líneas de un grupo. */
+export function showGroup(g: Group) {
+  galleryL.clearLayers();
+  ROUTES.filter((r) => r.group === g).forEach((r) => { const l = lines.get(r.id)!; [l.casing, l.line, l.hit].forEach((x) => galleryL.addLayer(x)); });
+}
 export function onRoutePick(fn: (id: RouteId) => void) { lines.forEach((l, id) => l.hit.on('click', () => fn(id))); }
 export function highlight(id: RouteId) {
   lines.forEach((l, k) => {
@@ -107,7 +111,7 @@ export function mountRoute(loop: boolean) {
 
   // Trazo: naranja en ciclovía, rojo punteado donde va por calle o no está marcada
   const isUnclear = (c: number) => D.unclear.some((u) => c >= u.km0 * 1000 - 1 && c <= u.km1 * 1000 + 1);
-  const routeStyle = (u: boolean): L.PolylineOptions => ({ color: u ? C.red : C.accent, weight: 4, opacity: 1, dashArray: u ? '6 6' : undefined, lineCap: 'round', interactive: false });
+  const routeStyle = (u: boolean): L.PolylineOptions => ({ color: u ? C.red : C.accent, weight: 4, opacity: 1, dashArray: u && R.group !== 'letras' ? '6 6' : undefined, lineCap: 'round', interactive: false });
   const route = L.layerGroup();
   route.addLayer(L.polyline(D.path, { color: C.surface, weight: 8, opacity: 0.9, interactive: false }));
   let cur: LatLon[] = [D.path[0]];
@@ -142,8 +146,8 @@ export function mountRoute(loop: boolean) {
     invL.addLayer(L.polyline(z.seg, { color: C.ink, weight: 6, opacity: 1, lineCap: 'round', dashArray: z.status === 'probable' ? '12 6' : undefined }).bindPopup(pop));
   });
 
-  // Kilómetros: cada 5 (o 10 en rutas de más de 100 km) siempre, cada uno al acercarse
-  const step = D.total_km > 100 ? 10 : 5;
+  // Kilómetros: cada 5 (10 en rutas de más de 100 km, 1 en las de menos de 15) siempre, cada uno al acercarse
+  const step = D.total_km > 100 ? 10 : D.total_km < 15 ? 1 : 5;
   const kmMark = (k: (typeof D.kms)[number]) =>
     L.marker(k.pt, { icon: L.divIcon({ className: '', html: `<span class="kmlabel">${k.km}</span>`, iconSize: undefined, iconAnchor: [-6, 9] }), keyboard: false, interactive: false });
   kmL = L.layerGroup(D.kms.filter((k) => k.km && k.km % step === 0).map(kmMark));

@@ -65,6 +65,17 @@ node build-route.mjs dinamos-polanco dinamos-polanco-nodos.json --titulo="Museo 
 
 Las denuncias de La más larga vienen de la versión anterior, solo donde las dos van por las mismas calles: `node carry-crime.mjs cache/larga-original.json larga`. El resto está en `crime_gaps` (59.7 de 177.5 km), así que su total es parcial.
 
+### Letras
+
+`letters.mjs` busca dónde dibujar una letra con calles: prueba miles de lugares, tamaños y giros, respeta los sentidos y se queda con los trazos que más se parecen. Evita vías rápidas; avenidas principales y andadores cuestan el triple, pero no están prohibidos.
+
+```bash
+node letters.mjs C 19.35,-99.20,19.45,-99.12 60   # deja las 6 mejores en cache/letra-C-0.json, letra-C-1.json, ...
+node build-route.mjs letra-c letra-C-nodos.json --titulo="Letra C"
+```
+
+La búsqueda es al azar: cada corrida da opciones distintas y conviene escoger a ojo. Las publicadas (C, D, M y X) se escogieron así entre dos corridas; su línea exacta está en el GPX. Para otra letra hay que sumar su trazo a `SHAPES`. Su altitud sale del modelo Copernicus de 90 m, el mismo de Open-Meteo.
+
 `make-index.mjs` conserva la red ciclista de fondo; `--red` la regenera y necesita los datos de toda la ciudad.
 
 Para agregar una ruta: generar `src/data/routes/<id>.json`, sumarla a `make-index.mjs` y a `ROUTES` en `src/data.ts`.

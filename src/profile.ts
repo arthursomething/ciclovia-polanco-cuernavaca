@@ -32,7 +32,7 @@ export function drawGrid(c: CanvasRenderingContext2D, w: number, h: number, ys: 
   c.setLineDash([]);
   c.textBaseline = 'alphabetic';
   c.fillStyle = faint;
-  const every = D.total_km > 100 ? 25 : 10;
+  const every = D.total_km > 100 ? 25 : D.total_km < 15 ? 2 : 10;
   for (let k = 0; k < D.total_km - every * 0.25; k += every) c.fillText(String(k), xOf(k) - 4, h - 2);
 }
 

@@ -65,7 +65,9 @@ export function renderRiesgo() {
 
 /** Por kilómetro, para que rutas de distinto largo se puedan comparar. */
 function compare() {
-  const top = Math.max(...ROUTES.map((r) => r.perKm ?? 0));
-  $('#risk-compare').innerHTML = ROUTES.map((r) =>
+  // Las letras no tienen denuncias todavía: solo se agrega la que está abierta
+  const list = ROUTES.filter((r) => r.group === 'rutas' || r.id === R.id);
+  const top = Math.max(...list.map((r) => r.perKm ?? 0));
+  $('#risk-compare').innerHTML = list.map((r) =>
     `<div class="cmp${r.id === R.id ? ' on' : ''}"><span>${r.title}${r.gapKm ? ' (parcial)' : ''}</span><i><b style="width:${(100 * (r.perKm ?? 0)) / top}%"></b></i><em>${r.perKm?.toFixed(1) ?? '–'}</em></div>`).join('');
 }

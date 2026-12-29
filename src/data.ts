@@ -33,17 +33,25 @@ export interface RouteData {
   crime_gaps?: [number, number][];
 }
 
-export type RouteId = 'cuernavaca' | 'circuito' | 'larga' | 'dinamos' | 'dinamos-polanco';
+export type RouteId = 'cuernavaca' | 'circuito' | 'larga' | 'dinamos' | 'dinamos-polanco' | 'letra-c' | 'letra-d' | 'letra-m' | 'letra-x';
+/** La galería muestra un grupo a la vez: rutas para ir a un lugar, o rutas que dibujan una letra. */
+export type Group = 'rutas' | 'letras';
 export interface WxPoint { name: string; short: string; lat: number; lon: number; ele: number }
 export interface RouteMeta {
-  id: RouteId; kind: string; title: string; heading: string; blurb: string; files: [string, string][]; wx: [WxPoint, WxPoint]; wxNote: string; loop: boolean;
+  id: RouteId; group: Group; kind: string; title: string; heading: string; blurb: string; files: [string, string][]; wx: [WxPoint, WxPoint]; wxNote: string; loop: boolean;
   km: number; up: number; pct: number; streets: number; mix: number[]; crimes: number; perKm: number | null; eleMin: number; eleMax: number; spark: number[]; gapKm?: number; line: LatLon[];
 }
 
-type Raw = Omit<RouteMeta, 'id' | 'kind' | 'title' | 'heading' | 'blurb' | 'files' | 'wx' | 'wxNote' | 'loop'> & { wx: { lat: number; lon: number; ele: number }[] };
+type Raw = Omit<RouteMeta, 'id' | 'group' | 'kind' | 'title' | 'heading' | 'blurb' | 'files' | 'wx' | 'wxNote' | 'loop'> & { wx: { lat: number; lon: number; ele: number }[] };
 const I = index as unknown as Record<RouteId, Raw>;
 const make = (id: RouteId, t: Pick<RouteMeta, 'kind' | 'title' | 'heading' | 'blurb' | 'files' | 'wxNote' | 'loop'>, names: [string, string][]): RouteMeta =>
-  ({ id, ...I[id], ...t, wx: I[id].wx.map((p, i) => ({ ...p, name: names[i][0], short: names[i][1] })) as [WxPoint, WxPoint] });
+  ({ id, group: id.startsWith('letra-') ? 'letras' : 'rutas', ...I[id], ...t, wx: I[id].wx.map((p, i) => ({ ...p, name: names[i][0], short: names[i][1] })) as [WxPoint, WxPoint] });
+
+const letter = (l: 'c' | 'd' | 'm' | 'x', blurb: string, from: string, to: string): RouteMeta => make(`letra-${l}`, {
+  kind: 'Dibujo', title: `Letra ${l.toUpperCase()}`, heading: `Letra ${l.toUpperCase()}`, loop: l === 'd', blurb,
+  files: [['Ruta (GPX)', `letra-${l}.gpx`]],
+  wxNote: `Hoy y los 4 días siguientes en ${l === 'd' ? 'la salida y el punto más lejano' : 'la salida y la llegada'}.`,
+}, [[from, 'Salida'], [to, l === 'd' ? 'Lejano' : 'Llegada']]);
 
 /** Para agregar una ruta: generar sus datos con pipeline/ y sumarla aquí. */
 export const ROUTES: RouteMeta[] = [
@@ -77,6 +85,10 @@ export const ROUTES: RouteMeta[] = [
     files: [['Ruta (GPX)', 'dinamos-polanco.gpx']],
     wxNote: 'Hoy y los 4 días siguientes en la salida y la llegada. El Cuarto Dinamo está más de 800 m más arriba que Polanco: llegas cansado y con más frío.',
   }, [['Museo Jumex', 'Salida'], ['Cuarto Dinamo', 'Llegada']]),
+  letter('c', 'Por el Centro y la Doctores, sobre Balderas y Niños Héroes. Empieza junto al metro Isabel la Católica.', 'Isabel la Católica', 'Obrera'),
+  letter('d', 'Sube por Vértiz hasta la Doctores y baja por la ciclovía de San Antonio Abad y Tlalpan. Termina donde empieza.', 'Vértiz y Diagonal San Antonio', 'San Antonio Abad'),
+  letter('m', 'Por el Parque de los Venados y la Portales. El primer pico queda sobre División del Norte.', 'Uxmal', 'Portales'),
+  letter('x', 'Por la Condesa y la Roma: el cruce queda junto al Parque España. Tiene tramos de andador donde toca bajarse de la bici.', 'Roma', 'Insurgentes'),
 ];
 
 /** Datos completos de la ruta abierta. Cambia con loadRoute(); los módulos la leen en vivo. */

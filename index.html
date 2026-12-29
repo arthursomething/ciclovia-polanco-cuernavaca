@@ -15,7 +15,11 @@
   <!-- Galería: el mapa de la ciudad con todas las rutas y una tarjeta por ruta -->
   <div class="intro">
     <h1>Rutas en bici por la Ciudad de México</h1>
-    <p>Elige una para ver el trazo, el clima y los puntos de cuidado. Los km van de inicio a fin: el regreso no está incluido.</p>
+    <p id="intro-text"></p>
+    <div class="chips groups" id="groups" role="group" aria-label="Tipo de ruta">
+      <button class="chip" type="button" data-group="rutas">Rutas</button>
+      <button class="chip" type="button" data-group="letras">Letras</button>
+    </div>
   </div>
   <div class="gallery" id="gallery" role="region" aria-label="Rutas"><div class="cards" id="cards"></div></div>
 
