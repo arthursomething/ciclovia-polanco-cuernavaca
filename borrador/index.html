@@ -10,14 +10,18 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
   <meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
-  <script type="module" crossorigin src="./assets/index-DzoZTovy.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-A4gjl2AH.css">
+  <script type="module" crossorigin src="./assets/index-DwaInPeY.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-Br0rA_dT.css">
 </head>
 <body data-mode="gallery">
   <!-- Galería: el mapa de la ciudad con todas las rutas y una tarjeta por ruta -->
   <div class="intro">
     <h1>Rutas en bici por la Ciudad de México</h1>
-    <p>Elige una para ver el trazo, el clima y los puntos de cuidado. Los km van de inicio a fin: el regreso no está incluido.</p>
+    <p id="intro-text"></p>
+    <div class="chips groups" id="groups" role="group" aria-label="Tipo de ruta">
+      <button class="chip" type="button" data-group="rutas">Rutas</button>
+      <button class="chip" type="button" data-group="letras">Letras</button>
+    </div>
   </div>
   <div class="gallery" id="gallery" role="region" aria-label="Rutas"><div class="cards" id="cards"></div></div>
 
