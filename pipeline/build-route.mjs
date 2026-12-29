@@ -2,7 +2,7 @@
 // uso: node build-route.mjs <id> <nodos.json> [lat,lon de inicio para circuitos] [--titulo="..."]
 import { load, cache, xy, KX, KY, LAT0 } from './graph.mjs'; import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 const opts = process.argv.slice(2).filter((a) => a.startsWith('--')), [id, src, startAt] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
-const TITLE = opts.find((o) => o.startsWith('--titulo='))?.slice(9) ?? { larga: 'La más larga: Fierro del Toro a Huipulco', circuito: 'Circuito de la ciudad' }[id] ?? id;
+const TITLE = opts.find((o) => o.startsWith('--titulo='))?.slice(9) ?? { larga: 'La más larga: Huipulco a Fierro del Toro', circuito: 'Circuito de la ciudad' }[id] ?? id;
 const g = load(), J = (f) => JSON.parse(readFileSync(cache(f)));
 let q = J(src); const loop = q[0] === q.at(-1); const P = (v) => xy(g.lat[v], g.lon[v]), H = Math.hypot;
 if (loop && startAt) { const s = xy(...startAt.split(',').map(Number)); q.pop(); let b = 0; q.forEach((v, i) => { if (H(P(v)[0] - s[0], P(v)[1] - s[1]) < H(P(q[b])[0] - s[0], P(q[b])[1] - s[1])) b = i; }); q = [...q.slice(b), ...q.slice(0, b), q[b]]; }
