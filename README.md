@@ -7,13 +7,17 @@ Galería de rutas sobre la red de ciclovías de la CDMX. La entrada es el mapa d
 | **Soumaya a El Sifón**: la antigua vía del tren a Cuernavaca | 45.8 | 777 m | 92% |
 | **Vuelta a la ciudad**: circuito que sale de Polanco y regresa | 39.1 | 106 m | 95% |
 | **La más larga**: de Fierro del Toro a Huipulco, sin repetir camino | 180.8 | 498 m | 96% |
+| **Huipulco a Los Dinamos**: la larga, de la ciudad al Cuarto Dinamo | 148 | 1,170 m | 89% |
+| **Polanco a Los Dinamos**: del Museo Jumex al Cuarto Dinamo | 66.6 | 996 m | 80% |
+
+Los kilómetros son solo de ida, salvo en el circuito.
 
 Cada ruta tiene:
 
 - **Ruta**: perfil de elevación interactivo, tipo de carril y lista tramo a tramo con filtros. Descarga en GPX.
 - **Dónde entrar**: estaciones cercanas, cruces, calles, puentes y bolardos. Toca el mapa para ver las 5 entradas más cercanas.
 - **Clima**: hoy y los 4 días siguientes en dos puntos de la ruta (Open-Meteo, en vivo).
-- **Riesgo**: denuncias de la FGJ CDMX (2023–2024) a menos de 150 m, y comparación por kilómetro entre rutas.
+- **Riesgo**: denuncias de la FGJ CDMX (2023–2024) a menos de 150 m, y comparación por kilómetro entre rutas. Las rutas a Los Dinamos todavía no tienen estos datos.
 
 Direcciones: `#/`, `#/larga`, `#/larga/entrar`, `#/larga/clima`, `#/larga/riesgo`.
 
@@ -37,6 +41,24 @@ En `pipeline/` (Node, sin dependencias). Los datos descargados quedan en `pipeli
 5. `loop.mjs`: circuito alrededor del centro que premia la amplitud y castiga la calle.
 6. `audit.mjs`: revisa sentidos, continuidad y tramos repetidos.
 7. `crime-fetch.mjs`, `build-route.mjs`, `make-index.mjs`: denuncias, elevación, guía de calles e índice de la galería.
+
+Las dos rutas a Los Dinamos parten de La más larga, pero no son la misma línea al revés: muchas ciclovías de la ciudad son de un solo sentido. Se recalcularon en el sentido en que se ruedan, con la salida, el Museo Jumex y la entrada a Magdalena Contreras fijos. Desde `pipeline/`:
+
+```bash
+node turn-around.mjs ../public/descargas/larga.gpx 19.298872,-99.150753 ciudad 19.3042144,-99.2390697
+node anchor.mjs ciudad-corredor.json ciudad-0.json 19.44064,-99.20378   # imprime los nodos fijos
+node longest.mjs 2 60 5 ciudad-0.json <nodos fijos>
+node realize.mjs long-5-2-fijo.json ciudad-crudo.json
+node tidy.mjs ciudad-crudo.json ciudad-nodos.json   # quita rodeos por calle
+node extend.mjs ciudad-nodos.json 19.2657,-99.2940 dinamos-nodos.json   # la subida, por el camino más corto
+node extend.mjs ciudad-nodos.json 19.2657,-99.2940 dinamos-polanco-nodos.json 19.44064,-99.20378
+node build-route.mjs dinamos dinamos-nodos.json --titulo="Huipulco a Los Dinamos"
+node build-route.mjs dinamos-polanco dinamos-polanco-nodos.json --titulo="Museo Jumex a Los Dinamos"
+```
+
+`points.overpassql` y `places.overpassql` van en `cache/pts.json` y `cache/poi.json`. Si faltan las denuncias, la ruta queda marcada como sin datos (`crime_gap`) y la página lo dice.
+
+`make-index.mjs` conserva la red ciclista de fondo; `--red` la regenera y necesita los datos de toda la ciudad.
 
 Para agregar una ruta: generar `src/data/routes/<id>.json`, sumarla a `make-index.mjs` y a `ROUTES` en `src/data.ts`.
 

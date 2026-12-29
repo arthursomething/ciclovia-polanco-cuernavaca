@@ -64,6 +64,7 @@ function fillHeader() {
   const calc = !!D.legs;
   $('#r-title').textContent = R.heading;
   $('#s-km').textContent = R.km.toFixed(1);
+  $('#s-km-l').textContent = R.loop ? 'km' : 'km solo de ida';
   $('#s-up').textContent = fmt(R.up);
   $('#s-pct').textContent = R.pct + '%';
   $('#s-unc').textContent = String(R.streets);

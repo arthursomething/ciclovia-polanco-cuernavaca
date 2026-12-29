@@ -34,7 +34,7 @@ export function initGallery(open: (id: RouteId) => void) {
       <span class="blurb">${r.blurb}</span>
       ${spark(r.spark)}
       <span class="facts">
-        <span><b>${r.km.toFixed(1)}</b> km</span>
+        <span><b>${r.km.toFixed(1)}</b> km${r.loop ? '' : ' de ida'}</span>
         <span><b>${fmt(r.up)}</b> m de subida</span>
         <span><b>${r.pct}%</b> en ciclovía</span>
       </span>
