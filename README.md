@@ -10,7 +10,7 @@ Galería de rutas sobre la red de ciclovías de la CDMX. La entrada es el mapa d
 | **Huipulco a Los Dinamos**: la larga, de la ciudad al Cuarto Dinamo | 148 | 1,170 m | 89% |
 | **Polanco a Los Dinamos**: del Museo Jumex al Cuarto Dinamo | 66.6 | 996 m | 80% |
 
-Los kilómetros son solo de ida, salvo en el circuito.
+Cada ruta empieza en el extremo más cercano a la ciudad y termina en el más lejano. Los kilómetros y la subida son solo de inicio a fin: el regreso no está incluido y puede duplicar la distancia. La excepción es el circuito, que regresa al punto de salida.
 
 Cada ruta tiene:
 

@@ -15,7 +15,7 @@
   <!-- Galería: el mapa de la ciudad con todas las rutas y una tarjeta por ruta -->
   <div class="intro">
     <h1>Rutas en bici por la Ciudad de México</h1>
-    <p>Elige una para ver el trazo, el clima y los puntos de cuidado.</p>
+    <p>Elige una para ver el trazo, el clima y los puntos de cuidado. Los km van de inicio a fin: el regreso no está incluido.</p>
   </div>
   <div class="gallery" id="gallery" role="region" aria-label="Rutas"><div class="cards" id="cards"></div></div>
 
@@ -32,6 +32,8 @@
         <div class="stat"><b id="s-pct"></b><span>en ciclovía</span></div>
         <div class="stat"><b id="s-unc"></b><span id="s-unc-l"></span></div>
       </div>
+
+      <p class="note one-way" id="one-way">Distancia y subida solo de inicio a fin. El regreso no está incluido y puede duplicar la distancia.</p>
 
       <!-- Resúmenes que abren su vista de detalle -->
       <div class="summary">

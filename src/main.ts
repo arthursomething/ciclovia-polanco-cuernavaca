@@ -65,6 +65,7 @@ function fillHeader() {
   $('#r-title').textContent = R.heading;
   $('#s-km').textContent = R.km.toFixed(1);
   $('#s-km-l').textContent = R.loop ? 'km' : 'km solo de ida';
+  $('#one-way').hidden = R.loop; // el circuito ya regresa al punto de salida
   $('#s-up').textContent = fmt(R.up);
   $('#s-pct').textContent = R.pct + '%';
   $('#s-unc').textContent = String(R.streets);
