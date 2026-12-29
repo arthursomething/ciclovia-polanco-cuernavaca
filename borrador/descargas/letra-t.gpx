@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Rutas ciclistas CDMX" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>Letra T</name><copyright author="OpenStreetMap contributors"><license>https://opendatacommons.org/licenses/odbl/</license></copyright></metadata>
+<wpt lat="19.426724" lon="-99.137256"><name>km 0: por calle 2583 m</name><desc>Calle Isabel la Católica, Calle Belisario Domínguez, Calle República de Venezuela</desc></wpt>
+<trk><name>Letra T</name><trkseg>
+<trkpt lat="19.426724" lon="-99.137256"><ele>2235</ele></trkpt>
+<trkpt lat="19.427031" lon="-99.137219"><ele>2235</ele></trkpt>
+<trkpt lat="19.427907" lon="-99.137105"><ele>2236</ele></trkpt>
+<trkpt lat="19.428659" lon="-99.136986"><ele>2236</ele></trkpt>
+<trkpt lat="19.429140" lon="-99.136911"><ele>2237</ele></trkpt>
+<trkpt lat="19.429672" lon="-99.136829"><ele>2237</ele></trkpt>
+<trkpt lat="19.430522" lon="-99.136695"><ele>2239</ele></trkpt>
+<trkpt lat="19.431361" lon="-99.136564"><ele>2240</ele></trkpt>
+<trkpt lat="19.432015" lon="-99.136464"><ele>2240</ele></trkpt>
+<trkpt lat="19.432158" lon="-99.136442"><ele>2240</ele></trkpt>
+<trkpt lat="19.432187" lon="-99.136422"><ele>2240</ele></trkpt>
+<trkpt lat="19.432218" lon="-99.136417"><ele>2240</ele></trkpt>
+<trkpt lat="19.432239" lon="-99.136413"><ele>2240</ele></trkpt>
+<trkpt lat="19.432276" lon="-99.136421"><ele>2240</ele></trkpt>
+<trkpt lat="19.433461" lon="-99.136252"><ele>2240</ele></trkpt>
+<trkpt lat="19.434231" lon="-99.136133"><ele>2240</ele></trkpt>
+<trkpt lat="19.435413" lon="-99.135959"><ele>2239</ele></trkpt>
+<trkpt lat="19.436260" lon="-99.135819"><ele>2238</ele></trkpt>
+<trkpt lat="19.437103" lon="-99.135686"><ele>2237</ele></trkpt>
+<trkpt lat="19.437942" lon="-99.135555"><ele>2237</ele></trkpt>
+<trkpt lat="19.437828" lon="-99.134607"><ele>2237</ele></trkpt>
+<trkpt lat="19.437796" lon="-99.134346"><ele>2237</ele></trkpt>
+<trkpt lat="19.437704" lon="-99.133638"><ele>2237</ele></trkpt>
+<trkpt lat="19.437691" lon="-99.133536"><ele>2237</ele></trkpt>
+<trkpt lat="19.437683" lon="-99.133485"><ele>2237</ele></trkpt>
+<trkpt lat="19.437393" lon="-99.131488"><ele>2237</ele></trkpt>
+<trkpt lat="19.437683" lon="-99.133485"><ele>2237</ele></trkpt>
+<trkpt lat="19.437691" lon="-99.133536"><ele>2237</ele></trkpt>
+<trkpt lat="19.437704" lon="-99.133638"><ele>2237</ele></trkpt>
+<trkpt lat="19.437796" lon="-99.134346"><ele>2236</ele></trkpt>
+<trkpt lat="19.437828" lon="-99.134607"><ele>2236</ele></trkpt>
+<trkpt lat="19.437942" lon="-99.135555"><ele>2236</ele></trkpt>
+<trkpt lat="19.438262" lon="-99.137623"><ele>2234</ele></trkpt>
+<trkpt lat="19.438335" lon="-99.138131"><ele>2234</ele></trkpt>
+<trkpt lat="19.438444" lon="-99.138893"><ele>2233</ele></trkpt>
+<trkpt lat="19.438507" lon="-99.139257"><ele>2233</ele></trkpt>
+<trkpt lat="19.438589" lon="-99.139782"><ele>2233</ele></trkpt>
+<trkpt lat="19.438615" lon="-99.139941"><ele>2233</ele></trkpt>
+</trkseg></trk></gpx>

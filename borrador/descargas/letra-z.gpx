@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Rutas ciclistas CDMX" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>Letra Z</name><copyright author="OpenStreetMap contributors"><license>https://opendatacommons.org/licenses/odbl/</license></copyright></metadata>
+<wpt lat="19.409316" lon="-99.161993"><name>km 0: por calle 613 m</name><desc>Calle Aguascalientes</desc></wpt>
+<wpt lat="19.41721" lon="-99.164775"><name>km 1.66: por calle 558 m</name><desc>Calle Colima, Avenida Insurgentes Sur</desc></wpt>
+<wpt lat="19.41804" lon="-99.168147"><name>km 2.28: por calle 224 m</name><desc>Calle Colima</desc></wpt>
+<trk><name>Letra Z</name><trkseg>
+<trkpt lat="19.409316" lon="-99.161993"><ele>2235</ele></trkpt>
+<trkpt lat="19.409023" lon="-99.163498"><ele>2236</ele></trkpt>
+<trkpt lat="19.408961" lon="-99.163868"><ele>2236</ele></trkpt>
+<trkpt lat="19.408856" lon="-99.164402"><ele>2236</ele></trkpt>
+<trkpt lat="19.408754" lon="-99.164924"><ele>2236</ele></trkpt>
+<trkpt lat="19.408646" lon="-99.165472"><ele>2237</ele></trkpt>
+<trkpt lat="19.408557" lon="-99.165926"><ele>2237</ele></trkpt>
+<trkpt lat="19.408534" lon="-99.166040"><ele>2237</ele></trkpt>
+<trkpt lat="19.408453" lon="-99.166452"><ele>2238</ele></trkpt>
+<trkpt lat="19.408355" lon="-99.166950"><ele>2238</ele></trkpt>
+<trkpt lat="19.408222" lon="-99.167625"><ele>2238</ele></trkpt>
+<trkpt lat="19.408212" lon="-99.167676"><ele>2238</ele></trkpt>
+<trkpt lat="19.408204" lon="-99.167712"><ele>2238</ele></trkpt>
+<trkpt lat="19.408307" lon="-99.167679"><ele>2238</ele></trkpt>
+<trkpt lat="19.408872" lon="-99.167493"><ele>2239</ele></trkpt>
+<trkpt lat="19.409209" lon="-99.167382"><ele>2239</ele></trkpt>
+<trkpt lat="19.409309" lon="-99.167349"><ele>2239</ele></trkpt>
+<trkpt lat="19.409393" lon="-99.167321"><ele>2240</ele></trkpt>
+<trkpt lat="19.410046" lon="-99.167106"><ele>2240</ele></trkpt>
+<trkpt lat="19.410450" lon="-99.166973"><ele>2239</ele></trkpt>
+<trkpt lat="19.410517" lon="-99.166951"><ele>2239</ele></trkpt>
+<trkpt lat="19.410584" lon="-99.166929"><ele>2239</ele></trkpt>
+<trkpt lat="19.411590" lon="-99.166603"><ele>2240</ele></trkpt>
+<trkpt lat="19.412247" lon="-99.166390"><ele>2240</ele></trkpt>
+<trkpt lat="19.412351" lon="-99.166356"><ele>2240</ele></trkpt>
+<trkpt lat="19.412722" lon="-99.166236"><ele>2240</ele></trkpt>
+<trkpt lat="19.412807" lon="-99.166209"><ele>2240</ele></trkpt>
+<trkpt lat="19.412898" lon="-99.166179"><ele>2240</ele></trkpt>
+<trkpt lat="19.413731" lon="-99.165904"><ele>2239</ele></trkpt>
+<trkpt lat="19.414656" lon="-99.165600"><ele>2238</ele></trkpt>
+<trkpt lat="19.415052" lon="-99.165469"><ele>2238</ele></trkpt>
+<trkpt lat="19.415222" lon="-99.165413"><ele>2238</ele></trkpt>
+<trkpt lat="19.415500" lon="-99.165326"><ele>2237</ele></trkpt>
+<trkpt lat="19.415610" lon="-99.165291"><ele>2237</ele></trkpt>
+<trkpt lat="19.415660" lon="-99.165274"><ele>2237</ele></trkpt>
+<trkpt lat="19.415728" lon="-99.165253"><ele>2237</ele></trkpt>
+<trkpt lat="19.415773" lon="-99.165238"><ele>2237</ele></trkpt>
+<trkpt lat="19.416060" lon="-99.165146"><ele>2237</ele></trkpt>
+<trkpt lat="19.416419" lon="-99.165030"><ele>2235</ele></trkpt>
+<trkpt lat="19.416777" lon="-99.164915"><ele>2235</ele></trkpt>
+<trkpt lat="19.417152" lon="-99.164794"><ele>2235</ele></trkpt>
+<trkpt lat="19.417210" lon="-99.164775"><ele>2234</ele></trkpt>
+<trkpt lat="19.417433" lon="-99.164723"><ele>2234</ele></trkpt>
+<trkpt lat="19.417934" lon="-99.164580"><ele>2234</ele></trkpt>
+<trkpt lat="19.418289" lon="-99.164479"><ele>2234</ele></trkpt>
+<trkpt lat="19.418547" lon="-99.164405"><ele>2234</ele></trkpt>
+<trkpt lat="19.418777" lon="-99.164473"><ele>2234</ele></trkpt>
+<trkpt lat="19.418881" lon="-99.164501"><ele>2234</ele></trkpt>
+<trkpt lat="19.418506" lon="-99.166212"><ele>2236</ele></trkpt>
+<trkpt lat="19.418176" lon="-99.167719"><ele>2238</ele></trkpt>
+<trkpt lat="19.418159" lon="-99.167798"><ele>2238</ele></trkpt>
+<trkpt lat="19.418260" lon="-99.167822"><ele>2238</ele></trkpt>
+<trkpt lat="19.418397" lon="-99.167855"><ele>2238</ele></trkpt>
+<trkpt lat="19.418320" lon="-99.167918"><ele>2238</ele></trkpt>
+<trkpt lat="19.418040" lon="-99.168147"><ele>2238</ele></trkpt>
+<trkpt lat="19.417922" lon="-99.168740"><ele>2238</ele></trkpt>
+<trkpt lat="19.417884" lon="-99.168931"><ele>2239</ele></trkpt>
+<trkpt lat="19.417818" lon="-99.169263"><ele>2239</ele></trkpt>
+<trkpt lat="19.417769" lon="-99.169474"><ele>2239</ele></trkpt>
+<trkpt lat="19.417594" lon="-99.170231"><ele>2238</ele></trkpt>
+</trkseg></trk></gpx>
