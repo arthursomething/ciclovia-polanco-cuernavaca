@@ -10,14 +10,14 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
   <meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
-  <script type="module" crossorigin src="./assets/index-BSssE3O-.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-a_gGZmJT.css">
+  <script type="module" crossorigin src="./assets/index-QvyHgcip.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-A4gjl2AH.css">
 </head>
 <body data-mode="gallery">
   <!-- Galería: el mapa de la ciudad con todas las rutas y una tarjeta por ruta -->
   <div class="intro">
     <h1>Rutas en bici por la Ciudad de México</h1>
-    <p>Elige una para ver el trazo, el clima y los puntos de cuidado.</p>
+    <p>Elige una para ver el trazo, el clima y los puntos de cuidado. Los km van de inicio a fin: el regreso no está incluido.</p>
   </div>
   <div class="gallery" id="gallery" role="region" aria-label="Rutas"><div class="cards" id="cards"></div></div>
 
@@ -34,6 +34,8 @@
         <div class="stat"><b id="s-pct"></b><span>en ciclovía</span></div>
         <div class="stat"><b id="s-unc"></b><span id="s-unc-l"></span></div>
       </div>
+
+      <p class="note one-way" id="one-way">Distancia y subida solo de inicio a fin. El regreso no está incluido y puede duplicar la distancia.</p>
 
       <!-- Resúmenes que abren su vista de detalle -->
       <div class="summary">
