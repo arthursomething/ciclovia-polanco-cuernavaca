@@ -202,7 +202,7 @@ export function mountRoute(loop: boolean) {
 // En escritorio el panel flota sobre el lado izquierdo: encuadrar dentro del área libre
 function panelOffset() {
   const aside = document.querySelector('aside')!;
-  return getComputedStyle(aside).position === 'fixed' ? aside.offsetLeft + aside.offsetWidth : 0;
+  return innerWidth > 820 ? aside.offsetLeft + aside.offsetWidth : 0;
 }
 
 // Punto que sigue al cursor sobre el perfil de elevación

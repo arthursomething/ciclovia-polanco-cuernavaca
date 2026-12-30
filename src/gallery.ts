@@ -96,6 +96,19 @@ export function initGallery(open: (id: RouteId) => void) {
     }, 90);
   }, { passive: true });
 
+  // Respaldo: si el navegador no movió la fila con el dedo (pasa en algunos celulares), se avanza a la tarjeta de al lado
+  let from: { x: number; y: number; left: number } | null = null;
+  box.addEventListener('touchstart', (e) => { from = e.touches.length === 1 ? { x: e.touches[0].clientX, y: e.touches[0].clientY, left: box.scrollLeft } : null; }, { passive: true });
+  box.addEventListener('touchcancel', () => { from = null; }, { passive: true }); // el navegador ya la está deslizando
+  box.addEventListener('touchend', (e) => {
+    if (!from || !swipes()) return;
+    const dx = e.changedTouches[0].clientX - from.x, dy = e.changedTouches[0].clientY - from.y, stuck = Math.abs(box.scrollLeft - from.left) < 2;
+    from = null;
+    if (!stuck || Math.abs(dx) < 30 || Math.abs(dx) < Math.abs(dy) * 0.5) return;
+    const list = shown(), next = list[list.findIndex((r) => r.id === active) + (dx < 0 ? 1 : -1)];
+    if (next) setActive(next.id, { scroll: true, fit: true });
+  }, { passive: true });
+
   // Tocar una línea en el mapa: primero la elige, la segunda vez la abre
   onRoutePick((id) => { if (document.body.dataset.mode !== 'gallery') return; if (id === active) open(id); else setActive(id, { scroll: true, fit: true }); });
 
