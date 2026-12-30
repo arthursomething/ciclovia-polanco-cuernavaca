@@ -7,7 +7,9 @@ const SUPABASE = { url: 'https://ghmyacxifuiqecyzbkpd.supabase.co', key: 'sb_pub
 export const SHARED = !!SUPABASE.url;
 
 export interface Tiempo { id: string; apodo: string; segundos: number; fecha: string; origen: 'manual' | 'strava'; mio: boolean }
-export type Nuevo = Pick<Tiempo, 'apodo' | 'segundos' | 'fecha'>;
+export type Nuevo = Pick<Tiempo, 'apodo' | 'segundos'>;
+/** La fecha es el día en que se sube el tiempo, no la escribe nadie. */
+const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' });
 
 // El navegador recuerda el apodo y una clave al azar, que permite borrar los tiempos propios sin tener cuenta
 interface Yo { apodo: string; clave: string }
@@ -54,8 +56,8 @@ export async function list(ruta: string): Promise<Tiempo[]> {
 }
 export async function add(ruta: string, t: Nuevo): Promise<string> {
   let id = String(Date.now());
-  if (SHARED) id = await rpc('agregar_tiempo', { p_ruta: ruta, p_apodo: t.apodo, p_segundos: t.segundos, p_fecha: t.fecha, p_clave: me().clave });
-  else { const d = readLocal(); (d[ruta] ??= []).push({ ...t, id, origen: 'manual', mio: true }); writeLocal(d); }
+  if (SHARED) id = await rpc('agregar_tiempo', { p_ruta: ruta, p_apodo: t.apodo, p_segundos: t.segundos, p_clave: me().clave });
+  else { const d = readLocal(); (d[ruta] ??= []).push({ ...t, id, fecha: today(), origen: 'manual', mio: true }); writeLocal(d); }
   remember(t.apodo);
   return id;
 }

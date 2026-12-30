@@ -13,12 +13,10 @@ const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') 
 const two = (n: number) => String(n).padStart(2, '0');
 const clock = (s: number) => `${Math.floor(s / 3600)}:${two(Math.floor(s / 60) % 60)}:${two(s % 60)}`;
 const speed = (s: number) => (R.km * 3600) / s;
-const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' });
 const day = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' });
 
 const ERR: Record<string, string> = {
   tiempo_invalido: 'Ese tiempo no cuadra con la distancia. Revísalo.',
-  fecha_invalida: 'Revisa la fecha.',
   muchos_intentos: 'Ya van muchos tiempos seguidos. Espera un rato y vuelve a intentar.',
 };
 const input = (id: string) => $<HTMLInputElement>('#' + id);
@@ -88,7 +86,6 @@ export function renderTimes() {
   $('#times-list').replaceChildren();
   $<HTMLFormElement>('#t-form').reset();
   input('t-nick').value = me().apodo;
-  input('t-date').value = input('t-date').max = today();
   $('#times-note').textContent = `${R.loop ? 'La vuelta completa' : 'De inicio a fin, sin el regreso'}: ${R.km.toFixed(1)} km. Pon el tiempo que te marcó tu app o tu reloj.`;
   say('');
   openForm(false);
@@ -110,14 +107,12 @@ export function initTimes() {
     if (!segundos) return fail('t-h', 'Falta tu tiempo.');
     if (speed(segundos) > 45) return fail('t-h', `Serían ${Math.round(speed(segundos))} km/h de promedio. Revisa el tiempo.`);
     if (speed(segundos) < 2) return fail('t-h', 'Es demasiado tiempo para esta distancia. Revísalo.');
-    const fecha = input('t-date').value;
-    if (!fecha || fecha > today() || fecha < '2000-01-01') return fail('t-date', 'Revisa la fecha.');
 
     const ruta = R.id;
     btn.disabled = true;
     say('Guardando…');
     try {
-      const id = await add(ruta, { apodo, segundos, fecha });
+      const id = await add(ruta, { apodo, segundos });
       if (ruta !== R.id) return;
       ['t-h', 't-m', 't-s'].forEach((x) => { input(x).value = ''; });
       openForm(false);
