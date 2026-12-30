@@ -19,6 +19,8 @@ Cada ruta tiene:
 - **Clima**: hoy y los 4 días siguientes en dos puntos de la ruta (Open-Meteo, en vivo).
 - **Riesgo**: denuncias de la FGJ CDMX (2023–2024) a menos de 150 m, y comparación por kilómetro entre rutas. Las rutas a Los Dinamos todavía no tienen estos datos, y los de La más larga son parciales.
 
+El botón **Compartir** de cada ruta abre el menú del celular (WhatsApp, Mensajes…) o copia el enlace en la computadora.
+
 Direcciones: `#/`, `#/larga`, `#/larga/entrar`, `#/larga/clima`, `#/larga/riesgo`.
 
 ## Uso

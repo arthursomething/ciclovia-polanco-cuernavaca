@@ -136,6 +136,8 @@ header { padding: 22px 22px 18px; }
   transition: background-color .2s var(--ease), color .2s var(--ease);
 }
 .all:hover { background: var(--hover); color: var(--ink); }
+.topbar { display: flex; align-items: center; justify-content: space-between; }
+.all.share { gap: 6px; margin: -6px -8px 0 0; padding: 0 10px 0 8px; color: var(--ink); font-weight: 500; }
 #r-title:focus { outline: none; }
 h1 {
   font: 600 24px/1.15 var(--f-ui); letter-spacing: -.035em; color: var(--ink);
@@ -392,6 +394,7 @@ footer { padding: 10px 22px 12px; border-top: 1px solid var(--line); font-size: 
   nav { position: sticky; top: 0; z-index: 2; background: var(--surface); }
   .tab { overflow: visible; }
   header { padding: 14px 16px 12px; }
+  .all { height: 36px; }
   h1 { font-size: 20px; margin: 6px 0 12px; }
   .stat { padding-top: 10px; }
   .stat b { font-size: 15px; }

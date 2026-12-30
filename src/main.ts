@@ -10,6 +10,7 @@ import { renderTramos } from './tabs/tramos';
 import { initEntrar, nearL, renderEntrar } from './tabs/entrar';
 import { drawCrime, initRiesgo, renderRiesgo } from './tabs/riesgo';
 import { loadWeather } from './tabs/clima';
+import { initShare, resetShare } from './share';
 
 /*
   Navegación (todo vive en el hash, para que el botón atrás y los enlaces directos funcionen)
@@ -127,6 +128,7 @@ async function render(next: Place, first = false) {
     setMode('route');
     document.title = `${R.title} · Rutas en bici CDMX`;
     fillHeader();
+    resetShare();
     resetProfile();
     renderTramos();
     renderEntrar();
@@ -163,6 +165,7 @@ if (location.pathname.includes('/borrador/')) {
 initProfile();
 initEntrar();
 initRiesgo();
+initShare();
 initGallery((id) => go({ route: id, view: 'ruta' }));
 
 document.querySelectorAll<HTMLButtonElement>('#tabs button').forEach((b) => b.addEventListener('click', () => go({ route: place.route, view: b.dataset.view as View })));
