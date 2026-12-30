@@ -1,6 +1,7 @@
 // Dibuja letras con calles: prueba muchos lugares, tamaños y giros, y se queda con el trazo que mejor se lee.
 // Respeta los sentidos de circulación y evita vías rápidas.
-// uso: node letters.mjs <letras> [sur,oeste,norte,este] [segundos por letra]
+// Con un número (2027) dibuja las cifras en fila, en una sola rodada.
+// uso: node letters.mjs <letras o número> [sur,oeste,norte,este] [segundos por letra]
 // Deja cache/letra-<x>-nodos.json (entrada de build-route.mjs) y cache/letra-<x>-<n>.json con las mejores opciones.
 import { load, cache, xy } from './graph.mjs'; import { Heap } from './heap.mjs'; import { writeFileSync } from 'node:fs';
 
@@ -85,7 +86,51 @@ function tryAt({ shape, cx, cy, size, turn, wide }) {
   return { err, len, q, size, turn, wide, cx, cy, shape };
 }
 
-for (const ch of word.toUpperCase()) {
+// Cifras para escribir un número de corrido. Se unen por abajo (2-0, 2-7) o por arriba (0-2); el 0 se rodea vuelta y media.
+const DIGITS = {
+  2: [[[0, 1], [1, 1], [1, .5], [0, .5], [0, 0], [1, 0]], [[0, 1], [1, 1], [1, .6], [0, 0], [1, 0]]],
+  0: [[[0, 0], [1, 0], [1, 1], [0, 1], [0, 0], [1, 0], [1, 1]], [[0, 0], [0, 1], [1, 1], [1, 0], [0, 0], [0, 1], [1, 1]]],
+  7: [[[1, 0], [1, 1], [0, 1]], [[.35, 0], [1, 1], [0, 1]]],
+};
+function number(text) {
+  const R = (a, b) => a + Math.random() * (b - a), any = (l) => l[Math.floor(Math.random() * l.length)], n = text.length, best = [], t0 = Date.now();
+  // Una cifra cerca de su lugar en la fila
+  const digit = (f, i, from) => {
+    const [sx, sy] = f.slot(i), k = from ? .035 : .08, shape = from && Math.random() < .8 ? from.shape : f.rev ? [...any(DIGITS[text[i]])].reverse() : any(DIGITS[text[i]]);
+    const cx = (from?.cx ?? sx) + R(-k, k) * f.size, cy = (from?.cy ?? sy) + R(-k, k) * f.size;
+    if (Math.abs(cx - sx) > .12 * f.size || Math.abs(cy - sy) > .09 * f.size) return null;
+    return tryAt({ shape, cx, cy, size: f.size * R(.94, 1.06), turn: f.turn, wide: f.wide * R(.9, 1.1) });
+  };
+  const join = (f, ds) => {
+    const l = f.rev ? [...ds].reverse() : ds, q = [...l[0].q]; let links = 0;
+    for (let i = 1; i < n; i++) {
+      const a = q.at(-1), b = l[i].q[0]; if (a === b) return null;
+      const w = walk(a, b, P[a], P[b], 40); if (!w) return null;
+      let L = 0; for (let j = 1; j < w.length; j++) L += Math.hypot(P[w[j]][0] - P[w[j - 1]][0], P[w[j]][1] - P[w[j - 1]][1]);
+      const far = Math.max(...w.map((x) => toSeg(P[x], P[a], P[b])));
+      links += (L / f.size - f.gap) * .06 + far / f.size * .12; q.push(...w.slice(1), ...l[i].q.slice(1));
+    }
+    return { q, err: ds.reduce((s, d) => s + d.err, 0) / n + .4 * Math.max(...ds.map((d) => d.err)) + Math.max(0, links) };
+  };
+  while (Date.now() - t0 < secs * 1000) {
+    const f = { size: R(550, 1000), turn: R(-.25, .25), wide: R(.48, .72), gap: R(.3, .45), rev: Math.random() < .5 }, cx = R(lo[0], hi[0]), cy = R(lo[1], hi[1]);
+    f.slot = (i) => { const u = (i - (n - 1) / 2) * (f.wide + f.gap) * f.size; return [cx + u * Math.cos(f.turn), cy + u * Math.sin(f.turn)]; };
+    let ds = []; for (let i = 0; i < n; i++) { let b = null; for (let k = 0; k < 14; k++) { const d = digit(f, i); if (d && (!b || d.err < b.err)) b = d; } if (!b || b.err > .3) break; ds.push(b); }
+    if (ds.length < n) continue;
+    let now = join(f, ds); if (!now || (best.length >= 6 && now.err > best[5].err * 1.5)) continue;
+    for (let k = 0; k < 900; k++) { const i = Math.floor(Math.random() * n), d = digit(f, i, ds[i]); if (!d) continue; const c = ds.map((x, j) => (j === i ? d : x)), j = join(f, c); if (j && j.err < now.err) { now = j; ds = c; } }
+    let len = 0; now.q = trim(now.q); for (let i = 1; i < now.q.length; i++) len += Math.hypot(P[now.q[i]][0] - P[now.q[i - 1]][0], P[now.q[i]][1] - P[now.q[i - 1]][1]);
+    const same = best.findIndex((b) => Math.hypot(b.cx - cx, b.cy - cy) < 350), r = { ...now, len, cx, cy, size: f.size, turn: f.turn };
+    if (same >= 0) { if (best[same].err <= r.err) continue; best.splice(same, 1); }
+    best.push(r); best.sort((a, b) => a.err - b.err); best.length = Math.min(best.length, 8);
+  }
+  best.slice(0, 6).forEach((b, i) => writeFileSync(cache(`letra-${text}-${i}.json`), JSON.stringify(b)));
+  if (best[0]) writeFileSync(cache(`letra-${text}-nodos.json`), JSON.stringify(best[0].q));
+  console.log(text, best.slice(0, 6).map((b) => `${(b.len / 1000).toFixed(1)} km err ${b.err.toFixed(3)}`).join(' | '));
+}
+
+if (/^[027]+$/.test(word)) number(word);
+else for (const ch of word.toUpperCase()) {
   if (!SHAPES[ch]) { console.log(ch, 'todavía no tiene trazo'); continue; }
   const R = (a, b) => a + Math.random() * (b - a), best = [], t0 = Date.now(); let n = 0;
   const keep = (r) => { if (!r) return; const i = best.findIndex((b) => Math.hypot(b.cx - r.cx, b.cy - r.cy) < 500); if (i >= 0) { if (best[i].err <= r.err) return; best.splice(i, 1); } best.push(r); best.sort((a, b) => a.err - b.err); best.length = Math.min(best.length, 12); };

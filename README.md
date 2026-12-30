@@ -78,11 +78,21 @@ node letters.mjs C 19.35,-99.20,19.45,-99.12 60   # deja las 6 mejores en cache/
 node build-route.mjs letra-c letra-C-nodos.json --titulo="Letra C"
 ```
 
+`node letters.mjs 2027` busca un número completo en una sola rodada: acomoda cada cifra por separado y las une por calle. El 2027 publicado se rueda del 7 hacia el 2, por los sentidos de las calles.
+
 La búsqueda es al azar: cada corrida da opciones distintas y conviene escoger a ojo. El abecedario publicado se escogió así, en una zona de unos 3 por 4 km del centro; su línea exacta está en cada GPX. `SHAPES` tiene el trazo de cada letra. La altitud sale del modelo Copernicus de 90 m, el mismo de Open-Meteo. La página toma del índice todas las rutas `letra-*`, sin tocar `src/data.ts`.
 
 `make-index.mjs` conserva la red ciclista de fondo; `--red` la regenera y necesita los datos de toda la ciudad.
 
 Para agregar una ruta: generar `src/data/routes/<id>.json`, sumarla a `make-index.mjs` y a `ROUTES` en `src/data.ts`.
+
+### Tiempos
+
+Cada ruta y cada letra tiene una lista de tiempos con apodo (`src/tabs/tiempos.ts`). Se guardan en el proyecto `rutas-cdmx` de Supabase, y `src/tiempos-api.ts` tiene su dirección y su llave pública. Sin esos datos, cada tiempo se queda solo en el navegador de quien lo escribe.
+
+Para usar otra base: correr ahí `supabase/migrations/` y cambiar esos dos datos (nunca poner la llave secreta). El plan gratis se pausa tras una semana casi sin visitas; se reactiva desde el panel. Al agregar una ruta hay que sumar su distancia a la tabla `rutas`. Para ocultar un tiempo, marcar `oculto` en la tabla `tiempos`.
+
+Strava: su API solo permite mostrar los datos de un atleta a ese mismo atleta, así que lo que venga de ahí no puede salir en la lista pública.
 
 ## Límites
 

@@ -49,12 +49,12 @@ const I = index as unknown as Record<RouteId, Raw>;
 const make = (id: RouteId, t: Pick<RouteMeta, 'kind' | 'title' | 'heading' | 'blurb' | 'files' | 'wxNote' | 'loop'>, names: [string, string][]): RouteMeta =>
   ({ id, group: id.startsWith('letra-') ? 'letras' : 'rutas', ...I[id], ...t, wx: I[id].wx.map((p, i) => ({ ...p, name: names[i][0], short: names[i][1] })) as [WxPoint, WxPoint] });
 
-/** Las letras salen solas del índice: basta con generar src/data/routes/letra-<x>.json. */
+/** Las letras (y el 2027, que queda antes de la A) salen solas del índice: basta con generar src/data/routes/letra-<x>.json. */
 const letter = (id: RouteId): RouteMeta => {
-  const t = `Letra ${id.slice(-1).toUpperCase()}`, loop = id === 'letra-d' || id === 'letra-o';
+  const x = id.slice(6).toUpperCase(), year = /^\d+$/.test(x), t = year ? x : `Letra ${x}`, loop = id === 'letra-d' || id === 'letra-o';
   return make(id, {
     kind: 'Dibujo', title: t, heading: t, loop, blurb: '', files: [['Ruta (GPX)', `${id}.gpx`]],
-    wxNote: 'Hoy y los 4 días siguientes. Todas las letras están en el centro, así que comparten pronóstico.',
+    wxNote: year ? 'Hoy y los 4 días siguientes en la salida y la llegada.' : 'Hoy y los 4 días siguientes. Todas las letras están en el centro, así que comparten pronóstico.',
   }, [['Inicio', 'Salida'], loop ? ['Punto más lejano', 'Lejano'] : ['Fin', 'Llegada']]);
 };
 
