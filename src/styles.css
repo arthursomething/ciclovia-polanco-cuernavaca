@@ -1,5 +1,5 @@
 /*
-  Minimal, monocromo cálido. Un solo acento (el naranja de la ruta); el resto del color
+  Minimal, monocromo cálido. Un solo acento (el morado de la ruta); el resto del color
   solo cuando significa algo (rojo = ojo, verde = bien, azul = agua/puentes).
   Escritorio: mapa a pantalla completa con panel flotante. Celular: mapa arriba, panel abajo.
 */
@@ -12,7 +12,7 @@
   --muted: #787774;
   --faint: #a5a4a0;
   --line: #eaeaea;
-  --accent: #d9480f;
+  --accent: #6d28d9; --accent-soft: #a585f0;
 
   --red-bg: #fdebec;   --red: #9f2f2d;
   --green-bg: #edf3ec; --green: #346538;
@@ -31,7 +31,7 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #111111; --surface: #191919; --hover: #202020; --ink: #ededec; --text: #d4d4d2;
-    --muted: #9b9a97; --faint: #6b6a67; --line: #2a2a2a; --accent: #f76b15;
+    --muted: #9b9a97; --faint: #6b6a67; --line: #2a2a2a; --accent: #8b5cf6; --accent-soft: #cbb8ff;
     --red-bg: #3a1d1c; --red: #ff8a84; --green-bg: #1c2b1e; --green: #8fcf94;
     --blue-bg: #14293a; --blue: #7cc4f5; --yellow-bg: #33290f; --yellow: #e9c46a; --grey-bg: #242424;
     --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
@@ -40,12 +40,16 @@
 }
 :root[data-theme="dark"] {
   --bg: #111111; --surface: #191919; --hover: #202020; --ink: #ededec; --text: #d4d4d2;
-  --muted: #9b9a97; --faint: #6b6a67; --line: #2a2a2a; --accent: #f76b15;
+  --muted: #9b9a97; --faint: #6b6a67; --line: #2a2a2a; --accent: #8b5cf6; --accent-soft: #cbb8ff;
   --red-bg: #3a1d1c; --red: #ff8a84; --green-bg: #1c2b1e; --green: #8fcf94;
   --blue-bg: #14293a; --blue: #7cc4f5; --yellow-bg: #33290f; --yellow: #e9c46a; --grey-bg: #242424;
   --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 24px rgba(0, 0, 0, .25);
   color-scheme: dark;
 }
+
+/* Tramos por calle: rojos en las rutas; en las letras, morado claro, para que el dibujo se lea completo */
+:root { --street: var(--red); }
+:root[data-group="letras"] { --street: var(--accent-soft); }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
@@ -96,16 +100,16 @@ aside {
 .card .blurb { margin-top: 4px; font-size: 13px; line-height: 1.45; color: var(--muted); }
 .spark { width: 100%; height: 54px; margin: auto 0 0; padding-top: 10px; box-sizing: content-box; overflow: visible; }
 .spark polygon { fill: var(--grey-bg); transition: fill .25s var(--ease); }
-.spark polyline { fill: none; stroke: var(--faint); stroke-width: 1.5; stroke-linejoin: round; transition: stroke .25s var(--ease); }
+.spark polyline { fill: none; stroke: var(--faint); stroke-width: 2.25; stroke-linejoin: round; transition: stroke .25s var(--ease); }
 .card.on .spark polygon { fill: color-mix(in srgb, var(--accent) 11%, transparent); }
 .card.on .spark polyline { stroke: var(--accent); }
 .shape { height: 84px; width: 100%; margin: auto 0 0; padding-top: 12px; box-sizing: content-box; }
-.shape polyline { fill: none; stroke: var(--faint); stroke-width: 5; stroke-linejoin: round; stroke-linecap: round; transition: stroke .25s var(--ease); }
+.shape polyline { fill: none; stroke: var(--faint); stroke-width: 7; stroke-linejoin: round; stroke-linecap: round; transition: stroke .25s var(--ease); }
 .card.on .shape polyline { stroke: var(--accent); }
 .card[hidden] { display: none; }
 .tile { flex: 0 0 96px; align-items: center; padding: 10px 8px 8px; }
 .tile .shape { height: 58px; padding-top: 0; margin: 0; }
-.tile .shape polyline { stroke-width: 6; }
+.tile .shape polyline { stroke-width: 9; }
 .tile.year { flex-basis: 204px; grid-column: span 2; }
 .tile b { margin-top: 6px; font: 500 11px var(--f-mono); color: var(--muted); }
 /* Safari de iOS no desliza una fila con pointer-events: none, aunque sus tarjetas sí reciban el toque */
@@ -217,14 +221,14 @@ h2:first-child { margin-top: 4px; }
 /* ---------- Leyenda ---------- */
 .legend { display: grid; grid-template-columns: 1fr 1fr; gap: 6px 16px; font-size: 12px; color: var(--muted); margin: 0 0 14px; }
 .legend span { display: flex; align-items: center; gap: 8px; }
-.legend i { flex: none; width: 18px; height: 0; border-top: 3px solid; border-radius: 2px; }
+.legend i { flex: none; width: 18px; height: 0; border-top: 4px solid; border-radius: 2px; }
 .sw-route { border-color: var(--accent) !important; }
-.sw-unclear { border-color: var(--red) !important; border-top-style: dashed !important; }
+.sw-unclear { border-color: var(--street) !important; border-top-style: dashed !important; }
 .sw-ext { border-color: var(--accent) !important; border-top-style: dotted !important; opacity: .6; }
 .sw-inv { border-color: var(--ink) !important; border-top-width: 4px !important; }
 .sw-alt { border-color: var(--muted) !important; border-top-style: dashed !important; }
 
-.sw-bus { border-color: var(--accent) !important; position: relative; border-top-width: 5px !important; }
+.sw-bus { border-color: var(--accent) !important; position: relative; border-top-width: 6px !important; }
 .sw-bus::after { content: ""; position: absolute; left: 0; right: 0; top: -3px; height: 1px; background: var(--surface); }
 
 /* De qué está hecha la ruta */
@@ -237,7 +241,9 @@ h2:first-child { margin-top: 4px; }
 .m1 { background: var(--accent); }
 .m2 { background: color-mix(in srgb, var(--accent) 60%, var(--surface)); }
 .m3 { background: color-mix(in srgb, var(--accent) 30%, var(--surface)); }
-.m0 { background: var(--red); }
+.m0 { background: var(--street); }
+[data-group="letras"] .m0 { background: repeating-linear-gradient(135deg, var(--street) 0 2px, transparent 2px 4px); } /* rayado: si no, se confunde con el ciclocarril */
+[data-group="letras"] .sw-unclear { border-top-style: solid !important; }
 
 .chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 14px; }
 .chip {

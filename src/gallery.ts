@@ -32,6 +32,7 @@ const INTRO: Record<Group, string> = {
 };
 export function setGroup(g: Group) {
   group = g;
+  document.documentElement.dataset.group = g; // cambia el color de los tramos por calle
   showGroup(g);
   $('#cards').classList.toggle('tiles', g === 'letras');
   document.querySelectorAll<HTMLElement>('.card').forEach((c) => { c.hidden = c.dataset.group !== g; });

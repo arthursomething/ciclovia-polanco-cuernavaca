@@ -38,7 +38,7 @@ export const galleryL = L.layerGroup();
 const lines = new Map<RouteId, { casing: L.Polyline; line: L.Polyline; hit: L.Polyline }>();
 ROUTES.forEach((r) => {
   const line = L.polyline(r.line, { color: C.ink, weight: 2, opacity: 0.45, interactive: false });
-  const casing = L.polyline(r.line, { color: C.surface, weight: 7, opacity: 0, interactive: false });
+  const casing = L.polyline(r.line, { color: C.surface, weight: 10, opacity: 0, interactive: false });
   // Línea ancha invisible: hace fácil tocar la ruta con el dedo
   const hit = L.polyline(r.line, { color: C.accent, weight: 22, opacity: 0.001 });
   lines.set(r.id, { casing, line, hit });
@@ -59,7 +59,7 @@ export function highlight(id: RouteId) {
   ends(r.line, r.loop).forEach((m) => endsL.addLayer(m));
   lines.forEach((l, k) => {
     const on = k === id;
-    l.line.setStyle({ color: on ? C.accent : C.ink, weight: on ? 4 : 2, opacity: on ? 1 : dim });
+    l.line.setStyle({ color: on ? C.accent : C.ink, weight: on ? 6 : 2.5, opacity: on ? 1 : dim });
     l.casing.setStyle({ opacity: on ? 0.95 : 0 });
   });
   const a = lines.get(id)!;
@@ -122,11 +122,12 @@ export function mountRoute(loop: boolean) {
   unmountRoute();
   open = true;
 
-  // Trazo: naranja en ciclovía, rojo punteado donde va por calle o no está marcada
+  // Trazo: morado en ciclovía; donde va por calle o no está marcada, rojo punteado (en las letras, morado claro)
+  const street = cssVar('--street');
   const isUnclear = (c: number) => D.unclear.some((u) => c >= u.km0 * 1000 - 1 && c <= u.km1 * 1000 + 1);
-  const routeStyle = (u: boolean): L.PolylineOptions => ({ color: u ? C.red : C.accent, weight: 4, opacity: 1, dashArray: u && R.group !== 'letras' ? '6 6' : undefined, lineCap: 'round', interactive: false });
+  const routeStyle = (u: boolean): L.PolylineOptions => ({ color: u ? street : C.accent, weight: 6, opacity: 1, dashArray: u && R.group !== 'letras' ? '7 9' : undefined, lineCap: 'round', interactive: false });
   const route = L.layerGroup();
-  route.addLayer(L.polyline(D.path, { color: C.surface, weight: 8, opacity: 0.9, interactive: false }));
+  route.addLayer(L.polyline(D.path, { color: C.surface, weight: 10, opacity: 0.9, interactive: false }));
   let cur: LatLon[] = [D.path[0]];
   let curU = isUnclear((D.cum[0] + D.cum[1]) / 2);
   for (let i = 1; i < D.path.length; i++) {
@@ -135,12 +136,12 @@ export function mountRoute(loop: boolean) {
     cur.push(D.path[i]);
   }
   route.addLayer(L.polyline(cur, routeStyle(curU)));
-  // Carril bus-bici: el mismo naranja con un hilo claro al centro
+  // Carril bus-bici: el mismo morado con un hilo claro al centro
   D.infra?.filter((s) => s[2] === 3).forEach(([a, b]) => {
     const pts = D.path.filter((_, i) => D.cum[i] >= a * 1000 - 1 && D.cum[i] <= b * 1000 + 1);
-    if (pts.length > 1) route.addLayer(L.polyline(pts, { color: C.surface, weight: 1.4, opacity: 1, interactive: false }));
+    if (pts.length > 1) route.addLayer(L.polyline(pts, { color: C.surface, weight: 2, opacity: 1, interactive: false }));
   });
-  if (D.ext.length) route.addLayer(L.polyline(D.ext, { color: C.accent, weight: 3, opacity: 0.6, dashArray: '1 7', lineCap: 'round' }));
+  if (D.ext.length) route.addLayer(L.polyline(D.ext, { color: C.accent, weight: 4.5, opacity: 0.6, dashArray: '1 9', lineCap: 'round' }));
   ends(D.path, loop).forEach((m) => route.addLayer(m));
 
   // Casas sobre la vía (tinta) y rodeos por calle (gris punteado)

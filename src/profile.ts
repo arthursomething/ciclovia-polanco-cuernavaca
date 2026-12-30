@@ -74,12 +74,12 @@ let cursorKm: number | null = null;
 export function drawProfile() {
   const cv = $<HTMLCanvasElement>('#c-prof');
   const [c, w, h] = setupCanvas(cv);
-  const accent = cssVar('--accent'), red = cssVar('--red'), ink = cssVar('--ink'), surface = cssVar('--surface');
+  const accent = cssVar('--accent'), street = cssVar('--street'), ink = cssVar('--ink'), surface = cssVar('--surface');
   const X = xScale(w);
   const [t, b] = yRange(h);
   const Y = (v: number) => t + (b - t) * (1 - (v - ticks[0]) / (ticks[ticks.length - 1] - ticks[0]));
 
-  c.fillStyle = red; c.globalAlpha = 0.08;
+  c.fillStyle = street; c.globalAlpha = 0.1;
   D.unclear.forEach((u) => c.fillRect(X(u.km0), t, Math.max(2, X(u.km1) - X(u.km0)), b - t));
   c.globalAlpha = 1;
   drawGrid(c, w, h, ticks, Y, X);
@@ -87,7 +87,7 @@ export function drawProfile() {
   const trace = () => { c.beginPath(); smooth.forEach((v, i) => { const x = X(D.profile[i].km), y = Y(v); if (i) c.lineTo(x, y); else c.moveTo(x, y); }); };
   trace(); c.lineTo(X(D.total_km), b); c.lineTo(X(0), b); c.closePath();
   c.fillStyle = accent; c.globalAlpha = 0.1; c.fill(); c.globalAlpha = 1;
-  trace(); c.strokeStyle = accent; c.lineWidth = 1.75; c.lineJoin = 'round'; c.stroke();
+  trace(); c.strokeStyle = accent; c.lineWidth = 2.5; c.lineJoin = 'round'; c.stroke();
 
   if (cursorKm !== null) {
     const x = Math.round(X(cursorKm)) + 0.5, e = eleAtKm(cursorKm), y = Y(e);
