@@ -21,6 +21,8 @@ Cada ruta tiene:
 
 El botón **Compartir** de cada ruta abre el menú del celular (WhatsApp, Mensajes…) o copia el enlace en la computadora.
 
+El botón **Abrir en Google Maps** abre la ruta en la app (o en la web) en modo bici. Google calcula su propio camino entre un máximo de 9 paradas, así que `src/gmaps.ts` elige las que mejor siguen el trazo y parte las rutas de más de 20 km. Puede variar alguna calle; el trazo exacto está en el GPX.
+
 Direcciones: `#/`, `#/larga`, `#/larga/entrar`, `#/larga/clima`, `#/larga/riesgo`.
 
 ## Uso
