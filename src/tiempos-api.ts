@@ -3,7 +3,7 @@
   Vacío, solo en este navegador: sirve para revisar el diseño, y la página lo avisa.
   La llave es la pública ("publishable"): puede ir en el código, porque la base solo acepta tres funciones.
 */
-const SUPABASE = { url: '', key: '' };
+const SUPABASE = { url: 'https://ghmyacxifuiqecyzbkpd.supabase.co', key: 'sb_publishable_RdAeO2q7r0hILPqmnu51lg_lXkSBt43' };
 export const SHARED = !!SUPABASE.url;
 
 export interface Tiempo { id: string; apodo: string; segundos: number; fecha: string; origen: 'manual' | 'strava'; mio: boolean }
