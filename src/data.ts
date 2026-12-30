@@ -27,21 +27,36 @@ export interface RouteData {
   crime: CrimeBin[]; landmarks: Landmark[]; kms: KmPost[]; invasions: Invasion[];
   /** Solo en rutas calculadas: guía calle por calle, tipo de carril por tramo [km0, km1, tipo] y metro cercano. */
   legs?: Leg[]; infra?: [number, number, Facility][]; metro?: Metro[];
+  /** Solo en las letras: metros por andador o banqueta sin ciclovía. */
+  walk?: number;
   /** Tramo [km0, km1] sin datos de denuncias: hoy, la ruta completa. No es lo mismo que cero denuncias. */
   crime_gap?: [number, number];
+  /** Tramos [km0, km1] sin denuncias descargadas: el total de la ruta es parcial. */
+  crime_gaps?: [number, number][];
 }
 
-export type RouteId = 'cuernavaca' | 'circuito' | 'larga' | 'dinamos' | 'dinamos-polanco';
+export type RouteId = 'cuernavaca' | 'circuito' | 'larga' | 'dinamos' | 'dinamos-polanco' | `letra-${string}`;
+/** La galería muestra un grupo a la vez: rutas para ir a un lugar, o rutas que dibujan una letra. */
+export type Group = 'rutas' | 'letras';
 export interface WxPoint { name: string; short: string; lat: number; lon: number; ele: number }
 export interface RouteMeta {
-  id: RouteId; kind: string; title: string; heading: string; blurb: string; files: [string, string][]; wx: [WxPoint, WxPoint]; wxNote: string; loop: boolean;
-  km: number; up: number; pct: number; streets: number; mix: number[]; crimes: number; perKm: number | null; eleMin: number; eleMax: number; spark: number[]; line: LatLon[];
+  id: RouteId; group: Group; kind: string; title: string; heading: string; blurb: string; files: [string, string][]; wx: [WxPoint, WxPoint]; wxNote: string; loop: boolean;
+  km: number; up: number; pct: number; streets: number; mix: number[]; crimes: number; perKm: number | null; eleMin: number; eleMax: number; spark: number[]; gapKm?: number; line: LatLon[];
 }
 
-type Raw = Omit<RouteMeta, 'id' | 'kind' | 'title' | 'heading' | 'blurb' | 'files' | 'wx' | 'wxNote' | 'loop'> & { wx: { lat: number; lon: number; ele: number }[] };
+type Raw = Omit<RouteMeta, 'id' | 'group' | 'kind' | 'title' | 'heading' | 'blurb' | 'files' | 'wx' | 'wxNote' | 'loop'> & { wx: { lat: number; lon: number; ele: number }[] };
 const I = index as unknown as Record<RouteId, Raw>;
 const make = (id: RouteId, t: Pick<RouteMeta, 'kind' | 'title' | 'heading' | 'blurb' | 'files' | 'wxNote' | 'loop'>, names: [string, string][]): RouteMeta =>
-  ({ id, ...I[id], ...t, wx: I[id].wx.map((p, i) => ({ ...p, name: names[i][0], short: names[i][1] })) as [WxPoint, WxPoint] });
+  ({ id, group: id.startsWith('letra-') ? 'letras' : 'rutas', ...I[id], ...t, wx: I[id].wx.map((p, i) => ({ ...p, name: names[i][0], short: names[i][1] })) as [WxPoint, WxPoint] });
+
+/** Las letras salen solas del índice: basta con generar src/data/routes/letra-<x>.json. */
+const letter = (id: RouteId): RouteMeta => {
+  const t = `Letra ${id.slice(-1).toUpperCase()}`, loop = id === 'letra-d' || id === 'letra-o';
+  return make(id, {
+    kind: 'Dibujo', title: t, heading: t, loop, blurb: '', files: [['Ruta (GPX)', `${id}.gpx`]],
+    wxNote: 'Hoy y los 4 días siguientes. Todas las letras están en el centro, así que comparten pronóstico.',
+  }, [['Inicio', 'Salida'], loop ? ['Punto más lejano', 'Lejano'] : ['Fin', 'Llegada']]);
+};
 
 /** Para agregar una ruta: generar sus datos con pipeline/ y sumarla aquí. */
 export const ROUTES: RouteMeta[] = [
@@ -59,10 +74,10 @@ export const ROUTES: RouteMeta[] = [
   }, [['Polanco', 'Polanco'], ['Extremo sur', 'Sur']]),
   make('larga', {
     kind: 'Reto', title: 'La más larga', heading: 'La ruta más larga por ciclovía', loop: false,
-    blurb: 'De Fierro del Toro, en el límite con Morelos, a Huipulco. Cruza la ciudad entera sin repetir camino.',
+    blurb: 'De Huipulco a Fierro del Toro, en el límite con Morelos. Cruza la ciudad entera y termina con la subida al Ajusco.',
     files: [['Ruta (GPX)', 'larga.gpx']],
-    wxNote: 'Hoy y los 4 días siguientes en la salida y la llegada. Fierro del Toro está 700 m más arriba que la ciudad: espera frío en la bajada.',
-  }, [['Fierro del Toro', 'Salida'], ['Huipulco', 'Llegada']]),
+    wxNote: 'Hoy y los 4 días siguientes en la salida y la llegada. Fierro del Toro está 700 m más arriba que Huipulco: llegas cansado y con más frío.',
+  }, [['Huipulco', 'Salida'], ['Fierro del Toro', 'Llegada']]),
   make('dinamos', {
     kind: 'Reto', title: 'Huipulco a Los Dinamos', heading: 'De Huipulco a Los Dinamos, la larga', loop: false,
     blurb: 'Recorre la ciudad por ciclovía y sube al Cuarto Dinamo. Los últimos 9 km son por la carretera del bosque.',
@@ -75,6 +90,7 @@ export const ROUTES: RouteMeta[] = [
     files: [['Ruta (GPX)', 'dinamos-polanco.gpx']],
     wxNote: 'Hoy y los 4 días siguientes en la salida y la llegada. El Cuarto Dinamo está más de 800 m más arriba que Polanco: llegas cansado y con más frío.',
   }, [['Museo Jumex', 'Salida'], ['Cuarto Dinamo', 'Llegada']]),
+  ...(Object.keys(I) as RouteId[]).filter((id) => id.startsWith('letra-')).sort().map(letter),
 ];
 
 /** Datos completos de la ruta abierta. Cambia con loadRoute(); los módulos la leen en vivo. */

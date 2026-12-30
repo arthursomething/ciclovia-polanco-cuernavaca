@@ -1,5 +1,5 @@
 import L from 'leaflet';
-import { D, ROUTES, type LatLon, type RouteId } from './data';
+import { D, R, ROUTES, type Group, type LatLon, type RouteId } from './data';
 import { barrierES, crossingES, cssVar, fmtL } from './ui';
 
 // Paleta tomada del CSS para que el mapa siga el tema claro/oscuro
@@ -27,6 +27,12 @@ import('./data/network.json').then((m) => {
   net.eachLayer((l) => (l as L.Polyline).bringToBack());
 });
 
+// Inicio (punto lleno) y fin (punto hueco) de una ruta, con su etiqueta
+function ends(path: LatLon[], loop: boolean) {
+  const mark = (pt: LatLon, text: string, fin = false) => L.marker(pt, { icon: L.divIcon({ className: '', html: `<span class="enddot${fin ? ' fin' : ''}"></span><span class="endlabel">${text}</span>`, iconSize: [0, 0] }), keyboard: false, interactive: false, zIndexOffset: 500 });
+  return loop ? [mark(path[0], 'Inicio y fin')] : [mark(path[0], 'Inicio'), mark(path[path.length - 1], 'Fin', true)];
+}
+
 // ---------- Galería: todas las rutas, una resaltada ----------
 export const galleryL = L.layerGroup();
 const lines = new Map<RouteId, { casing: L.Polyline; line: L.Polyline; hit: L.Polyline }>();
@@ -36,13 +42,24 @@ ROUTES.forEach((r) => {
   // Línea ancha invisible: hace fácil tocar la ruta con el dedo
   const hit = L.polyline(r.line, { color: C.accent, weight: 22, opacity: 0.001 });
   lines.set(r.id, { casing, line, hit });
-  [casing, line, hit].forEach((l) => galleryL.addLayer(l));
 });
+/** Deja en el mapa de la galería solo las líneas de un grupo. */
+export function showGroup(g: Group) {
+  galleryL.clearLayers();
+  galleryL.addLayer(endsL);
+  dim = g === 'letras' ? 0.12 : 0.45; // las letras se enciman: solo se lee la elegida
+  ROUTES.filter((r) => r.group === g).forEach((r) => { const l = lines.get(r.id)!; [l.casing, l.line, l.hit].forEach((x) => galleryL.addLayer(x)); });
+}
+let dim = 0.45;
 export function onRoutePick(fn: (id: RouteId) => void) { lines.forEach((l, id) => l.hit.on('click', () => fn(id))); }
+const endsL = L.layerGroup();
 export function highlight(id: RouteId) {
+  const r = ROUTES.find((x) => x.id === id)!;
+  endsL.clearLayers();
+  ends(r.line, r.loop).forEach((m) => endsL.addLayer(m));
   lines.forEach((l, k) => {
     const on = k === id;
-    l.line.setStyle({ color: on ? C.accent : C.ink, weight: on ? 4 : 2, opacity: on ? 1 : 0.45 });
+    l.line.setStyle({ color: on ? C.accent : C.ink, weight: on ? 4 : 2, opacity: on ? 1 : dim });
     l.casing.setStyle({ opacity: on ? 0.95 : 0 });
   });
   const a = lines.get(id)!;
@@ -107,7 +124,7 @@ export function mountRoute(loop: boolean) {
 
   // Trazo: naranja en ciclovía, rojo punteado donde va por calle o no está marcada
   const isUnclear = (c: number) => D.unclear.some((u) => c >= u.km0 * 1000 - 1 && c <= u.km1 * 1000 + 1);
-  const routeStyle = (u: boolean): L.PolylineOptions => ({ color: u ? C.red : C.accent, weight: 4, opacity: 1, dashArray: u ? '6 6' : undefined, lineCap: 'round', interactive: false });
+  const routeStyle = (u: boolean): L.PolylineOptions => ({ color: u ? C.red : C.accent, weight: 4, opacity: 1, dashArray: u && R.group !== 'letras' ? '6 6' : undefined, lineCap: 'round', interactive: false });
   const route = L.layerGroup();
   route.addLayer(L.polyline(D.path, { color: C.surface, weight: 8, opacity: 0.9, interactive: false }));
   let cur: LatLon[] = [D.path[0]];
@@ -124,9 +141,7 @@ export function mountRoute(loop: boolean) {
     if (pts.length > 1) route.addLayer(L.polyline(pts, { color: C.surface, weight: 1.4, opacity: 1, interactive: false }));
   });
   if (D.ext.length) route.addLayer(L.polyline(D.ext, { color: C.accent, weight: 3, opacity: 0.6, dashArray: '1 7', lineCap: 'round' }));
-  const tip = (pt: LatLon, text: string) => L.marker(pt, { icon: L.divIcon({ className: '', html: `<span class="endlabel">${text}</span>`, iconSize: [0, 0] }), keyboard: false, interactive: false, zIndexOffset: 500 });
-  if (loop) route.addLayer(tip(D.path[0], 'Salida y meta'));
-  else { route.addLayer(tip(D.path[0], 'Inicio')); route.addLayer(tip(D.path[D.path.length - 1], 'Fin')); }
+  ends(D.path, loop).forEach((m) => route.addLayer(m));
 
   // Casas sobre la vía (tinta) y rodeos por calle (gris punteado)
   const invL = L.layerGroup(), altL = L.layerGroup();
@@ -142,8 +157,8 @@ export function mountRoute(loop: boolean) {
     invL.addLayer(L.polyline(z.seg, { color: C.ink, weight: 6, opacity: 1, lineCap: 'round', dashArray: z.status === 'probable' ? '12 6' : undefined }).bindPopup(pop));
   });
 
-  // Kilómetros: cada 5 (o 10 en rutas de más de 100 km) siempre, cada uno al acercarse
-  const step = D.total_km > 100 ? 10 : 5;
+  // Kilómetros: cada 5 (10 en rutas de más de 100 km, 1 en las de menos de 15) siempre, cada uno al acercarse
+  const step = D.total_km > 100 ? 10 : D.total_km < 15 ? 1 : 5;
   const kmMark = (k: (typeof D.kms)[number]) =>
     L.marker(k.pt, { icon: L.divIcon({ className: '', html: `<span class="kmlabel">${k.km}</span>`, iconSize: undefined, iconAnchor: [-6, 9] }), keyboard: false, interactive: false });
   kmL = L.layerGroup(D.kms.filter((k) => k.km && k.km % step === 0).map(kmMark));

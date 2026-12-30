@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Rutas ciclistas CDMX" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>Letra F</name><copyright author="OpenStreetMap contributors"><license>https://opendatacommons.org/licenses/odbl/</license></copyright></metadata>
+<wpt lat="19.426351" lon="-99.137314"><name>km 0: por calle 560 m</name><desc>Calle Isabel la Católica</desc></wpt>
+<wpt lat="19.431075" lon="-99.134511"><name>km 0.78: por calle 493 m</name><desc>Calle Venustiano Carranza</desc></wpt>
+<wpt lat="19.431361" lon="-99.136564"><name>km 1.49: por calle 1206 m</name><desc>Calle Isabel la Católica, Calle Donceles, Calle Justo Sierra</desc></wpt>
+<trk><name>Letra F</name><trkseg>
+<trkpt lat="19.426351" lon="-99.137314"><ele>2234</ele></trkpt>
+<trkpt lat="19.426724" lon="-99.137256"><ele>2234</ele></trkpt>
+<trkpt lat="19.427031" lon="-99.137219"><ele>2235</ele></trkpt>
+<trkpt lat="19.427907" lon="-99.137105"><ele>2235</ele></trkpt>
+<trkpt lat="19.428659" lon="-99.136986"><ele>2236</ele></trkpt>
+<trkpt lat="19.429140" lon="-99.136911"><ele>2236</ele></trkpt>
+<trkpt lat="19.429672" lon="-99.136829"><ele>2237</ele></trkpt>
+<trkpt lat="19.430522" lon="-99.136695"><ele>2239</ele></trkpt>
+<trkpt lat="19.431361" lon="-99.136564"><ele>2241</ele></trkpt>
+<trkpt lat="19.431217" lon="-99.135527"><ele>2242</ele></trkpt>
+<trkpt lat="19.431177" lon="-99.135243"><ele>2242</ele></trkpt>
+<trkpt lat="19.431168" lon="-99.135178"><ele>2242</ele></trkpt>
+<trkpt lat="19.431148" lon="-99.135036"><ele>2242</ele></trkpt>
+<trkpt lat="19.431088" lon="-99.134605"><ele>2243</ele></trkpt>
+<trkpt lat="19.431075" lon="-99.134511"><ele>2243</ele></trkpt>
+<trkpt lat="19.430994" lon="-99.133910"><ele>2243</ele></trkpt>
+<trkpt lat="19.430973" lon="-99.133761"><ele>2242</ele></trkpt>
+<trkpt lat="19.430968" lon="-99.133725"><ele>2242</ele></trkpt>
+<trkpt lat="19.430966" lon="-99.133707"><ele>2242</ele></trkpt>
+<trkpt lat="19.430948" lon="-99.133577"><ele>2242</ele></trkpt>
+<trkpt lat="19.430936" lon="-99.133487"><ele>2242</ele></trkpt>
+<trkpt lat="19.430883" lon="-99.133096"><ele>2242</ele></trkpt>
+<trkpt lat="19.430860" lon="-99.132921"><ele>2242</ele></trkpt>
+<trkpt lat="19.430805" lon="-99.132520"><ele>2242</ele></trkpt>
+<trkpt lat="19.430801" lon="-99.132488"><ele>2242</ele></trkpt>
+<trkpt lat="19.430796" lon="-99.132452"><ele>2242</ele></trkpt>
+<trkpt lat="19.430793" lon="-99.132426"><ele>2242</ele></trkpt>
+<trkpt lat="19.430783" lon="-99.132353"><ele>2242</ele></trkpt>
+<trkpt lat="19.430715" lon="-99.132363"><ele>2242</ele></trkpt>
+<trkpt lat="19.430722" lon="-99.132422"><ele>2242</ele></trkpt>
+<trkpt lat="19.430723" lon="-99.132433"><ele>2242</ele></trkpt>
+<trkpt lat="19.430724" lon="-99.132436"><ele>2242</ele></trkpt>
+<trkpt lat="19.430744" lon="-99.132433"><ele>2242</ele></trkpt>
+<trkpt lat="19.430886" lon="-99.133494"><ele>2242</ele></trkpt>
+<trkpt lat="19.430865" lon="-99.133498"><ele>2242</ele></trkpt>
+<trkpt lat="19.430871" lon="-99.133534"><ele>2242</ele></trkpt>
+<trkpt lat="19.430879" lon="-99.133587"><ele>2242</ele></trkpt>
+<trkpt lat="19.430948" lon="-99.133577"><ele>2242</ele></trkpt>
+<trkpt lat="19.430986" lon="-99.133572"><ele>2242</ele></trkpt>
+<trkpt lat="19.431013" lon="-99.133568"><ele>2242</ele></trkpt>
+<trkpt lat="19.431020" lon="-99.133619"><ele>2242</ele></trkpt>
+<trkpt lat="19.431030" lon="-99.133698"><ele>2242</ele></trkpt>
+<trkpt lat="19.431016" lon="-99.133700"><ele>2242</ele></trkpt>
+<trkpt lat="19.431126" lon="-99.134459"><ele>2243</ele></trkpt>
+<trkpt lat="19.431128" lon="-99.134472"><ele>2243</ele></trkpt>
+<trkpt lat="19.431132" lon="-99.134502"><ele>2243</ele></trkpt>
+<trkpt lat="19.431117" lon="-99.134505"><ele>2243</ele></trkpt>
+<trkpt lat="19.431075" lon="-99.134511"><ele>2243</ele></trkpt>
+<trkpt lat="19.431088" lon="-99.134605"><ele>2243</ele></trkpt>
+<trkpt lat="19.431148" lon="-99.135036"><ele>2243</ele></trkpt>
+<trkpt lat="19.431168" lon="-99.135178"><ele>2243</ele></trkpt>
+<trkpt lat="19.431177" lon="-99.135243"><ele>2243</ele></trkpt>
+<trkpt lat="19.431217" lon="-99.135527"><ele>2243</ele></trkpt>
+<trkpt lat="19.431361" lon="-99.136564"><ele>2243</ele></trkpt>
+<trkpt lat="19.432015" lon="-99.136464"><ele>2242</ele></trkpt>
+<trkpt lat="19.432158" lon="-99.136442"><ele>2242</ele></trkpt>
+<trkpt lat="19.432192" lon="-99.136451"><ele>2242</ele></trkpt>
+<trkpt lat="19.432222" lon="-99.136445"><ele>2242</ele></trkpt>
+<trkpt lat="19.432242" lon="-99.136442"><ele>2242</ele></trkpt>
+<trkpt lat="19.432276" lon="-99.136421"><ele>2242</ele></trkpt>
+<trkpt lat="19.433461" lon="-99.136252"><ele>2240</ele></trkpt>
+<trkpt lat="19.434231" lon="-99.136133"><ele>2240</ele></trkpt>
+<trkpt lat="19.435413" lon="-99.135959"><ele>2239</ele></trkpt>
+<trkpt lat="19.436260" lon="-99.135819"><ele>2239</ele></trkpt>
+<trkpt lat="19.436133" lon="-99.134819"><ele>2238</ele></trkpt>
+<trkpt lat="19.436054" lon="-99.134259"><ele>2239</ele></trkpt>
+<trkpt lat="19.435989" lon="-99.133792"><ele>2239</ele></trkpt>
+<trkpt lat="19.435926" lon="-99.133264"><ele>2239</ele></trkpt>
+<trkpt lat="19.435719" lon="-99.131722"><ele>2239</ele></trkpt>
+<trkpt lat="19.435437" lon="-99.129611"><ele>2240</ele></trkpt>
+</trkseg></trk></gpx>

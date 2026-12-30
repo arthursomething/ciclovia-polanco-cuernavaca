@@ -1,5 +1,5 @@
-import { ROUTES, type RouteId } from './data';
-import { frame, highlight, onRoutePick } from './map';
+import { ROUTES, type Group, type RouteId, type RouteMeta } from './data';
+import { frame, highlight, onRoutePick, showGroup } from './map';
 import { todayFor } from './tabs/clima';
 import { $, fmt } from './ui';
 
@@ -11,8 +11,34 @@ function spark(v: number[]) {
   return `<svg class="spark" viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><polygon points="0,${H} ${pts} ${W},${H}"/><polyline points="${pts}" vector-effect="non-scaling-stroke"/></svg>`;
 }
 
+/** Dibujo de la letra, con la misma proporción que tiene en el mapa. */
+function shape(r: RouteMeta) {
+  const k = Math.cos((19.4 * Math.PI) / 180), xs = r.line.map((p) => p[1] * k), ys = r.line.map((p) => -p[0]);
+  const x0 = Math.min(...xs), y0 = Math.min(...ys), w = Math.max(...xs) - x0, h = Math.max(...ys) - y0, s = 100 / h;
+  const pts = xs.map((x, i) => `${((x - x0) * s).toFixed(1)},${((ys[i] - y0) * s).toFixed(1)}`).join(' ');
+  return `<svg class="shape" viewBox="-4 -4 ${(w * s + 8).toFixed(1)} 108" aria-hidden="true"><polyline points="${pts}"/></svg>`;
+}
+
 let active: RouteId = ROUTES[0].id;
 export const activeRoute = () => active;
+
+let group: Group = 'rutas';
+/** Rutas del grupo que se está viendo. */
+export const shown = () => ROUTES.filter((r) => r.group === group);
+
+const INTRO: Record<Group, string> = {
+  rutas: 'Elige una para ver el trazo, el clima y los puntos de cuidado. Los km van de inicio a fin: el regreso no está incluido.',
+  letras: 'El abecedario dibujado con calles del centro. Elige una letra, síguela en orden y graba el recorrido con tu app. Muchos tramos van por calle, sin ciclovía.',
+};
+export function setGroup(g: Group) {
+  group = g;
+  showGroup(g);
+  $('#cards').classList.toggle('tiles', g === 'letras');
+  document.querySelectorAll<HTMLElement>('.card').forEach((c) => { c.hidden = c.dataset.group !== g; });
+  document.querySelectorAll<HTMLButtonElement>('#groups button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.group === g)));
+  $('#intro-text').textContent = INTRO[g];
+  if (!shown().some((r) => r.id === active)) active = shown()[0].id;
+}
 
 export function setActive(id: RouteId, opts: { scroll?: boolean; fit?: boolean } = {}) {
   active = id;
@@ -27,8 +53,9 @@ export function setActive(id: RouteId, opts: { scroll?: boolean; fit?: boolean }
 
 export function initGallery(open: (id: RouteId) => void) {
   const box = $('#cards');
-  box.innerHTML = ROUTES.map((r, i) => `
-    <button type="button" class="card" data-id="${r.id}" style="--i:${i}">
+  box.innerHTML = ROUTES.map((r, i) => (r.group === 'letras' ? `
+    <button type="button" class="card tile" data-id="${r.id}" data-group="letras" style="--i:0" aria-label="${r.title}, ${r.km.toFixed(1)} km">${shape(r)}<b>${r.km.toFixed(1)} km</b></button>` : `
+    <button type="button" class="card" data-id="${r.id}" data-group="${r.group}" style="--i:${i}">
       <span class="card-top"><span class="kind">${r.kind}</span><span class="card-wx" data-wx="${r.id}"></span></span>
       <strong>${r.title}</strong>
       <span class="blurb">${r.blurb}</span>
@@ -38,7 +65,7 @@ export function initGallery(open: (id: RouteId) => void) {
         <span><b>${fmt(r.up)}</b> m de subida</span>
         <span><b>${r.pct}%</b> en ciclovía</span>
       </span>
-    </button>`).join('');
+    </button>`)).join('');
 
   const cards = [...box.querySelectorAll<HTMLButtonElement>('.card')];
   let dwell = 0;
@@ -64,7 +91,7 @@ export function initGallery(open: (id: RouteId) => void) {
     clearTimeout(t);
     t = window.setTimeout(() => {
       const mid = box.scrollLeft + box.clientWidth / 2;
-      const c = cards.reduce((a, b) => (Math.abs(b.offsetLeft + b.offsetWidth / 2 - mid) < Math.abs(a.offsetLeft + a.offsetWidth / 2 - mid) ? b : a));
+      const c = cards.filter((x) => !x.hidden).reduce((a, b) => (Math.abs(b.offsetLeft + b.offsetWidth / 2 - mid) < Math.abs(a.offsetLeft + a.offsetWidth / 2 - mid) ? b : a));
       if (c.dataset.id !== active) setActive(c.dataset.id as RouteId, { fit: true });
     }, 90);
   }, { passive: true });
@@ -72,7 +99,7 @@ export function initGallery(open: (id: RouteId) => void) {
   // Tocar una línea en el mapa: primero la elige, la segunda vez la abre
   onRoutePick((id) => { if (document.body.dataset.mode !== 'gallery') return; if (id === active) open(id); else setActive(id, { scroll: true, fit: true }); });
 
-  ROUTES.forEach((r) => todayFor(r.id).then((w) => {
+  ROUTES.filter((r) => r.group === 'rutas').forEach((r) => todayFor(r.id).then((w) => {
     $(`[data-wx="${r.id}"]`).innerHTML = `<b>${w.temp}</b> <span class="tag ${w.cls}">${w.text}</span>`;
   }).catch(() => { /* sin pronóstico: la tarjeta funciona igual */ }));
 }

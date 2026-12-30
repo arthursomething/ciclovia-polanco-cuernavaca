@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<gpx version="1.1" creator="Rutas ciclistas CDMX" xmlns="http://www.topografix.com/GPX/1/1"><metadata><name>Letra L</name><copyright author="OpenStreetMap contributors"><license>https://opendatacommons.org/licenses/odbl/</license></copyright></metadata>
+<wpt lat="19.437422" lon="-99.137748"><name>km 0: por calle 1465 m</name><desc>Calle Simón Bolívar, Calle Ignacio Allende</desc></wpt>
+<wpt lat="19.424032" lon="-99.137111"><name>km 1.75: por calle 805 m</name><desc>Avenida Fray Servando Teresa de Mier</desc></wpt>
+<trk><name>Letra L</name><trkseg>
+<trkpt lat="19.437422" lon="-99.137748"><ele>2237</ele></trkpt>
+<trkpt lat="19.436559" lon="-99.137882"><ele>2238</ele></trkpt>
+<trkpt lat="19.435715" lon="-99.138001"><ele>2239</ele></trkpt>
+<trkpt lat="19.434488" lon="-99.138189"><ele>2240</ele></trkpt>
+<trkpt lat="19.433762" lon="-99.138323"><ele>2241</ele></trkpt>
+<trkpt lat="19.432488" lon="-99.138507"><ele>2240</ele></trkpt>
+<trkpt lat="19.431667" lon="-99.138628"><ele>2240</ele></trkpt>
+<trkpt lat="19.430823" lon="-99.138753"><ele>2238</ele></trkpt>
+<trkpt lat="19.429955" lon="-99.138881"><ele>2237</ele></trkpt>
+<trkpt lat="19.428837" lon="-99.139053"><ele>2234</ele></trkpt>
+<trkpt lat="19.428413" lon="-99.139117"><ele>2234</ele></trkpt>
+<trkpt lat="19.428133" lon="-99.139159"><ele>2234</ele></trkpt>
+<trkpt lat="19.427227" lon="-99.139299"><ele>2233</ele></trkpt>
+<trkpt lat="19.427116" lon="-99.139315"><ele>2232</ele></trkpt>
+<trkpt lat="19.426540" lon="-99.139403"><ele>2232</ele></trkpt>
+<trkpt lat="19.426465" lon="-99.139413"><ele>2232</ele></trkpt>
+<trkpt lat="19.425518" lon="-99.139547"><ele>2232</ele></trkpt>
+<trkpt lat="19.424903" lon="-99.139656"><ele>2232</ele></trkpt>
+<trkpt lat="19.424459" lon="-99.139737"><ele>2232</ele></trkpt>
+<trkpt lat="19.424314" lon="-99.139764"><ele>2232</ele></trkpt>
+<trkpt lat="19.424168" lon="-99.138562"><ele>2232</ele></trkpt>
+<trkpt lat="19.424153" lon="-99.138441"><ele>2232</ele></trkpt>
+<trkpt lat="19.424057" lon="-99.137656"><ele>2232</ele></trkpt>
+<trkpt lat="19.424051" lon="-99.137606"><ele>2232</ele></trkpt>
+<trkpt lat="19.424032" lon="-99.137111"><ele>2232</ele></trkpt>
+<trkpt lat="19.423933" lon="-99.135708"><ele>2231</ele></trkpt>
+<trkpt lat="19.423783" lon="-99.134470"><ele>2231</ele></trkpt>
+<trkpt lat="19.423683" lon="-99.133189"><ele>2231</ele></trkpt>
+<trkpt lat="19.423703" lon="-99.132835"><ele>2231</ele></trkpt>
+<trkpt lat="19.423709" lon="-99.132668"><ele>2231</ele></trkpt>
+<trkpt lat="19.423700" lon="-99.132496"><ele>2231</ele></trkpt>
+<trkpt lat="19.423591" lon="-99.131763"><ele>2232</ele></trkpt>
+<trkpt lat="19.423532" lon="-99.131397"><ele>2232</ele></trkpt>
+<trkpt lat="19.423496" lon="-99.131174"><ele>2232</ele></trkpt>
+<trkpt lat="19.423489" lon="-99.131130"><ele>2232</ele></trkpt>
+<trkpt lat="19.423474" lon="-99.131032"><ele>2232</ele></trkpt>
+<trkpt lat="19.423326" lon="-99.129857"><ele>2232</ele></trkpt>
+<trkpt lat="19.423281" lon="-99.129500"><ele>2232</ele></trkpt>
+</trkseg></trk></gpx>

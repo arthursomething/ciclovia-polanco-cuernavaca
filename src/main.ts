@@ -1,10 +1,10 @@
 import 'leaflet/dist/leaflet.css';
 import './styles.css';
 import type L from 'leaflet';
-import { D, loadRoute, R, ROUTES, setRoute, type RouteId } from './data';
+import { D, loadRoute, R, ROUTES, setRoute, type Group, type RouteId } from './data';
 import { crimeL, entryL, frame, galleryL, map, mountRoute, unmountRoute } from './map';
 import { $, FAC, fmt } from './ui';
-import { activeRoute, initGallery, setActive } from './gallery';
+import { activeRoute, initGallery, setActive, setGroup, shown } from './gallery';
 import { drawProfile, initProfile, resetProfile } from './profile';
 import { renderTramos } from './tabs/tramos';
 import { initEntrar, nearL, renderEntrar } from './tabs/entrar';
@@ -14,12 +14,13 @@ import { loadWeather } from './tabs/clima';
 /*
   Navegación (todo vive en el hash, para que el botón atrás y los enlaces directos funcionen)
     #/                    galería: el mapa con todas las rutas y sus tarjetas
+    #/letras              galería de las rutas que dibujan una letra
     #/larga               ruta abierta, pestaña Ruta
     #/larga/entrar        pestaña Dónde entrar
     #/larga/clima|riesgo  vistas de detalle, con "Volver"
 */
 type View = 'ruta' | 'entrar' | 'clima' | 'riesgo';
-interface Place { route: RouteId | null; view: View }
+interface Place { route: RouteId | null; view: View; group?: Group }
 const TABS: View[] = ['ruta', 'entrar'];
 const VIEWS: View[] = ['ruta', 'entrar', 'clima', 'riesgo'];
 const DETAIL: Partial<Record<View, string>> = { clima: 'Clima · 5 días', riesgo: 'Riesgo · denuncias' };
@@ -30,9 +31,11 @@ function parse(): Place {
   // Enlaces de la versión anterior (#clima, #riesgo, #entrar) apuntaban a la ruta de Cuernavaca
   if (VIEWS.includes(p[0] as View)) return { route: 'cuernavaca', view: p[0] as View };
   const route = ROUTES.find((r) => r.id === p[0])?.id ?? null;
-  return { route, view: route && VIEWS.includes(p[1] as View) ? (p[1] as View) : 'ruta' };
+  return { route, view: route && VIEWS.includes(p[1] as View) ? (p[1] as View) : 'ruta', group: p[0] === 'letras' ? 'letras' : 'rutas' };
 }
-const hashOf = ({ route, view }: Place) => (route ? `#/${route}${view === 'ruta' ? '' : '/' + view}` : '#/');
+const hashOf = ({ route, view, group }: Place) => (route ? `#/${route}${view === 'ruta' ? '' : '/' + view}` : group === 'letras' ? '#/letras' : '#/');
+/** La galería de la que viene la ruta abierta. */
+const home = (): Place => ({ route: null, view: 'ruta', group: R.group });
 
 let place: Place = { route: null, view: 'ruta' };
 let lastTab: View = 'ruta';
@@ -65,6 +68,9 @@ function fillHeader() {
   $('#r-title').textContent = R.heading;
   $('#s-km').textContent = R.km.toFixed(1);
   $('#s-km-l').textContent = R.loop ? 'km' : 'km solo de ida';
+  $('#one-way').hidden = R.loop; // el circuito ya regresa al punto de salida
+  $('#walk').hidden = !(D.walk && D.walk >= 50);
+  $('#walk').textContent = `Unos ${Math.round((D.walk ?? 0) / 10) * 10} m van por andador o banqueta: ahí toca bajarse de la bici.`;
   $('#s-up').textContent = fmt(R.up);
   $('#s-pct').textContent = R.pct + '%';
   $('#s-unc').textContent = String(R.streets);
@@ -97,11 +103,12 @@ async function render(next: Place, first = false) {
     place = next;
     unmountRoute();
     [nearL].forEach((l) => map.removeLayer(l));
+    setGroup(next.group ?? 'rutas');
     galleryL.addTo(map);
     setMode('gallery');
     document.title = 'Rutas en bici · Ciudad de México';
     setActive(activeRoute(), { scroll: true });
-    frame(ROUTES.flatMap((r) => r.line), !first);
+    frame(shown().flatMap((r) => r.line), !first);
     return;
   }
   if (place.route !== next.route || !D || document.body.dataset.mode === 'gallery') {
@@ -112,6 +119,7 @@ async function render(next: Place, first = false) {
     if (my !== ticket) return; // el usuario ya eligió otra cosa
     document.body.classList.remove('loading');
     setRoute(got.data, got.meta);
+    setGroup(R.group);
     setActive(next.route);
     map.removeLayer(galleryL);
     map.removeLayer(nearL);
@@ -146,6 +154,12 @@ function up(next: Place) {
 }
 const back = () => up({ route: place.route, view: lastTab });
 
+// Copia de revisión en /borrador/: se marca para no confundirla con el sitio y no se indexa
+if (location.pathname.includes('/borrador/')) {
+  document.body.classList.add('draft');
+  document.head.insertAdjacentHTML('beforeend', '<meta name="robots" content="noindex">');
+}
+
 initProfile();
 initEntrar();
 initRiesgo();
@@ -157,10 +171,11 @@ document.querySelectorAll<HTMLButtonElement>('.sum-row').forEach((b) => b.addEve
   if (place.view === v) back(); else go({ route: place.route, view: v });
 }));
 $('#btn-back').addEventListener('click', back);
-$('#btn-all').addEventListener('click', () => go({ route: null, view: 'ruta' }));
+$('#btn-all').addEventListener('click', () => go(home()));
+document.querySelectorAll<HTMLButtonElement>('#groups button').forEach((b) => b.addEventListener('click', () => go({ route: null, view: 'ruta', group: b.dataset.group as Group })));
 addEventListener('keydown', (e) => {
   if (e.key !== 'Escape' || !place.route) return;
-  if (DETAIL[place.view]) back(); else go({ route: null, view: 'ruta' });
+  if (DETAIL[place.view]) back(); else go(home());
 });
 addEventListener('popstate', () => { depth = Math.max(0, depth - 1); render(parse()); });
 

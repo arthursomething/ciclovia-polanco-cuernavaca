@@ -20,7 +20,9 @@ interface Hourly { time: string[]; precipitation_probability: (number | null)[];
 interface Forecast { daily: Daily; hourly: Hourly }
 
 // Una sola consulta para todas las rutas: sirve a las tarjetas de la galería y al detalle
-const POINTS: WxPoint[] = ROUTES.flatMap((r) => r.wx);
+// Las letras están a menos de 4 km entre sí: comparten los puntos de la primera
+const ASK = ROUTES.filter((r, i) => r.group === 'rutas' || ROUTES.findIndex((x) => x.group === 'letras') === i);
+const POINTS: WxPoint[] = ASK.flatMap((r) => r.wx);
 
 function url() {
   const p = new URLSearchParams({
@@ -38,12 +40,13 @@ function url() {
 function readCache(): Forecast[] | null {
   try {
     const c = JSON.parse(sessionStorage.getItem(CACHE_KEY) || 'null');
-    if (c && Date.now() - c.at < CACHE_MS) return c.data;
+    // La URL incluye los puntos: si cambian las rutas, lo guardado ya no corresponde
+    if (c && c.url === url() && Date.now() - c.at < CACHE_MS) return c.data;
   } catch { /* almacenamiento no disponible */ }
   return null;
 }
 function writeCache(data: Forecast[]) {
-  try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), data })); } catch { /* ignorar */ }
+  try { sessionStorage.setItem(CACHE_KEY, JSON.stringify({ at: Date.now(), url: url(), data })); } catch { /* ignorar */ }
 }
 
 async function fetchForecast(): Promise<Forecast[]> {
@@ -172,7 +175,7 @@ function renderError(err: unknown) {
 
 let pending: Promise<Forecast[]> | null = null;
 const all = () => (pending ??= fetchForecast().catch((e) => { pending = null; throw e; }));
-const slice = (fc: Forecast[], id: RouteId) => { const i = ROUTES.findIndex((r) => r.id === id) * 2; return fc.slice(i, i + 2); };
+const slice = (fc: Forecast[], id: RouteId) => { const own = ASK.findIndex((r) => r.id === id), i = (own < 0 ? ASK.length - 1 : own) * 2; return fc.slice(i, i + 2); };
 
 /** Resumen de hoy para las tarjetas de la galería. Si falla, la tarjeta simplemente no lo muestra. */
 export async function todayFor(id: RouteId) {

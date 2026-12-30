@@ -2,7 +2,7 @@
 // uso: node build-route.mjs <id> <nodos.json> [lat,lon de inicio para circuitos] [--titulo="..."]
 import { load, cache, xy, KX, KY, LAT0 } from './graph.mjs'; import { readFileSync, writeFileSync, mkdirSync, existsSync } from 'node:fs';
 const opts = process.argv.slice(2).filter((a) => a.startsWith('--')), [id, src, startAt] = process.argv.slice(2).filter((a) => !a.startsWith('--'));
-const TITLE = opts.find((o) => o.startsWith('--titulo='))?.slice(9) ?? { larga: 'La más larga: Fierro del Toro a Huipulco', circuito: 'Circuito de la ciudad' }[id] ?? id;
+const TITLE = opts.find((o) => o.startsWith('--titulo='))?.slice(9) ?? { larga: 'La más larga: Huipulco a Fierro del Toro', circuito: 'Circuito de la ciudad' }[id] ?? id;
 const g = load(), J = (f) => JSON.parse(readFileSync(cache(f)));
 let q = J(src); const loop = q[0] === q.at(-1); const P = (v) => xy(g.lat[v], g.lon[v]), H = Math.hypot;
 if (loop && startAt) { const s = xy(...startAt.split(',').map(Number)); q.pop(); let b = 0; q.forEach((v, i) => { if (H(P(v)[0] - s[0], P(v)[1] - s[1]) < H(P(q[b])[0] - s[0], P(q[b])[1] - s[1])) b = i; }); q = [...q.slice(b), ...q.slice(0, b), q[b]]; }
@@ -60,7 +60,9 @@ for (const y0 of HAS_CRIME ? [2023, 2024] : []) for (const [la, lo, d, h] of J(`
 const keep = [0]; { const st = [[0, q.length - 1]], k = new Set([0, q.length - 1]); while (st.length) { const [a, b] = st.pop(); if (b - a < 2) continue; const A = P(q[a]), B = P(q[b]), L = H(B[0] - A[0], B[1] - A[1]); let m = 0, mi = -1; for (let i = a + 1; i < b; i++) { const p = P(q[i]), d = L < 1 ? H(p[0] - A[0], p[1] - A[1]) : Math.abs((B[0] - A[0]) * (A[1] - p[1]) - (A[0] - p[0]) * (B[1] - A[1])) / L; if (d > m) { m = d; mi = i; } } if (m > 2.5 || (b - a > 1 && cum[b] - cum[a] > 400 && mi > 0)) { if (mi < 0) mi = (a + b) >> 1; k.add(mi); st.push([a, mi], [mi, b]); } } keep.splice(0, 1, ...[...k].sort((a, b) => a - b)); }
 const kms = []; for (let k = 0; k <= TOT / 1000; k++) { const L = legsOut.find((l) => k >= l.km0 && k <= l.km1); kms.push({ km: k, pt: pt(k * 1000), place: L ? L.name : '' }); }
 const S = [0, 0, 0, 0]; ed.forEach((e) => (S[e.fac] += e.len));
-const out = { total_km: r(TOT / 1000), gain: Math.round(raw), gain_smooth: Math.round(gain), loss_smooth: Math.round(loss), ele0: Math.round(sm[0]), ele1: Math.round(sm.at(-1)), ele_max: Math.max(...ele), ele_min: Math.min(...ele), mix: S.map((v) => r(v / 1000, 1)), path: keep.map((i) => ll(q[i])), cum: keep.map((i) => Math.round(cum[i])), ext: [], ext_km: 0, unclear, bridges, entries, crossings, barriers, houses: [], house_zones: [], profile: pk.map((m, i) => ({ km: r(m / 1000, 1), ele: Math.round(ele[i]) })), crime, ...(HAS_CRIME ? {} : { crime_gap: [0, r(TOT / 1000)] }), landmarks, kms, invasions: [], legs: legsOut, infra, metro };
+// Andadores y banquetas sin ciclovía: ahí toca bajarse de la bici
+const walk = Math.round(ed.reduce((a, e) => a + (!e.fac && /^(footway|path|steps)$/.test(e.t.highway) ? e.len : 0), 0));
+const out = { total_km: r(TOT / 1000), gain: Math.round(raw), gain_smooth: Math.round(gain), loss_smooth: Math.round(loss), ele0: Math.round(sm[0]), ele1: Math.round(sm.at(-1)), ele_max: Math.max(...ele), ele_min: Math.min(...ele), mix: S.map((v) => r(v / 1000, 1)), path: keep.map((i) => ll(q[i])), cum: keep.map((i) => Math.round(cum[i])), ext: [], ext_km: 0, unclear, bridges, entries, crossings, barriers, houses: [], house_zones: [], profile: pk.map((m, i) => ({ km: r(m / 1000, 1), ele: Math.round(ele[i]) })), crime, ...(HAS_CRIME ? {} : { crime_gap: [0, r(TOT / 1000)] }), ...(id.startsWith('letra-') ? { walk } : {}), landmarks, kms, invasions: [], legs: legsOut, infra, metro };
 mkdirSync('../src/data/routes', { recursive: true }); writeFileSync(`../src/data/routes/${id}.json`, JSON.stringify(out));
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;');
 const eAt = (m) => Math.round(sm[Math.min(sm.length - 1, Math.round(m / 100))]);
