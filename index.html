@@ -25,10 +25,16 @@
 
   <aside aria-label="Detalle de la ruta" inert>
     <header>
+      <div class="topbar">
       <button class="all" type="button" id="btn-all">
         <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>
         Todas las rutas
       </button>
+      <button class="all share" type="button" id="btn-share">
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 10V2M5 4.8 8 2l3 2.8M3.5 8v5.5h9V8"/></svg>
+        <span id="share-label" aria-live="polite">Compartir</span>
+      </button>
+      </div>
       <h1 id="r-title" tabindex="-1"></h1>
       <div class="stats">
         <div class="stat"><b id="s-km"></b><span id="s-km-l">km</span></div>
