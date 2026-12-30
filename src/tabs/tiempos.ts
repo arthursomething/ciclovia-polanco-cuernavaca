@@ -2,7 +2,7 @@ import { R } from '../data';
 import { $ } from '../ui';
 import { add, list, me, remove, SHARED, type Tiempo } from '../tiempos-api';
 
-/** Tiempos de los ciclistas en la ruta abierta. Los apodos los escribe cualquiera: siempre van con textContent. */
+/** Tiempos de los ciclistas en la ruta abierta. El usuario de Strava (apodo) lo escribe cualquiera: siempre va con textContent. */
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') => {
   const e = document.createElement(tag);
@@ -99,8 +99,9 @@ export function initTimes() {
   $('#t-form').addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const fail = (id: string, text: string) => { say(text, true); input(id).focus(); };
-    const apodo = input('t-nick').value.trim().replace(/\s+/g, ' ');
-    if (!/^[\p{L}\p{N}][\p{L}\p{N} ._-]{1,19}$/u.test(apodo)) return fail('t-nick', 'El apodo lleva de 2 a 20 letras o números.');
+    // Vale pegar el enlace del perfil o escribirlo con @. No se verifica contra Strava
+    const apodo = input('t-nick').value.trim().replace(/^(https?:\/\/)?(www\.)?strava\.com\/athletes\/([^/?#]+).*$/i, '$3').replace(/^@/, '').replace(/’/g, "'").replace(/\s+/g, ' ');
+    if (!/^[\p{L}\p{N}_][\p{L}\p{N} ._'-]{1,29}$/u.test(apodo)) return fail('t-nick', 'Escribe tu usuario de Strava, de 2 a 30 letras o números.');
     const [h, m, s] = ['t-h', 't-m', 't-s'].map((id) => (/^\d*$/.test(input(id).value.trim()) ? +input(id).value : NaN));
     if (![h, m, s].every(Number.isInteger) || m > 59 || s > 59) return fail('t-h', 'Revisa el tiempo: los minutos y segundos van de 0 a 59.');
     const segundos = h * 3600 + m * 60 + s;

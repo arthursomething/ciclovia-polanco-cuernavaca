@@ -88,7 +88,7 @@ Para agregar una ruta: generar `src/data/routes/<id>.json`, sumarla a `make-inde
 
 ### Tiempos
 
-Cada ruta y cada letra tiene una lista de tiempos con apodo (`src/tabs/tiempos.ts`). Se guardan en el proyecto `rutas-cdmx` de Supabase, y `src/tiempos-api.ts` tiene su dirección y su llave pública. Sin esos datos, cada tiempo se queda solo en el navegador de quien lo escribe.
+Cada ruta y cada letra tiene una lista de tiempos con el usuario de Strava que escribe cada quien, sin verificar (`src/tabs/tiempos.ts`). Se guardan en el proyecto `rutas-cdmx` de Supabase, y `src/tiempos-api.ts` tiene su dirección y su llave pública. Sin esos datos, cada tiempo se queda solo en el navegador de quien lo escribe.
 
 Para usar otra base: correr ahí `supabase/migrations/` y cambiar esos dos datos (nunca poner la llave secreta). El plan gratis se pausa tras una semana casi sin visitas; se reactiva desde el panel. Al agregar una ruta hay que sumar su distancia a la tabla `rutas`. Para ocultar un tiempo, marcar `oculto` en la tabla `tiempos`.
 
