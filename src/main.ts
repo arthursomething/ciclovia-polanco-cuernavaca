@@ -11,6 +11,7 @@ import { initEntrar, nearL, renderEntrar } from './tabs/entrar';
 import { drawCrime, initRiesgo, renderRiesgo } from './tabs/riesgo';
 import { loadWeather } from './tabs/clima';
 import { initShare, resetShare } from './share';
+import { renderGmaps } from './gmaps';
 
 /*
   Navegación (todo vive en el hash, para que el botón atrás y los enlaces directos funcionen)
@@ -129,6 +130,7 @@ async function render(next: Place, first = false) {
     document.title = `${R.title} · Rutas en bici CDMX`;
     fillHeader();
     resetShare();
+    renderGmaps(D.path, D.cum);
     resetProfile();
     renderTramos();
     renderEntrar();
