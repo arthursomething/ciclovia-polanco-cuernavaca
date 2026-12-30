@@ -10,8 +10,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
   <meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
-  <script type="module" crossorigin src="./assets/index-BGbzz6L4.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-Cy6ViIYx.css">
+  <script type="module" crossorigin src="./assets/index-A9y_9Pph.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CLtHh_Tk.css">
 </head>
 <body data-mode="gallery">
   <!-- Galería: el mapa de la ciudad con todas las rutas y una tarjeta por ruta -->
@@ -53,6 +53,11 @@
 
       <!-- Resúmenes que abren su vista de detalle -->
       <div class="summary">
+        <button class="sum-row" type="button" data-open="tiempos" aria-label="Ver y agregar tiempos">
+          <span class="lbl">Tiempos</span>
+          <span class="sum-body" id="times-sum"></span>
+          <svg class="chev" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+        </button>
         <button class="sum-row" type="button" data-open="clima" aria-label="Ver el pronóstico de 5 días">
           <span class="lbl">Clima</span>
           <span class="sum-body" id="wx-today"><span class="v">Cargando pronóstico…</span></span>
@@ -113,6 +118,25 @@
         <input id="f-q" type="search" placeholder="Buscar calle…" aria-label="Buscar calle">
       </div>
       <div id="list-entrar"></div>
+    </section>
+
+    <!-- Detalle: tiempos de los ciclistas -->
+    <section class="tab" id="view-tiempos" hidden>
+      <p class="note try" id="times-local" hidden><b>Versión de prueba.</b> Por ahora tu tiempo solo se guarda en este navegador. Nadie más lo ve.</p>
+      <button class="btn t-open" id="t-open" type="button" aria-expanded="false" aria-controls="t-form">Subir mi tiempo</button>
+      <form id="t-form" class="t-form" novalidate hidden>
+        <p class="note" id="times-note"></p>
+        <label class="wide">Apodo<input id="t-nick" type="text" maxlength="20" autocomplete="nickname" autocapitalize="words" spellcheck="false"></label>
+        <fieldset>
+          <legend>Tiempo</legend>
+          <label><input id="t-h" type="text" inputmode="numeric" maxlength="3" placeholder="0" autocomplete="off" aria-label="Horas"> h</label>
+          <label><input id="t-m" type="text" inputmode="numeric" maxlength="2" placeholder="00" autocomplete="off" aria-label="Minutos"> min</label>
+          <label><input id="t-s" type="text" inputmode="numeric" maxlength="2" placeholder="00" autocomplete="off" aria-label="Segundos"> s</label>
+        </fieldset>
+        <button class="btn primary" id="t-save" type="submit">Guardar mi tiempo</button>
+      </form>
+      <p class="t-msg" id="t-msg" role="status"></p>
+      <div id="times-list"></div>
     </section>
 
     <!-- Detalle: clima -->
