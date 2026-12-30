@@ -10,14 +10,18 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
   <meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
-  <script type="module" crossorigin src="./assets/index-DaCDngdS.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-e2ztIYRA.css">
+  <script type="module" crossorigin src="./assets/index-BFO7bK2S.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-CtB-x8nQ.css">
 </head>
 <body data-mode="gallery">
   <!-- Galería: el mapa de la ciudad con todas las rutas y una tarjeta por ruta -->
   <div class="intro">
     <h1>Rutas en bici por la Ciudad de México</h1>
-    <p>Elige una para ver el trazo, el clima y los puntos de cuidado.</p>
+    <p id="intro-text"></p>
+    <div class="chips groups" id="groups" role="group" aria-label="Tipo de ruta">
+      <button class="chip" type="button" data-group="rutas">Rutas</button>
+      <button class="chip" type="button" data-group="letras">Letras</button>
+    </div>
   </div>
   <div class="gallery" id="gallery" role="region" aria-label="Rutas"><div class="cards" id="cards"></div></div>
 
@@ -34,6 +38,9 @@
         <div class="stat"><b id="s-pct"></b><span>en ciclovía</span></div>
         <div class="stat"><b id="s-unc"></b><span id="s-unc-l"></span></div>
       </div>
+
+      <p class="note one-way" id="one-way">Distancia y subida solo de inicio a fin. El regreso no está incluido y puede duplicar la distancia.</p>
+      <p class="note one-way" id="walk" hidden></p>
 
       <!-- Resúmenes que abren su vista de detalle -->
       <div class="summary">
@@ -109,6 +116,7 @@
     <section class="tab" id="view-riesgo" hidden>
       <p class="note" id="risk-gap" hidden>Todavía no hay datos de denuncias para esta ruta: falta descargarlos del portal de la ciudad. No significa que sea segura.</p>
       <div id="risk-data">
+      <p class="note" id="risk-partial" hidden></p>
       <div class="risk-stats" id="risk-stats"></div>
       <h2>Denuncias cada 500 m</h2>
       <canvas id="c-crime" role="img" aria-label="Denuncias por medio kilómetro"></canvas>
