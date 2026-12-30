@@ -78,6 +78,8 @@ node letters.mjs C 19.35,-99.20,19.45,-99.12 60   # deja las 6 mejores en cache/
 node build-route.mjs letra-c letra-C-nodos.json --titulo="Letra C"
 ```
 
+`node letters.mjs 2027` busca un número completo en una sola rodada: acomoda cada cifra por separado y las une por calle. El 2027 publicado se rueda del 7 hacia el 2, por los sentidos de las calles.
+
 La búsqueda es al azar: cada corrida da opciones distintas y conviene escoger a ojo. El abecedario publicado se escogió así, en una zona de unos 3 por 4 km del centro; su línea exacta está en cada GPX. `SHAPES` tiene el trazo de cada letra. La altitud sale del modelo Copernicus de 90 m, el mismo de Open-Meteo. La página toma del índice todas las rutas `letra-*`, sin tocar `src/data.ts`.
 
 `make-index.mjs` conserva la red ciclista de fondo; `--red` la regenera y necesita los datos de toda la ciudad.

@@ -28,7 +28,7 @@ export const shown = () => ROUTES.filter((r) => r.group === group);
 
 const INTRO: Record<Group, string> = {
   rutas: '¿A dónde rodamos hoy? Escoge una ruta y checa por dónde va, cómo está el clima y dónde irte con cuidado. Ojo: los km son solo de ida.',
-  letras: 'El abecedario, pero en bici. Escoge una letra, graba tu rodada y dibújala en el mapa. Ojo: muchas calles no tienen ciclovía.',
+  letras: 'El abecedario, pero en bici, y un 2027 para arrancar el año. Escoge uno, graba tu rodada y dibújala en el mapa. Ojo: muchas calles no tienen ciclovía.',
 };
 export function setGroup(g: Group) {
   group = g;
@@ -54,7 +54,7 @@ export function setActive(id: RouteId, opts: { scroll?: boolean; fit?: boolean }
 export function initGallery(open: (id: RouteId) => void) {
   const box = $('#cards');
   box.innerHTML = ROUTES.map((r, i) => (r.group === 'letras' ? `
-    <button type="button" class="card tile" data-id="${r.id}" data-group="letras" style="--i:0" aria-label="${r.title}, ${r.km.toFixed(1)} km">${shape(r)}<b>${r.km.toFixed(1)} km</b></button>` : `
+    <button type="button" class="card tile${/\d/.test(r.id) ? ' year' : ''}" data-id="${r.id}" data-group="letras" style="--i:0" aria-label="${r.title}, ${r.km.toFixed(1)} km">${shape(r)}<b>${/\d/.test(r.id) ? `${r.title} · ` : ''}${r.km.toFixed(1)} km</b></button>` : `
     <button type="button" class="card" data-id="${r.id}" data-group="${r.group}" style="--i:${i}">
       <span class="card-top"><span class="kind">${r.kind}</span><span class="card-wx" data-wx="${r.id}"></span></span>
       <strong>${r.title}</strong>

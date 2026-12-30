@@ -20,8 +20,8 @@ interface Hourly { time: string[]; precipitation_probability: (number | null)[];
 interface Forecast { daily: Daily; hourly: Hourly }
 
 // Una sola consulta para todas las rutas: sirve a las tarjetas de la galería y al detalle
-// Las letras están a menos de 4 km entre sí: comparten los puntos de la primera
-const ASK = ROUTES.filter((r, i) => r.group === 'rutas' || ROUTES.findIndex((x) => x.group === 'letras') === i);
+// Las letras están a menos de 4 km entre sí: comparten los puntos de la A, que va al final. El 2027 queda más al sur
+const ASK = ROUTES.filter((r) => r.group === 'rutas' || r.id === 'letra-2027' || r.id === 'letra-a');
 const POINTS: WxPoint[] = ASK.flatMap((r) => r.wx);
 
 function url() {
