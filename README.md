@@ -84,6 +84,14 @@ La búsqueda es al azar: cada corrida da opciones distintas y conviene escoger a
 
 Para agregar una ruta: generar `src/data/routes/<id>.json`, sumarla a `make-index.mjs` y a `ROUTES` en `src/data.ts`.
 
+### Tiempos
+
+Cada ruta y cada letra tiene una lista de tiempos con apodo (`src/tabs/tiempos.ts`). `src/tiempos-api.ts` decide dónde se guardan: sin base configurada, solo en el navegador de quien los escribe.
+
+Para compartirlos: correr `supabase/migrations/` en un proyecto de Supabase y poner su URL y su llave pública (nunca la secreta) en `src/tiempos-api.ts`. Al agregar una ruta hay que sumar su distancia a la tabla `rutas`. Para ocultar un tiempo, marcar `oculto` en la tabla `tiempos`.
+
+Strava: su API solo permite mostrar los datos de un atleta a ese mismo atleta, así que lo que venga de ahí no puede salir en la lista pública.
+
 ## Límites
 
 Los trazos dependen de lo que está mapeado en OpenStreetMap y no se han recorrido en persona. La ciclovía puede estar cerrada, invadida o en obra: revisa el trazo antes de salir.

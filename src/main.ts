@@ -10,6 +10,7 @@ import { renderTramos } from './tabs/tramos';
 import { initEntrar, nearL, renderEntrar } from './tabs/entrar';
 import { drawCrime, initRiesgo, renderRiesgo } from './tabs/riesgo';
 import { loadWeather } from './tabs/clima';
+import { initTimes, renderTimes } from './tabs/tiempos';
 import { initShare, resetShare } from './share';
 import { renderGmaps } from './gmaps';
 
@@ -19,13 +20,13 @@ import { renderGmaps } from './gmaps';
     #/letras              galería de las rutas que dibujan una letra
     #/larga               ruta abierta, pestaña Ruta
     #/larga/entrar        pestaña Dónde entrar
-    #/larga/clima|riesgo  vistas de detalle, con "Volver"
+    #/larga/tiempos|clima|riesgo  vistas de detalle, con "Volver"
 */
-type View = 'ruta' | 'entrar' | 'clima' | 'riesgo';
+type View = 'ruta' | 'entrar' | 'tiempos' | 'clima' | 'riesgo';
 interface Place { route: RouteId | null; view: View; group?: Group }
 const TABS: View[] = ['ruta', 'entrar'];
-const VIEWS: View[] = ['ruta', 'entrar', 'clima', 'riesgo'];
-const DETAIL: Partial<Record<View, string>> = { clima: 'Clima · 5 días', riesgo: 'Riesgo · denuncias' };
+const VIEWS: View[] = ['ruta', 'entrar', 'tiempos', 'clima', 'riesgo'];
+const DETAIL: Partial<Record<View, string>> = { tiempos: 'Tiempos', clima: 'Clima · 5 días', riesgo: 'Riesgo · denuncias' };
 const layersOf = (v: View): L.Layer[] => (v === 'entrar' ? [entryL, nearL] : v === 'riesgo' ? [crimeL] : []);
 
 function parse(): Place {
@@ -135,6 +136,7 @@ async function render(next: Place, first = false) {
     renderTramos();
     renderEntrar();
     renderRiesgo();
+    renderTimes();
     loadWeather();
     $('aside').scrollTop = 0;
     frame(D.path, !first);
@@ -167,6 +169,7 @@ if (location.pathname.includes('/borrador/')) {
 initProfile();
 initEntrar();
 initRiesgo();
+initTimes();
 initShare();
 initGallery((id) => go({ route: id, view: 'ruta' }));
 
