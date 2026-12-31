@@ -12,7 +12,7 @@ import { drawCrime, initRiesgo, renderRiesgo } from './tabs/riesgo';
 import { loadWeather } from './tabs/clima';
 import { initTimes, renderTimes } from './tabs/tiempos';
 import { initShare, resetShare } from './share';
-import { renderGmaps } from './gmaps';
+import { renderMaps } from './mapas';
 import { closeSheet, HOJAS, initSheet, openSheet, type Hoja } from './hoja';
 
 /*
@@ -86,7 +86,10 @@ function fillHeader() {
   $('#s-unc-l').textContent = calc ? 'tramos por calle' : 'tramos confusos';
   $('#wx-note').textContent = R.wxNote;
   $('#foot').textContent = calc ? 'Ruta calculada en diciembre de 2026.' : 'Trazo de octubre de 2026.';
-  $('#files').innerHTML = R.files.map(([n, f]) => `<a class="btn" href="descargas/${f}" download>${n}</a>`).join('');
+  // El GPX va arriba, junto a los mapas; aquí solo lo demás
+  const extra = R.files.slice(1);
+  $('#files-h').hidden = !extra.length;
+  $('#files').innerHTML = extra.map(([n, f]) => `<a class="btn" href="descargas/${f}" download>${n}</a>`).join('');
 
   // De qué está hecha la ruta (solo si se conoce el tipo de carril)
   $('#mix').innerHTML = calc
@@ -149,7 +152,7 @@ async function render(next: Place, first = false) {
     document.title = `${R.title} · Rutas en bici CDMX`;
     fillHeader();
     resetShare();
-    renderGmaps(D.path, D.cum);
+    renderMaps(D.path, D.cum, R.files[0][1], R.group === 'letras');
     resetProfile();
     renderTramos();
     renderEntrar();
@@ -190,6 +193,7 @@ initEntrar();
 initRiesgo();
 initTimes();
 initShare();
+document.querySelectorAll('.year-now').forEach((e) => { e.textContent = String(new Date().getFullYear()); });
 initSheet();
 initGallery((id) => go({ route: id, view: 'ruta' }));
 
