@@ -98,7 +98,7 @@ Strava: su API solo permite mostrar los datos de un atleta a ese mismo atleta, a
 
 `#/sugerencias` manda una sugerencia a la tabla `sugerencias` del mismo proyecto de Supabase (`src/hoja.ts`). La página no puede leerlas: se ven en el panel, en Table Editor, y ahí se marca `atendida`. Cinco por hora por conexión.
 
-`#/apoyar` lleva al enlace de pago de `src/apoyo.ts`, donde cada quien pone su monto. Mientras falte, solo se ve en el borrador.
+`#/apoyar` lleva al enlace de pago de `src/apoyo.ts`, donde cada quien pone su monto. Sin enlace, solo se ve en el borrador.
 
 ## Límites
 
