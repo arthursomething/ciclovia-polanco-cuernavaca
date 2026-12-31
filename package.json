@@ -12,7 +12,8 @@
     "deploy:borrador": "npm run build && gh-pages -d dist -e borrador -m \"Deploy draft site\""
   },
   "dependencies": {
-    "leaflet": "^1.9.4"
+    "leaflet": "^1.9.4",
+    "maplibre-gl": "6.23.1"
   },
   "devDependencies": {
     "@types/leaflet": "^1.9.12",

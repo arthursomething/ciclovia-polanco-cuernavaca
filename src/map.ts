@@ -1,5 +1,6 @@
 import L from 'leaflet';
 import { D, R, ROUTES, type Group, type LatLon, type RouteId } from './data';
+import { fly3d, hover3d } from './vista3d';
 import { barrierES, crossingES, cssVar, fmtL } from './ui';
 
 // Paleta tomada del CSS para que el mapa siga el tema claro/oscuro
@@ -209,6 +210,7 @@ function panelOffset() {
 // Punto que sigue al cursor sobre el perfil de elevación
 const hoverM = L.circleMarker([0, 0], { radius: 6, color: C.surface, weight: 2.5, fillColor: C.ink, fillOpacity: 1, interactive: false });
 export function hoverPoint(p: LatLon | null) {
+  if (hover3d(p)) return;
   if (!p) { map.removeLayer(hoverM); return; }
   hoverM.setLatLng(p);
   if (!map.hasLayer(hoverM)) hoverM.addTo(map);
@@ -220,6 +222,7 @@ let focusTimer = 0;
 function clearFocus() { clearTimeout(focusTimer); if (focusRing) { map.removeLayer(focusRing); focusRing = null; } }
 
 export function flyTo(la: number, lo: number, z = 18) {
+  if (fly3d(la, lo)) return;
   // Centrar en el área visible, no detrás del panel
   const off = panelOffset() / 2;
   const target = off ? map.unproject(map.project([la, lo], z).subtract([off, 0]), z) : L.latLng(la, lo);

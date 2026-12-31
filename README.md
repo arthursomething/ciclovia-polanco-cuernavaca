@@ -94,6 +94,14 @@ Para usar otra base: correr ahí `supabase/migrations/` y cambiar esos dos datos
 
 Strava: su API solo permite mostrar los datos de un atleta a ese mismo atleta, así que lo que venga de ahí no puede salir en la lista pública.
 
+### Vista 3D
+
+En las rutas (no en las letras) el botón **3D** abre el mapa con relieve, y **Recorrer la ruta** mueve la cámara a lo largo del trazo. Está en `src/vista3d.ts` (botones, siempre cargado) y `src/map3d.ts` (MapLibre GL, cerca de 1 MB, se descarga solo al abrirla).
+
+- Relieve: [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) en AWS, sin llave. Se dibuja 1.5 veces más alto que el real (`EXAG`); los metros que se leen son los reales.
+- Imagen: la misma foto satelital de Esri del mapa normal.
+- Necesita WebGL y conexión. **Dónde entrar** y **Riesgo** regresan al mapa normal.
+
 ### Sugerencias y apoyo
 
 `#/sugerencias` manda una sugerencia a la tabla `sugerencias` del mismo proyecto de Supabase (`src/hoja.ts`). La página no puede leerlas: se ven en el panel, en Table Editor, y ahí se marca `atendida`. Cinco por hora por conexión.

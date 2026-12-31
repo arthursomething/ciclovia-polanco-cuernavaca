@@ -12,6 +12,7 @@ import { drawCrime, initRiesgo, renderRiesgo } from './tabs/riesgo';
 import { loadWeather } from './tabs/clima';
 import { initTimes, renderTimes } from './tabs/tiempos';
 import { initShare, resetShare } from './share';
+import { close3d, init3d } from './vista3d';
 import { renderMaps } from './mapas';
 import { closeSheet, HOJAS, initSheet, openSheet, type Hoja } from './hoja';
 
@@ -52,6 +53,7 @@ let depth = 0; // pasos dados dentro de la página: si hay, "volver" usa el hist
 let ticket = 0;
 
 function showView(view: View) {
+  if (view === 'entrar' || view === 'riesgo') close3d(); // estas vistas viven en el mapa normal
   place.view = view;
   const title = DETAIL[view];
   if (!title) lastTab = view;
@@ -103,6 +105,7 @@ function fillHeader() {
 }
 
 function setMode(mode: 'gallery' | 'route') {
+  close3d();
   document.body.dataset.mode = mode;
   $('aside').inert = mode === 'gallery';
   $('#gallery').inert = mode === 'route';
@@ -142,6 +145,7 @@ async function render(next: Place, first = false) {
     catch { if (my === ticket) { document.body.classList.remove('loading'); history.replaceState(null, '', '#/'); render({ route: null, view: 'ruta' }); } return; }
     if (my !== ticket) return; // el usuario ya eligió otra cosa
     document.body.classList.remove('loading');
+    close3d(); // antes de cambiar de ruta: el recorrido usa los datos de la anterior
     setRoute(got.data, got.meta);
     setGroup(R.group);
     setActive(next.route);
@@ -193,6 +197,7 @@ initEntrar();
 initRiesgo();
 initTimes();
 initShare();
+init3d();
 document.querySelectorAll('.year-now').forEach((e) => { e.textContent = String(new Date().getFullYear()); });
 initSheet();
 initGallery((id) => go({ route: id, view: 'ruta' }));
