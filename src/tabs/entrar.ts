@@ -49,7 +49,7 @@ function nearest(p: LatLon) {
   nearL.addLayer(L.circleMarker(p, { radius: 7, color: cssVar('--surface'), weight: 3, fillColor: blue, fillOpacity: 1, interactive: false }));
 
   const box = $('#near-out');
-  box.innerHTML = `<p class="note" style="margin-top:10px">Estás a ${bestRoute < 1000 ? Math.round(bestRoute) + ' m' : (bestRoute / 1000).toFixed(1) + ' km'} de la ruta en línea recta. Por aquí le entras más cerca:</p>` +
+  box.innerHTML = `<p class="note" style="margin-top:10px">Estás a ${bestRoute < 1000 ? Math.round(bestRoute) + ' m' : (bestRoute / 1000).toFixed(1) + ' km'} de la ruta en línea recta. Estas son las entradas más cercanas:</p>` +
     out.map((o) => `<div class="item" tabindex="0" data-la="${o.lat}" data-lo="${o.lon}">${post(o.km)}<div><h3>${o.name || (o.kind === 'escaleras' ? 'Escaleras' : o.kind === 'peatonal' ? 'Andador' : 'Calle sin nombre')}</h3>` +
       `<p>${Math.round(o.d)} m en línea recta · ${o.kind}</p></div></div>`).join('') +
     '<p class="note">Ojo: es en línea recta. Si hay una avenida grande en medio, busca un puente o un cruce con semáforo en la lista de arriba.</p>';
@@ -75,10 +75,10 @@ export function initEntrar() {
   map.on('click', (e: L.LeafletMouseEvent) => { if (document.body.dataset.mode === 'route' && !$('#view-entrar').hidden) nearest([e.latlng.lat, e.latlng.lng]); });
   $('#btn-gps').addEventListener('click', () => {
     const out = $('#near-out');
-    if (!navigator.geolocation) { out.innerHTML = '<p class="note">Tu navegador no me deja ver tu ubicación. Toca el mapa donde andas.</p>'; return; }
+    if (!navigator.geolocation) { out.innerHTML = '<p class="note">Tu navegador no deja ver tu ubicación. Toca el mapa donde estás.</p>'; return; }
     navigator.geolocation.getCurrentPosition(
       (p) => { const q: LatLon = [p.coords.latitude, p.coords.longitude]; nearest(q); map.flyTo(q, 15); },
-      () => { out.innerHTML = '<p class="note">No pude ver tu ubicación. Toca el mapa donde andas.</p>'; },
+      () => { out.innerHTML = '<p class="note">No pude ver tu ubicación. Toca el mapa donde estás.</p>'; },
     );
   });
 }
