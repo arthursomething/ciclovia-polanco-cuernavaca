@@ -17,7 +17,7 @@ const day = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('es-
 
 const ERR: Record<string, string> = {
   tiempo_invalido: 'Ese tiempo no cuadra con la distancia. Chécalo.',
-  muchos_intentos: 'Ya subiste varios seguidos. Aguanta un rato y vuelve a intentar.',
+  muchos_intentos: 'Ya subiste varios seguidos. Espera un rato y vuelve a intentar.',
 };
 const input = (id: string) => $<HTMLInputElement>('#' + id);
 const say = (text: string, bad = false) => { const m = $('#t-msg'); m.textContent = text; m.classList.toggle('bad', bad); };
@@ -46,7 +46,7 @@ function paint(ts: Tiempo[] | null, fresh?: string) {
     out.replaceChildren(el('p', 'note', 'No cargaron los tiempos.'), b);
     return;
   }
-  if (!ts.length) { out.replaceChildren(el('p', 'note', 'Todavía no hay tiempos. Estrénala tú.')); return; }
+  if (!ts.length) { out.replaceChildren(el('p', 'note', 'Todavía no hay tiempos. Sube el primero.')); return; }
   const ol = el('ol', 'times');
   ts.forEach((t, i) => {
     const li = el('li', t.id === fresh ? 'fresh' : '');
@@ -63,7 +63,7 @@ function paint(ts: Tiempo[] | null, fresh?: string) {
         const ruta = R.id;
         b.disabled = true;
         try { await remove(ruta, t.id); if (ruta === R.id) { say('Tiempo borrado.'); loadTimes(); } }
-        catch { b.disabled = false; say('No se borró. Dale otra vez.', true); }
+        catch { b.disabled = false; say('No se pudo borrar. Intenta otra vez.', true); }
       });
       li.append(b);
     }
@@ -120,7 +120,7 @@ export function initTimes() {
       say('Listo, ya quedó tu tiempo.');
       loadTimes(id);
     } catch (e) {
-      if (ruta === R.id) say(ERR[(e as Error).message] ?? 'No se guardó. Dale otra vez.', true);
+      if (ruta === R.id) say(ERR[(e as Error).message] ?? 'No se pudo guardar. Intenta otra vez.', true);
     } finally { btn.disabled = false; }
   });
 }

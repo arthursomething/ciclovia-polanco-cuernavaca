@@ -62,33 +62,33 @@ const letter = (id: RouteId): RouteMeta => {
 export const ROUTES: RouteMeta[] = [
   make('cuernavaca', {
     kind: 'Vía histórica', title: 'Soumaya a El Sifón', heading: 'Ciclovía de Soumaya a El Sifón', loop: false,
-    blurb: 'La antigua vía del tren a Cuernavaca, de Polanco al bosque del Ajusco. Casi todo es subida, ve con tiempo.',
+    blurb: 'La antigua vía del tren a Cuernavaca, de Polanco al bosque del Ajusco. Casi todo es de subida.',
     files: [['Ruta (GPX)', 'ciclovia-cuernavaca-soumaya-sifon.gpx'], ['Capas (KML)', 'ciclovia-cuernavaca-capas.kml']],
     wxNote: 'De hoy a 4 días, en los dos extremos de la ruta. El Sifón está 660 m más arriba que Polanco: casi siempre hace más frío y llueve antes.',
   }, [['Polanco', 'Polanco'], ['El Sifón', 'Sifón']]),
   make('circuito', {
     kind: 'Circuito', title: 'Vuelta a la ciudad', heading: 'Vuelta a la ciudad', loop: true,
-    blurb: 'Sales de Polanco y regresas al mismo lugar, dándole la vuelta al sur, al oriente y al norte.',
+    blurb: 'Sales de Polanco, le das la vuelta a la ciudad y regresas al mismo lugar.',
     files: [['Ruta (GPX)', 'circuito.gpx']],
     wxNote: 'De hoy a 4 días, en la salida y en el punto más al sur del circuito.',
   }, [['Polanco', 'Polanco'], ['Extremo sur', 'Sur']]),
   make('larga', {
     kind: 'Reto', title: 'La más larga', heading: 'La ruta más larga por ciclovía', loop: false,
-    blurb: 'De Huipulco a Fierro del Toro, ya casi en Morelos. Cruzas toda la ciudad y cierras con la subida al Ajusco.',
+    blurb: 'De Huipulco a Fierro del Toro, ya casi en Morelos. Cruzas toda la ciudad y al final subes el Ajusco.',
     files: [['Ruta (GPX)', 'larga.gpx']],
-    wxNote: 'De hoy a 4 días, en la salida y la llegada. Fierro del Toro está 700 m más arriba que Huipulco: llegas sin pila y con más frío.',
+    wxNote: 'De hoy a 4 días, en la salida y la llegada. Fierro del Toro está 700 m más arriba que Huipulco: cuando llegas ya hace más frío.',
   }, [['Huipulco', 'Salida'], ['Fierro del Toro', 'Llegada']]),
   make('dinamos', {
     kind: 'Reto', title: 'Huipulco a Los Dinamos', heading: 'De Huipulco a Los Dinamos, la larga', loop: false,
-    blurb: 'Le das por ciclovía a media ciudad y luego subes al Cuarto Dinamo. Los últimos 9 km son por la carretera del bosque.',
+    blurb: 'Cruzas la ciudad por ciclovía y subes hasta el Cuarto Dinamo. Los últimos 9 km son por la carretera del bosque.',
     files: [['Ruta (GPX)', 'dinamos.gpx']],
-    wxNote: 'De hoy a 4 días, en la salida y la llegada. El Cuarto Dinamo está más de 800 m arriba que Huipulco: llegas sin pila y con más frío.',
+    wxNote: 'De hoy a 4 días, en la salida y la llegada. El Cuarto Dinamo está más de 800 m arriba que Huipulco: cuando llegas ya hace más frío.',
   }, [['Huipulco', 'Salida'], ['Cuarto Dinamo', 'Llegada']]),
   make('dinamos-polanco', {
     kind: 'Reto', title: 'Polanco a Los Dinamos', heading: 'De Polanco a Los Dinamos', loop: false,
     blurb: 'Sales del Museo Jumex, rodeas el centro y el sur por ciclovía y subes al Cuarto Dinamo. Los últimos 9 km son por carretera.',
     files: [['Ruta (GPX)', 'dinamos-polanco.gpx']],
-    wxNote: 'De hoy a 4 días, en la salida y la llegada. El Cuarto Dinamo está más de 800 m arriba que Polanco: llegas sin pila y con más frío.',
+    wxNote: 'De hoy a 4 días, en la salida y la llegada. El Cuarto Dinamo está más de 800 m arriba que Polanco: cuando llegas ya hace más frío.',
   }, [['Museo Jumex', 'Salida'], ['Cuarto Dinamo', 'Llegada']]),
   ...(Object.keys(I) as RouteId[]).filter((id) => id.startsWith('letra-')).sort().map(letter),
 ];

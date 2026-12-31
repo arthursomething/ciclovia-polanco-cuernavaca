@@ -28,7 +28,7 @@ export const shown = () => ROUTES.filter((r) => r.group === group);
 
 const INTRO: Record<Group, string> = {
   rutas: '¿A dónde rodamos hoy? Escoge una ruta y checa por dónde va, cómo está el clima y dónde irte con cuidado. Ojo: los km son solo de ida.',
-  letras: 'El abecedario, pero en bici, y un 2027 para arrancar el año. Escoge uno, graba tu rodada y dibújala en el mapa. Ojo: muchas calles no tienen ciclovía.',
+  letras: 'También puedes dibujar con tu ruta. Escoge una letra, sigue el trazo y graba tu rodada para que quede el dibujo. Ojo: muchas calles no tienen ciclovía.',
 };
 export function setGroup(g: Group) {
   group = g;
