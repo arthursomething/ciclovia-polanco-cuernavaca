@@ -1,7 +1,7 @@
 /*
   Dónde se guardan los tiempos. Con SUPABASE lleno, en la base compartida (supabase/migrations).
   Vacío, solo en este navegador: sirve para revisar el diseño, y la página lo avisa.
-  La llave es la pública ("publishable"): puede ir en el código, porque la base solo acepta tres funciones.
+  La llave es la pública ("publishable"): puede ir en el código, porque la base solo acepta las funciones de supabase/migrations.
 */
 const SUPABASE = { url: 'https://ghmyacxifuiqecyzbkpd.supabase.co', key: 'sb_publishable_RdAeO2q7r0hILPqmnu51lg_lXkSBt43' };
 export const SHARED = !!SUPABASE.url;
@@ -29,7 +29,7 @@ function remember(apodo: string) {
   try { localStorage.setItem(YO, JSON.stringify(yo)); } catch { /* ignorar */ }
 }
 
-async function rpc<T>(fn: string, body: object): Promise<T> {
+export async function rpc<T>(fn: string, body: object): Promise<T> {
   const r = await fetch(`${SUPABASE.url}/rest/v1/rpc/${fn}`, {
     method: 'POST', headers: { apikey: SUPABASE.key, 'Content-Type': 'application/json' }, body: JSON.stringify(body),
   });

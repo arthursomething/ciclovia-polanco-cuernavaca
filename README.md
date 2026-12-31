@@ -94,6 +94,12 @@ Para usar otra base: correr ahí `supabase/migrations/` y cambiar esos dos datos
 
 Strava: su API solo permite mostrar los datos de un atleta a ese mismo atleta, así que lo que venga de ahí no puede salir en la lista pública.
 
+### Sugerencias y apoyo
+
+`#/sugerencias` manda una sugerencia a la tabla `sugerencias` del mismo proyecto de Supabase (`src/hoja.ts`). La página no puede leerlas: se ven en el panel, en Table Editor, y ahí se marca `atendida`. Cinco por hora por conexión.
+
+`#/apoyar` lleva a los enlaces de pago de `src/apoyo.ts`, uno por monto. Mientras falte alguno, solo se ve en el borrador.
+
 ## Límites
 
 Los trazos dependen de lo que está mapeado en OpenStreetMap y no se han recorrido en persona. La ciclovía puede estar cerrada, invadida o en obra: revisa el trazo antes de salir.

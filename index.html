@@ -20,6 +20,10 @@
       <button class="chip" type="button" data-group="rutas">Rutas</button>
       <button class="chip" type="button" data-group="letras">Letras</button>
     </div>
+    <div class="more">
+      <button type="button" data-hoja="sugerencias">Sugerencias</button>
+      <button type="button" data-hoja="apoyar">Apoyar</button>
+    </div>
   </div>
   <div class="gallery" id="gallery" role="region" aria-label="Rutas"><div class="cards" id="cards"></div></div>
 
@@ -159,8 +163,44 @@
       <div class="compare" id="risk-compare"></div>
     </section>
 
+    <div class="more end">
+      <button type="button" data-hoja="sugerencias">Sugerir un cambio</button>
+      <button type="button" data-hoja="apoyar">Apoyar el proyecto</button>
+    </div>
     <footer>© OpenStreetMap (ODbL) · Open-Meteo · FGJ CDMX. <span id="foot"></span></footer>
   </aside>
+
+  <!-- Sugerencias y apoyo -->
+  <div class="sheet" id="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-title" hidden>
+    <button class="all" type="button" id="sheet-back">
+      <svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 3.5 5.5 8 10 12.5"/></svg>
+      Volver
+    </button>
+    <h1 id="sheet-title" tabindex="-1"></h1>
+    <div id="hoja-sugerencias">
+      <p class="note">Una ruta que falta, una calle que cambiarías, algo que no jala o una idea. Todo sirve.</p>
+      <form id="s-form" class="t-form" novalidate>
+        <fieldset class="kinds">
+          <legend>¿De qué es?</legend>
+          <label><input type="radio" name="tipo" value="ruta" checked><span>Una ruta</span></label>
+          <label><input type="radio" name="tipo" value="funcion"><span>Una función</span></label>
+          <label><input type="radio" name="tipo" value="otra"><span>Otra cosa</span></label>
+        </fieldset>
+        <label class="wide" id="s-route-row">¿Cuál?<select id="s-route"></select></label>
+        <label class="wide">Tu sugerencia<textarea id="s-text" rows="6" maxlength="1000"></textarea></label>
+        <p class="note">Solo yo la leo, no se publica. Es anónima, así que no pongas datos personales.</p>
+        <button class="btn primary" id="s-send" type="submit">Enviar</button>
+      </form>
+      <p class="t-msg" id="s-msg" role="status"></p>
+    </div>
+    <div id="hoja-apoyar">
+      <p class="note">El sitio es gratis y sin anuncios. Si te sirvió para una rodada, coopera con lo que quieras. Ayuda a que siga en línea y con rutas nuevas.</p>
+      <p class="note try" id="apoyo-prueba"><b>Versión de prueba.</b> Faltan los enlaces de pago, así que los botones todavía no cobran.</p>
+      <div class="amounts" id="apoyo-montos"></div>
+      <p class="note">Pesos mexicanos, una sola vez. El pago se hace en la página de Mercado Pago, no aquí.</p>
+      <p class="note">¿Prefieres ayudar de otra forma? <button class="link" type="button" data-hoja="sugerencias">Manda una sugerencia</button> o comparte tu ruta favorita.</p>
+    </div>
+  </div>
   <div id="map" aria-label="Mapa de la ruta"></div>
   <script type="module" src="/src/main.ts"></script>
 </body>
