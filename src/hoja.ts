@@ -1,12 +1,12 @@
 import { ROUTES } from './data';
 import { rpc } from './tiempos-api';
-import { APOYO_LISTO, APOYOS } from './apoyo';
+import { APOYO, APOYO_LISTO } from './apoyo';
 import { $ } from './ui';
 
 /** Hoja sobre la página, con dos vistas: mandar una sugerencia y apoyar el proyecto. */
 export type Hoja = 'sugerencias' | 'apoyar';
 const DRAFT = location.pathname.includes('/borrador/');
-/** El apoyo se publica hasta tener los enlaces de pago; en el borrador se ve como prueba. */
+/** El apoyo se publica hasta tener el enlace de pago; en el borrador se ve como prueba. */
 export const HOJAS: Hoja[] = APOYO_LISTO || DRAFT ? ['sugerencias', 'apoyar'] : ['sugerencias'];
 
 const TITLE: Record<Hoja, string> = { sugerencias: '¿Qué le falta?', apoyar: 'Apoya el proyecto' };
@@ -50,9 +50,10 @@ export function initSheet() {
     .map(([g, n]) => `<optgroup label="${n}">${ROUTES.filter((r) => r.group === g).map((r) => `<option value="${r.id}">${r.title}</option>`).join('')}</optgroup>`).join('');
 
   $('#apoyo-prueba').hidden = APOYO_LISTO;
-  $('#apoyo-montos').innerHTML = APOYOS.map((a) => (a.url
-    ? `<a class="btn" href="${a.url}" target="_blank" rel="noopener">${a.monto}</a>`
-    : `<button class="btn" type="button" disabled>${a.monto}</button>`)).join('');
+  $('#apoyo-donde').textContent = APOYO.donde;
+  $('#apoyo-link').innerHTML = APOYO_LISTO
+    ? `<a class="btn primary" href="${APOYO.url}" target="_blank" rel="noopener">Dejar una propina</a>`
+    : '<button class="btn primary" type="button" disabled>Dejar una propina</button>';
 
   document.querySelectorAll('#s-form input[name="tipo"]').forEach((i) => i.addEventListener('change', sync));
   const btn = $<HTMLButtonElement>('#s-send');
