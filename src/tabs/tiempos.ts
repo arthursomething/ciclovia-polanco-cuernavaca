@@ -46,7 +46,7 @@ function paint(ts: Tiempo[] | null, fresh?: string) {
     out.replaceChildren(el('p', 'note', 'No cargaron los tiempos.'), b);
     return;
   }
-  if (!ts.length) { out.replaceChildren(el('p', 'note', 'Todavía no hay tiempos en esta ruta. Sube el tuyo.')); return; }
+  if (!ts.length) { out.replaceChildren(el('p', 'note', 'Nadie ha subido su tiempo todavía. Si ya la rodaste, empieza tú.')); return; }
   const ol = el('ol', 'times');
   ts.forEach((t, i) => {
     const li = el('li', t.id === fresh ? 'fresh' : '');
@@ -86,7 +86,7 @@ export function renderTimes() {
   $('#times-list').replaceChildren();
   $<HTMLFormElement>('#t-form').reset();
   input('t-nick').value = me().apodo;
-  $('#times-note').textContent = `${R.loop ? 'La vuelta completa' : 'Solo la ida'}: ${R.km.toFixed(1)} km. Pon el tiempo que te marcó Strava o tu reloj.`;
+  $('#times-note').textContent = `¿En cuánto te echaste los ${R.km.toFixed(1)} km${R.loop ? '' : ' de ida'}? Pon lo que te marcó Strava o tu reloj.`;
   say('');
   openForm(false);
   loadTimes();

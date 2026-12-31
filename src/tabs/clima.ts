@@ -126,13 +126,13 @@ function tips(fc: Forecast[], pts: WxPoint[], i: number) {
   if (hrs.some((h) => h !== null)) {
     const first = Math.min(...hrs.map((h) => h ?? 99));
     const at = hrs[1] === first ? 1 : 0;
-    out.push(`Lluvia posible desde las ${first} h en ${pts[at].name}: mejor termina antes.`);
+    out.push(`Puede llover desde las ${first} h en ${pts[at].name}, mejor termina antes.`);
   }
   const mins = fc.map((f) => f.daily.temperature_2m_min[i]);
   const cold = mins[1] <= mins[0] ? 1 : 0;
-  if (mins[cold] <= 6) out.push(`Al amanecer ${pts[cold].name} baja a ${r0(mins[cold])}°: llévate chamarra y guantes.`);
+  if (mins[cold] <= 6) out.push(`${pts[cold].name} amanece a ${r0(mins[cold])}°. Llévate chamarra y guantes.`);
   const uv = Math.max(...fc.map((f) => f.daily.uv_index_max[i]));
-  if (uv >= 8) out.push(`UV ${r0(uv)} al mediodía: ponte bloqueador, hay partes sin sombra.`);
+  if (uv >= 8) out.push(`A mediodía el sol va a pegar fuerte (UV ${r0(uv)}). Ponte bloqueador.`);
   return out;
 }
 

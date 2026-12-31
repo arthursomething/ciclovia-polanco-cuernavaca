@@ -60,7 +60,7 @@ export function initSheet() {
   $('#s-form').addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const texto = text().value.trim();
-    if (texto.length < 5) { say('Escribe un poco más.', true); text().focus(); return; }
+    if (texto.length < 5) { say('Cuéntame un poco más.', true); text().focus(); return; }
     btn.disabled = true;
     say('Mandando…');
     try {

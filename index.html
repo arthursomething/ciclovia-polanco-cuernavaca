@@ -48,7 +48,7 @@
         <div class="stat"><b id="s-unc"></b><span id="s-unc-l"></span></div>
       </div>
 
-      <p class="note one-way" id="one-way">Los km y la subida son de ida. Si regresas por el mismo camino, cuenta el doble de km.</p>
+      <p class="note one-way" id="one-way">Todo esto es de pura ida. Si regresas rodando por el mismo camino, ya son el doble de km.</p>
       <p class="note one-way" id="walk" hidden></p>
 
       <!-- Rutas cortas: un enlace. Rutas largas: se despliega un enlace por parte -->
@@ -90,7 +90,7 @@
     <section class="tab" id="view-ruta" role="tabpanel">
       <div class="profile">
         <canvas id="c-prof" role="img" aria-label="Perfil de elevación de la ruta"></canvas>
-        <p class="note">Toca la gráfica para ver ese punto en el mapa.</p>
+        <p class="note">Toca cualquier parte de la gráfica y te la enseño en el mapa.</p>
       </div>
       <div id="mix"></div>
       <h2>Tramo a tramo</h2>
@@ -104,7 +104,7 @@
     <!-- Dónde entrar -->
     <section class="tab" id="view-entrar" role="tabpanel" hidden>
       <div class="near">
-        <b>¿Dónde estás?</b> Toca el mapa o usa tu ubicación y te muestro las entradas más cercanas.
+        <b>¿Dónde estás?</b> Toca el mapa o usa tu ubicación y te digo por dónde te queda más cerca entrar.
         <div class="links"><button class="btn primary" id="btn-gps" type="button">Usar mi ubicación</button></div>
         <div id="near-out"></div>
       </div>
@@ -150,13 +150,13 @@
 
     <!-- Detalle: riesgo -->
     <section class="tab" id="view-riesgo" hidden>
-      <p class="note" id="risk-gap" hidden>Todavía no tengo las denuncias de esta ruta. Eso no quiere decir que sea segura.</p>
+      <p class="note" id="risk-gap" hidden>De esta ruta todavía no tengo denuncias. No quiere decir que sea segura, solo que me faltan los datos.</p>
       <div id="risk-data">
       <p class="note" id="risk-partial" hidden></p>
       <div class="risk-stats" id="risk-stats"></div>
       <h2>Denuncias cada 500 m</h2>
       <canvas id="c-crime" role="img" aria-label="Denuncias por medio kilómetro"></canvas>
-      <p class="note">Son las denuncias de 2023 y 2024 a menos de 150 m de la ruta, según la FGJ CDMX: robos (a transeúnte, de objetos y de bici), lesiones, abuso sexual y homicidio. En rojo sólido, las que fueron con violencia. En la zona rural hay menos denuncias, pero también menos gente que denuncie. No te confíes.</p>
+      <p class="note">Esto es lo que se denunció en 2023 y 2024 a menos de 150 m de la ruta, según la FGJ CDMX: robos (a transeúnte, de objetos y de bici), lesiones, abuso sexual y homicidio. Lo rojo sólido fue con violencia. Y no te confíes en la zona rural: salen menos, pero también hay menos gente que denuncie.</p>
       <h2>Tramos con más denuncias</h2>
       <div id="list-crime"></div>
       </div>
@@ -179,7 +179,7 @@
     </button>
     <h1 id="sheet-title" tabindex="-1"></h1>
     <div id="hoja-sugerencias">
-      <p class="note">Cuéntame qué ruta falta, qué calle no conviene o qué no te funcionó en el sitio.</p>
+      <p class="note">¿Conoces una ruta que debería estar aquí? ¿Hay una calle por la que mejor no pasar? ¿Algo no sirve? Escríbeme.</p>
       <form id="s-form" class="t-form" novalidate>
         <fieldset class="kinds">
           <legend>¿Sobre qué es?</legend>
@@ -189,17 +189,17 @@
         </fieldset>
         <label class="wide" id="s-route-row">¿Cuál?<select id="s-route"></select></label>
         <label class="wide">Tu sugerencia<textarea id="s-text" rows="6" maxlength="1000"></textarea></label>
-        <p class="note">Solo yo las leo. Llegan sin tu nombre, así que no voy a poder contestarte.</p>
+        <p class="note">Me llega solo a mí y sin tu nombre. No te voy a poder contestar, pero sí lo leo.</p>
         <button class="btn primary" id="s-send" type="submit">Mandar</button>
       </form>
       <p class="t-msg" id="s-msg" role="status"></p>
     </div>
     <div id="hoja-apoyar">
-      <p class="note">Este sitio es gratis y no tiene anuncios. Si te sirvió para salir a rodar, puedes apoyarme con lo que quieras para mantenerlo y subir más rutas.</p>
+      <p class="note">Este sitio es gratis y no tiene anuncios. Si te sacó a rodar aunque sea un domingo, puedes apoyarme con lo que quieras. Me ayuda a mantenerlo y a subir más rutas.</p>
       <p class="note try" id="apoyo-prueba"><b>Versión de prueba.</b> Falta el enlace de pago, así que el botón todavía no funciona.</p>
       <div class="tip" id="apoyo-link"></div>
-      <p class="note">Tú pones la cantidad. Ojo: es en <b>dólares</b> (USD), no en pesos, y se paga en <span id="apoyo-donde"></span>.</p>
-      <p class="note">También me ayuda que <button class="link" type="button" data-hoja="sugerencias">mandes una sugerencia</button> o que compartas una ruta con alguien.</p>
+      <p class="note">Tú pones la cantidad. Nada más fíjate que <span id="apoyo-donde"></span> cobra en <b>dólares</b>, no en pesos.</p>
+      <p class="note">Y si no, también me sirve mucho que <button class="link" type="button" data-hoja="sugerencias">mandes una sugerencia</button> o le pases una ruta a la gente con la que ruedas.</p>
     </div>
   </div>
   <div id="map" aria-label="Mapa de la ruta"></div>

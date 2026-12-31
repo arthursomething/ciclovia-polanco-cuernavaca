@@ -81,9 +81,9 @@ export function renderMaps(path: LatLon[], cum: number[], gpx: string, letter: b
     : toggle('maps-apple', 'Abrir en Mapas de Apple, por partes', 'Mapas'));
   buttons.push(`<a class="btn" href="descargas/${gpx}" download aria-label="Descargar la ruta en GPX">GPX</a>`);
 
-  box.innerHTML = `<p class="note">${APPLE && letter ? 'Ábrela en tu app. Mapas de Apple solo te lleva al inicio.' : 'Ábrela en tu app'}</p><div class="maps-row">${buttons.join('')}</div>` +
-    (g.length > 1 ? `<div id="maps-google" hidden><p class="note">Google Maps no acepta la ruta completa, por eso va en ${g.length} partes. A veces cambia alguna calle, compárala con este mapa.</p><div class="parts">${parts(g)}</div></div>` : '') +
-    (APPLE && !letter ? `<div id="maps-apple" hidden><p class="note">Mapas de Apple no acepta la ruta completa, por eso va en partes de unos ${APPLE_KM} km. A veces cambia alguna calle, compárala con este mapa.</p><div class="parts"><a class="wide" href="${appleUrl(path[0])}" ${NEW_TAB}><b>Ir al inicio</b><span>desde donde estás</span></a>${parts(apple(path, cum))}</div></div>` : '');
+  box.innerHTML = `<p class="note">${APPLE && letter ? 'Ábrela en tu app. Mapas de Apple solo te lleva al inicio, de ahí sigue este mapa.' : 'Ábrela en tu app'}</p><div class="maps-row">${buttons.join('')}</div>` +
+    (g.length > 1 ? `<div id="maps-google" hidden><p class="note">Google Maps no deja cargar la ruta completa, por eso está en ${g.length} partes. A veces te manda por otra calle, así que ve comparando con este mapa.</p><div class="parts">${parts(g)}</div></div>` : '') +
+    (APPLE && !letter ? `<div id="maps-apple" hidden><p class="note">Mapas de Apple no deja cargar la ruta completa, por eso está en partes de unos ${APPLE_KM} km. A veces te manda por otra calle, así que ve comparando con este mapa.</p><div class="parts"><a class="wide" href="${appleUrl(path[0])}" ${NEW_TAB}><b>Ir al inicio</b><span>desde donde estás</span></a>${parts(apple(path, cum))}</div></div>` : '');
 
   const tabs = [...box.querySelectorAll<HTMLButtonElement>('button[aria-controls]')];
   tabs.forEach((b) => b.addEventListener('click', () => {

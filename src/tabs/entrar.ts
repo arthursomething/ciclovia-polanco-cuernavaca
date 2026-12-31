@@ -52,7 +52,7 @@ function nearest(p: LatLon) {
   box.innerHTML = `<p class="note" style="margin-top:10px">Estás a ${bestRoute < 1000 ? Math.round(bestRoute) + ' m' : (bestRoute / 1000).toFixed(1) + ' km'} de la ruta en línea recta. Estas son las entradas más cercanas:</p>` +
     out.map((o) => `<div class="item" tabindex="0" data-la="${o.lat}" data-lo="${o.lon}">${post(o.km)}<div><h3>${o.name || (o.kind === 'escaleras' ? 'Escaleras' : o.kind === 'peatonal' ? 'Andador' : 'Calle sin nombre')}</h3>` +
       `<p>${Math.round(o.d)} m en línea recta · ${o.kind}</p></div></div>`).join('') +
-    '<p class="note">Ojo: es en línea recta. Si hay una avenida grande en medio, busca un puente o un cruce con semáforo en la lista de arriba.</p>';
+    '<p class="note">Los metros son en línea recta. Si hay una avenida grande de por medio, busca arriba un puente o un cruce con semáforo.</p>';
   bindItems(box, (el) => flyTo(+el.dataset.la!, +el.dataset.lo!));
 }
 
