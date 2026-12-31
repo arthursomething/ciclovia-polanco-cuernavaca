@@ -44,7 +44,7 @@ export function crear(D: RouteData, loop: boolean, ready: () => void, fail: () =
 
   const w = (a: number, b: number): ExpressionSpecification => ['interpolate', ['linear'], ['zoom'], 9, a, 14, b];
   const map = new Mapa({
-    container: 'gl-3d', bounds, fitBoundsOptions: { padding }, pitch: 0, maxPitch: 80, minZoom: 8, maxZoom: 17,
+    container: 'gl-3d', bounds, pitch: 0, maxPitch: 80, minZoom: 8, maxZoom: 17,
     attributionControl: { compact: false }, canvasContextAttributes: { antialias: true },
     locale: { 'NavigationControl.ZoomIn': 'Acercar', 'NavigationControl.ZoomOut': 'Alejar', 'NavigationControl.ResetBearing': 'Arrastra para girar, toca para ver al norte' },
     style: {
@@ -65,6 +65,7 @@ export function crear(D: RouteData, loop: boolean, ready: () => void, fail: () =
       sky: { 'sky-color': '#6fa3d8', 'horizon-color': '#dfe9f2', 'fog-color': '#dfe9f2', 'sky-horizon-blend': 0.6, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.85 },
     },
   });
+  map.setPadding(padding); // el centro queda en la parte libre, no detrás del panel
   map.addControl(new NavigationControl({ visualizePitch: true }), 'top-right');
 
   // Etiquetas: inicio, fin y kilómetros
@@ -100,7 +101,7 @@ export function crear(D: RouteData, loop: boolean, ready: () => void, fail: () =
   // Vista general: de lado, mirando hacia donde va la ruta
   const overview = () => {
     const turn = loop ? -20 : heading(D.path[0], D.path[D.path.length - 1]);
-    const cam = map.cameraForBounds(bounds, { padding, bearing: turn });
+    const cam = map.cameraForBounds(bounds, { bearing: turn });
     if (cam) map.easeTo({ ...cam, bearing: turn, pitch: 62, zoom: (cam.zoom ?? 10) + 0.35, duration: reduce ? 0 : 2200 });
   };
 
@@ -143,7 +144,15 @@ export function crear(D: RouteData, loop: boolean, ready: () => void, fail: () =
   return {
     quitar() { clearTimeout(late); cancelAnimationFrame(raf); raf = 0; read.textContent = ''; cursorAt(null); map.remove(); },
     punto(p) { if (raf) return; if (p) dot.setLngLat(ll(p)).addTo(map); else if (meters > 0) show(meters); else dot.remove(); },
-    irA(p) { stop(); dot.setLngLat(ll(p)).addTo(map); map.flyTo({ center: ll(p), zoom: 15, pitch: 60, padding, duration: reduce ? 0 : 1500 }); },
+    irA(p) {
+      map.stop(); stop();
+      // El recorrido sigue desde el punto que se tocó
+      const near = (q: LatLon) => (q[0] - p[0]) ** 2 + (q[1] - p[1]) ** 2;
+      let best = 0;
+      D.path.forEach((q, i) => { if (near(q) < near(D.path[best])) best = i; });
+      meters = D.cum[best]; label(); show(meters);
+      map.flyTo({ center: ll(p), zoom: 14.5, pitch: 65, bearing: want(), duration: reduce ? 0 : 1500 });
+    },
     recorrer() { if (raf) { map.stop(); stop(); } else start(); },
   };
 }
