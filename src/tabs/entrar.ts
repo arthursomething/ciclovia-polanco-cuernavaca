@@ -26,7 +26,7 @@ function listEntradas() {
   const box = $('#list-entrar');
   box.innerHTML = rows.length
     ? rows.map((r) => `<div class="item" tabindex="0" data-la="${r.lat}" data-lo="${r.lon}">${post(r.km)}<div><h3>${r.name}</h3>${r.sub ? `<p>${r.sub}</p>` : ''}</div></div>`).join('')
-    : '<p class="note">Nada con ese nombre.</p>';
+    : '<p class="note">No encontré nada con ese nombre.</p>';
   bindItems(box, (el) => flyTo(+el.dataset.la!, +el.dataset.lo!));
 }
 
@@ -49,10 +49,10 @@ function nearest(p: LatLon) {
   nearL.addLayer(L.circleMarker(p, { radius: 7, color: cssVar('--surface'), weight: 3, fillColor: blue, fillOpacity: 1, interactive: false }));
 
   const box = $('#near-out');
-  box.innerHTML = `<p class="note" style="margin-top:10px">Estás a ${bestRoute < 1000 ? Math.round(bestRoute) + ' m' : (bestRoute / 1000).toFixed(1) + ' km'} en línea recta de la ruta. Entradas más cercanas:</p>` +
+  box.innerHTML = `<p class="note" style="margin-top:10px">Estás a ${bestRoute < 1000 ? Math.round(bestRoute) + ' m' : (bestRoute / 1000).toFixed(1) + ' km'} de la ruta en línea recta. Por aquí le entras más cerca:</p>` +
     out.map((o) => `<div class="item" tabindex="0" data-la="${o.lat}" data-lo="${o.lon}">${post(o.km)}<div><h3>${o.name || (o.kind === 'escaleras' ? 'Escaleras' : o.kind === 'peatonal' ? 'Andador' : 'Calle sin nombre')}</h3>` +
       `<p>${Math.round(o.d)} m en línea recta · ${o.kind}</p></div></div>`).join('') +
-    '<p class="note">Distancia en línea recta: si hay una avenida grande en medio, busca un puente o un cruce con semáforo en la lista de arriba.</p>';
+    '<p class="note">Ojo: es en línea recta. Si hay una avenida grande en medio, busca un puente o un cruce con semáforo en la lista de arriba.</p>';
   bindItems(box, (el) => flyTo(+el.dataset.la!, +el.dataset.lo!));
 }
 
@@ -75,10 +75,10 @@ export function initEntrar() {
   map.on('click', (e: L.LeafletMouseEvent) => { if (document.body.dataset.mode === 'route' && !$('#view-entrar').hidden) nearest([e.latlng.lat, e.latlng.lng]); });
   $('#btn-gps').addEventListener('click', () => {
     const out = $('#near-out');
-    if (!navigator.geolocation) { out.innerHTML = '<p class="note">Tu navegador no permite ubicación aquí. Toca el mapa en tu punto.</p>'; return; }
+    if (!navigator.geolocation) { out.innerHTML = '<p class="note">Tu navegador no me deja ver tu ubicación. Toca el mapa donde andas.</p>'; return; }
     navigator.geolocation.getCurrentPosition(
       (p) => { const q: LatLon = [p.coords.latitude, p.coords.longitude]; nearest(q); map.flyTo(q, 15); },
-      () => { out.innerHTML = '<p class="note">No pude leer tu ubicación. Toca el mapa en tu punto.</p>'; },
+      () => { out.innerHTML = '<p class="note">No pude ver tu ubicación. Toca el mapa donde andas.</p>'; },
     );
   });
 }

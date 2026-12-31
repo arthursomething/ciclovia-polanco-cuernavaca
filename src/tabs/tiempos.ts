@@ -2,7 +2,7 @@ import { R } from '../data';
 import { $ } from '../ui';
 import { add, list, me, remove, SHARED, type Tiempo } from '../tiempos-api';
 
-/** Tiempos de los ciclistas en la ruta abierta. Los apodos los escribe cualquiera: siempre van con textContent. */
+/** Tiempos de los ciclistas en la ruta abierta. El usuario de Strava (apodo) lo escribe cualquiera: siempre va con textContent. */
 
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', text = '') => {
   const e = document.createElement(tag);
@@ -16,8 +16,8 @@ const speed = (s: number) => (R.km * 3600) / s;
 const day = (iso: string) => new Date(iso + 'T12:00:00').toLocaleDateString('es-MX', { day: 'numeric', month: 'short', year: 'numeric' });
 
 const ERR: Record<string, string> = {
-  tiempo_invalido: 'Ese tiempo no cuadra con la distancia. Revísalo.',
-  muchos_intentos: 'Ya van muchos tiempos seguidos. Espera un rato y vuelve a intentar.',
+  tiempo_invalido: 'Ese tiempo no cuadra con la distancia. Chécalo.',
+  muchos_intentos: 'Ya subiste varios seguidos. Aguanta un rato y vuelve a intentar.',
 };
 const input = (id: string) => $<HTMLInputElement>('#' + id);
 const say = (text: string, bad = false) => { const m = $('#t-msg'); m.textContent = text; m.classList.toggle('bad', bad); };
@@ -30,7 +30,7 @@ function openForm(open: boolean) {
 
 function summary(ts: Tiempo[] | null) {
   const v = el('span', 'v');
-  if (!ts) v.textContent = 'No se pudieron cargar';
+  if (!ts) v.textContent = 'No cargaron';
   else if (!ts.length) v.textContent = 'Nadie ha subido el suyo';
   else v.append(el('b', '', clock(ts[0].segundos)), ` ${ts[0].apodo}`);
   $('#times-sum').replaceChildren(v);
@@ -40,13 +40,13 @@ function paint(ts: Tiempo[] | null, fresh?: string) {
   summary(ts);
   const out = $('#times-list');
   if (!ts) {
-    const b = el('button', 'btn', 'Reintentar');
+    const b = el('button', 'btn', 'Otra vez');
     b.type = 'button';
     b.addEventListener('click', () => loadTimes());
-    out.replaceChildren(el('p', 'note', 'No se pudieron cargar los tiempos.'), b);
+    out.replaceChildren(el('p', 'note', 'No cargaron los tiempos.'), b);
     return;
   }
-  if (!ts.length) { out.replaceChildren(el('p', 'note', 'Todavía no hay tiempos. Sube el primero.')); return; }
+  if (!ts.length) { out.replaceChildren(el('p', 'note', 'Todavía no hay tiempos. Estrénala tú.')); return; }
   const ol = el('ol', 'times');
   ts.forEach((t, i) => {
     const li = el('li', t.id === fresh ? 'fresh' : '');
@@ -63,7 +63,7 @@ function paint(ts: Tiempo[] | null, fresh?: string) {
         const ruta = R.id;
         b.disabled = true;
         try { await remove(ruta, t.id); if (ruta === R.id) { say('Tiempo borrado.'); loadTimes(); } }
-        catch { b.disabled = false; say('No se pudo borrar. Intenta otra vez.', true); }
+        catch { b.disabled = false; say('No se borró. Dale otra vez.', true); }
       });
       li.append(b);
     }
@@ -99,14 +99,15 @@ export function initTimes() {
   $('#t-form').addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const fail = (id: string, text: string) => { say(text, true); input(id).focus(); };
-    const apodo = input('t-nick').value.trim().replace(/\s+/g, ' ');
-    if (!/^[\p{L}\p{N}][\p{L}\p{N} ._-]{1,19}$/u.test(apodo)) return fail('t-nick', 'El apodo lleva de 2 a 20 letras o números.');
+    // Vale pegar el enlace del perfil o escribirlo con @. No se verifica contra Strava
+    const apodo = input('t-nick').value.trim().replace(/^(https?:\/\/)?(www\.)?strava\.com\/athletes\/([^/?#]+).*$/i, '$3').replace(/^@/, '').replace(/’/g, "'").replace(/\s+/g, ' ');
+    if (!/^[\p{L}\p{N}_][\p{L}\p{N} ._'-]{1,29}$/u.test(apodo)) return fail('t-nick', 'Escribe tu usuario de Strava, de 2 a 30 letras o números.');
     const [h, m, s] = ['t-h', 't-m', 't-s'].map((id) => (/^\d*$/.test(input(id).value.trim()) ? +input(id).value : NaN));
-    if (![h, m, s].every(Number.isInteger) || m > 59 || s > 59) return fail('t-h', 'Revisa el tiempo: los minutos y segundos van de 0 a 59.');
+    if (![h, m, s].every(Number.isInteger) || m > 59 || s > 59) return fail('t-h', 'Checa el tiempo: los minutos y segundos van de 0 a 59.');
     const segundos = h * 3600 + m * 60 + s;
     if (!segundos) return fail('t-h', 'Falta tu tiempo.');
-    if (speed(segundos) > 45) return fail('t-h', `Serían ${Math.round(speed(segundos))} km/h de promedio. Revisa el tiempo.`);
-    if (speed(segundos) < 2) return fail('t-h', 'Es demasiado tiempo para esta distancia. Revísalo.');
+    if (speed(segundos) > 45) return fail('t-h', `Serían ${Math.round(speed(segundos))} km/h de promedio. Checa el tiempo.`);
+    if (speed(segundos) < 2) return fail('t-h', 'Es mucho tiempo para esta distancia. Chécalo.');
 
     const ruta = R.id;
     btn.disabled = true;
@@ -119,7 +120,7 @@ export function initTimes() {
       say('Listo, ya quedó tu tiempo.');
       loadTimes(id);
     } catch (e) {
-      if (ruta === R.id) say(ERR[(e as Error).message] ?? 'No se pudo guardar. Intenta otra vez.', true);
+      if (ruta === R.id) say(ERR[(e as Error).message] ?? 'No se guardó. Dale otra vez.', true);
     } finally { btn.disabled = false; }
   });
 }

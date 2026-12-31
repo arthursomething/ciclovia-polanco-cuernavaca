@@ -21,7 +21,7 @@ Cada ruta tiene:
 
 El botón **Compartir** de cada ruta abre el menú del celular (WhatsApp, Mensajes…) o copia el enlace en la computadora.
 
-El botón **Abrir en Google Maps** abre la ruta en la app (o en la web) en modo bici. Google calcula su propio camino entre un máximo de 9 paradas, así que `src/gmaps.ts` elige las que mejor siguen el trazo y parte las rutas de más de 20 km. Puede variar alguna calle; el trazo exacto está en el GPX.
+Cada ruta se puede llevar a otra app con tres botones (`src/mapas.ts`). **Google Maps** calcula su propio camino entre un máximo de 9 paradas, así que se eligen las que mejor siguen el trazo y las rutas de más de 20 km van en partes. **Mapas** (de Apple, solo en iPhone, iPad y Mac) no acepta paradas en bici, así que va en tramos de unos 5 km; en las letras solo lleva al inicio. Los dos pueden variar alguna calle; el trazo exacto está en el **GPX**.
 
 Direcciones: `#/`, `#/larga`, `#/larga/entrar`, `#/larga/clima`, `#/larga/riesgo`.
 
@@ -88,11 +88,17 @@ Para agregar una ruta: generar `src/data/routes/<id>.json`, sumarla a `make-inde
 
 ### Tiempos
 
-Cada ruta y cada letra tiene una lista de tiempos con apodo (`src/tabs/tiempos.ts`). Se guardan en el proyecto `rutas-cdmx` de Supabase, y `src/tiempos-api.ts` tiene su dirección y su llave pública. Sin esos datos, cada tiempo se queda solo en el navegador de quien lo escribe.
+Cada ruta y cada letra tiene una lista de tiempos con el usuario de Strava que escribe cada quien, sin verificar (`src/tabs/tiempos.ts`). Se guardan en el proyecto `rutas-cdmx` de Supabase, y `src/tiempos-api.ts` tiene su dirección y su llave pública. Sin esos datos, cada tiempo se queda solo en el navegador de quien lo escribe.
 
 Para usar otra base: correr ahí `supabase/migrations/` y cambiar esos dos datos (nunca poner la llave secreta). El plan gratis se pausa tras una semana casi sin visitas; se reactiva desde el panel. Al agregar una ruta hay que sumar su distancia a la tabla `rutas`. Para ocultar un tiempo, marcar `oculto` en la tabla `tiempos`.
 
 Strava: su API solo permite mostrar los datos de un atleta a ese mismo atleta, así que lo que venga de ahí no puede salir en la lista pública.
+
+### Sugerencias y apoyo
+
+`#/sugerencias` manda una sugerencia a la tabla `sugerencias` del mismo proyecto de Supabase (`src/hoja.ts`). La página no puede leerlas: se ven en el panel, en Table Editor, y ahí se marca `atendida`. Cinco por hora por conexión.
+
+`#/apoyar` lleva al enlace de pago de `src/apoyo.ts`, donde cada quien pone su monto. Sin enlace, solo se ve en el borrador.
 
 ## Límites
 

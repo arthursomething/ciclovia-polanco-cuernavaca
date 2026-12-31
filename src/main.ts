@@ -12,7 +12,8 @@ import { drawCrime, initRiesgo, renderRiesgo } from './tabs/riesgo';
 import { loadWeather } from './tabs/clima';
 import { initTimes, renderTimes } from './tabs/tiempos';
 import { initShare, resetShare } from './share';
-import { renderGmaps } from './gmaps';
+import { renderMaps } from './mapas';
+import { closeSheet, HOJAS, initSheet, openSheet, type Hoja } from './hoja';
 
 /*
   Navegación (todo vive en el hash, para que el botón atrás y los enlaces directos funcionen)
@@ -21,9 +22,11 @@ import { renderGmaps } from './gmaps';
     #/larga               ruta abierta, pestaña Ruta
     #/larga/entrar        pestaña Dónde entrar
     #/larga/tiempos|clima|riesgo  vistas de detalle, con "Volver"
+    #/sugerencias[/larga] hoja para mandar una sugerencia (sobre una ruta)
+    #/apoyar              hoja para apoyar el proyecto
 */
 type View = 'ruta' | 'entrar' | 'tiempos' | 'clima' | 'riesgo';
-interface Place { route: RouteId | null; view: View; group?: Group }
+interface Place { route: RouteId | null; view: View; group?: Group; hoja?: Hoja; sobre?: string }
 const TABS: View[] = ['ruta', 'entrar'];
 const VIEWS: View[] = ['ruta', 'entrar', 'tiempos', 'clima', 'riesgo'];
 const DETAIL: Partial<Record<View, string>> = { tiempos: 'Tiempos', clima: 'Clima · 5 días', riesgo: 'Riesgo · denuncias' };
@@ -33,14 +36,17 @@ function parse(): Place {
   const p = location.hash.replace(/^#\/?/, '').split('/');
   // Enlaces de la versión anterior (#clima, #riesgo, #entrar) apuntaban a la ruta de Cuernavaca
   if (VIEWS.includes(p[0] as View)) return { route: 'cuernavaca', view: p[0] as View };
+  if (HOJAS.includes(p[0] as Hoja)) return { route: null, view: 'ruta', group: 'rutas', hoja: p[0] as Hoja, sobre: p[1] };
   const route = ROUTES.find((r) => r.id === p[0])?.id ?? null;
   return { route, view: route && VIEWS.includes(p[1] as View) ? (p[1] as View) : 'ruta', group: p[0] === 'letras' ? 'letras' : 'rutas' };
 }
-const hashOf = ({ route, view, group }: Place) => (route ? `#/${route}${view === 'ruta' ? '' : '/' + view}` : group === 'letras' ? '#/letras' : '#/');
+const hashOf = ({ route, view, group, hoja, sobre }: Place) => (hoja ? `#/${hoja}${sobre ? '/' + sobre : ''}` : route ? `#/${route}${view === 'ruta' ? '' : '/' + view}` : group === 'letras' ? '#/letras' : '#/');
 /** La galería de la que viene la ruta abierta. */
 const home = (): Place => ({ route: null, view: 'ruta', group: R.group });
 
-let place: Place = { route: null, view: 'ruta' };
+let place: Place = { route: null, view: 'ruta' }; // lo que está abierto, aunque lo tape una hoja
+let sheet: Place | null = null;
+let opener: HTMLElement | null = null;
 let lastTab: View = 'ruta';
 let depth = 0; // pasos dados dentro de la página: si hay, "volver" usa el historial
 let ticket = 0;
@@ -73,14 +79,17 @@ function fillHeader() {
   $('#s-km-l').textContent = R.loop ? 'km' : 'km solo de ida';
   $('#one-way').hidden = R.loop; // el circuito ya regresa al punto de salida
   $('#walk').hidden = !(D.walk && D.walk >= 50);
-  $('#walk').textContent = `Unos ${Math.round((D.walk ?? 0) / 10) * 10} m van por andador o banqueta: ahí toca bajarse de la bici.`;
+  $('#walk').textContent = `Unos ${Math.round((D.walk ?? 0) / 10) * 10} m van por andador o banqueta: ahí toca bajarse y caminar.`;
   $('#s-up').textContent = fmt(R.up);
   $('#s-pct').textContent = R.pct + '%';
   $('#s-unc').textContent = String(R.streets);
   $('#s-unc-l').textContent = calc ? 'tramos por calle' : 'tramos confusos';
   $('#wx-note').textContent = R.wxNote;
   $('#foot').textContent = calc ? 'Ruta calculada en diciembre de 2026.' : 'Trazo de octubre de 2026.';
-  $('#files').innerHTML = R.files.map(([n, f]) => `<a class="btn" href="descargas/${f}" download>${n}</a>`).join('');
+  // El GPX va arriba, junto a los mapas; aquí solo lo demás
+  const extra = R.files.slice(1);
+  $('#files-h').hidden = !extra.length;
+  $('#files').innerHTML = extra.map(([n, f]) => `<a class="btn" href="descargas/${f}" download>${n}</a>`).join('');
 
   // De qué está hecha la ruta (solo si se conoce el tipo de carril)
   $('#mix').innerHTML = calc
@@ -101,6 +110,18 @@ function setMode(mode: 'gallery' | 'route') {
 }
 
 async function render(next: Place, first = false) {
+  if (next.hoja) {
+    if (first) render({ route: null, view: 'ruta', group: 'rutas' }, true);
+    sheet = next;
+    openSheet(next.hoja, next.sobre);
+    return;
+  }
+  if (sheet) {
+    sheet = null;
+    closeSheet();
+    opener?.focus({ preventScroll: true });
+    if (hashOf(next) === hashOf(place)) return; // sigue abierto lo que había debajo
+  }
   const my = ++ticket;
   if (!next.route) {
     place = next;
@@ -131,7 +152,7 @@ async function render(next: Place, first = false) {
     document.title = `${R.title} · Rutas en bici CDMX`;
     fillHeader();
     resetShare();
-    renderGmaps(D.path, D.cum);
+    renderMaps(D.path, D.cum, R.files[0][1], R.group === 'letras');
     resetProfile();
     renderTramos();
     renderEntrar();
@@ -148,7 +169,7 @@ async function render(next: Place, first = false) {
 
 function go(next: Place) {
   const h = hashOf(next);
-  if (h === hashOf(place)) return;
+  if (h === hashOf(sheet ?? place)) return;
   history.pushState(null, '', h);
   depth++;
   render(next);
@@ -158,6 +179,7 @@ function up(next: Place) {
   if (depth > 0 && next.route === place.route) { history.back(); return; }
   go(next);
 }
+const leaveSheet = () => { if (depth > 0) history.back(); else go(place); };
 const back = () => up({ route: place.route, view: lastTab });
 
 // Copia de revisión en /borrador/: se marca para no confundirla con el sitio y no se indexa
@@ -171,6 +193,8 @@ initEntrar();
 initRiesgo();
 initTimes();
 initShare();
+document.querySelectorAll('.year-now').forEach((e) => { e.textContent = String(new Date().getFullYear()); });
+initSheet();
 initGallery((id) => go({ route: id, view: 'ruta' }));
 
 document.querySelectorAll<HTMLButtonElement>('#tabs button').forEach((b) => b.addEventListener('click', () => go({ route: place.route, view: b.dataset.view as View })));
@@ -178,10 +202,16 @@ document.querySelectorAll<HTMLButtonElement>('.sum-row').forEach((b) => b.addEve
   const v = b.dataset.open as View;
   if (place.view === v) back(); else go({ route: place.route, view: v });
 }));
+document.querySelectorAll<HTMLElement>('[data-hoja]').forEach((b) => b.addEventListener('click', () => {
+  if (!sheet) opener = b;
+  go({ route: null, view: 'ruta', hoja: b.dataset.hoja as Hoja, sobre: b.dataset.hoja === 'sugerencias' && !sheet && place.route ? place.route : undefined });
+}));
+$('#sheet-back').addEventListener('click', leaveSheet);
 $('#btn-back').addEventListener('click', back);
 $('#btn-all').addEventListener('click', () => go(home()));
 document.querySelectorAll<HTMLButtonElement>('#groups button').forEach((b) => b.addEventListener('click', () => go({ route: null, view: 'ruta', group: b.dataset.group as Group })));
 addEventListener('keydown', (e) => {
+  if (e.key === 'Escape' && sheet) { leaveSheet(); return; }
   if (e.key !== 'Escape' || !place.route) return;
   if (DETAIL[place.view]) back(); else go(home());
 });
