@@ -10,7 +10,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
   <meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
-  <script type="module" crossorigin src="./assets/index-0pJQNUY9.js"></script>
+  <script type="module" crossorigin src="./assets/index-DaURFADo.js"></script>
   <link rel="stylesheet" crossorigin href="./assets/index-Npx_LmE2.css">
 </head>
 <body data-mode="gallery">
@@ -50,7 +50,7 @@
         <div class="stat"><b id="s-unc"></b><span id="s-unc-l"></span></div>
       </div>
 
-      <p class="note one-way" id="one-way">Los km y la subida son nada más de ida. Si regresas por donde llegaste, échale el doble de distancia.</p>
+      <p class="note one-way" id="one-way">Los km y la subida son solo de ida. Si te regresas por el mismo camino, es el doble de distancia.</p>
       <p class="note one-way" id="walk" hidden></p>
 
       <!-- Rutas cortas: un enlace. Rutas largas: se despliega un enlace por parte -->
@@ -92,7 +92,7 @@
     <section class="tab" id="view-ruta" role="tabpanel">
       <div class="profile">
         <canvas id="c-prof" role="img" aria-label="Perfil de elevación de la ruta"></canvas>
-        <p class="note">Qué tanto sube, km por km. Toca la gráfica y te llevo a ese punto en el mapa.</p>
+        <p class="note">Aquí ves cuánto sube en cada km. Toca la gráfica para ver ese punto en el mapa.</p>
       </div>
       <div id="mix"></div>
       <h2>Tramo a tramo</h2>
@@ -106,7 +106,7 @@
     <!-- Dónde entrar -->
     <section class="tab" id="view-entrar" role="tabpanel" hidden>
       <div class="near">
-        <b>Toca el mapa donde andas</b> o usa tu ubicación, y te digo por dónde entrarle a la ruta.
+        <b>Toca el mapa donde estás</b> o usa tu ubicación para ver por dónde entrar a la ruta.
         <div class="links"><button class="btn primary" id="btn-gps" type="button">Usar mi ubicación</button></div>
         <div id="near-out"></div>
       </div>
@@ -127,7 +127,7 @@
 
     <!-- Detalle: tiempos de los ciclistas -->
     <section class="tab" id="view-tiempos" hidden>
-      <p class="note try" id="times-local" hidden><b>Versión de prueba.</b> Por ahora tu tiempo nada más se guarda en este navegador. Nadie más lo ve.</p>
+      <p class="note try" id="times-local" hidden><b>Versión de prueba.</b> Por ahora tu tiempo solo se guarda en este navegador. Nadie más lo ve.</p>
       <button class="btn t-open" id="t-open" type="button" aria-expanded="false" aria-controls="t-form">Subir mi tiempo</button>
       <form id="t-form" class="t-form" novalidate hidden>
         <p class="note" id="times-note"></p>
@@ -152,7 +152,7 @@
 
     <!-- Detalle: riesgo -->
     <section class="tab" id="view-riesgo" hidden>
-      <p class="note" id="risk-gap" hidden>Todavía no tengo las denuncias de esta ruta, me falta bajarlas del portal de la ciudad. Eso no quiere decir que sea segura.</p>
+      <p class="note" id="risk-gap" hidden>Todavía no tengo las denuncias de esta ruta. Eso no quiere decir que sea segura.</p>
       <div id="risk-data">
       <p class="note" id="risk-partial" hidden></p>
       <div class="risk-stats" id="risk-stats"></div>
@@ -167,8 +167,8 @@
     </section>
 
     <div class="more end">
-      <button type="button" data-hoja="sugerencias">Mandar una idea</button>
-      <button type="button" data-hoja="apoyar">Echarme la mano</button>
+      <button type="button" data-hoja="sugerencias">Mandar una sugerencia</button>
+      <button type="button" data-hoja="apoyar">Apoyar el proyecto</button>
     </div>
     <footer>© OpenStreetMap (ODbL) · Open-Meteo · FGJ CDMX. <span id="foot"></span><br>© <span class="year-now">2026</span> Todos los derechos reservados · Creado por <a href="https://www.instagram.com/arthur_something/" target="_blank" rel="noopener">@arthur_something</a></footer>
   </aside>
@@ -181,27 +181,27 @@
     </button>
     <h1 id="sheet-title" tabindex="-1"></h1>
     <div id="hoja-sugerencias">
-      <p class="note">¿Falta una ruta? ¿Cambiarías una calle? ¿Algo no jala? Cuéntame, todo sirve.</p>
+      <p class="note">¿Falta una ruta, cambiarías una calle o algo no funciona? Dime, todo sirve.</p>
       <form id="s-form" class="t-form" novalidate>
         <fieldset class="kinds">
-          <legend>¿De qué va?</legend>
+          <legend>¿Sobre qué es?</legend>
           <label><input type="radio" name="tipo" value="ruta" checked><span>Una ruta</span></label>
           <label><input type="radio" name="tipo" value="funcion"><span>Algo del sitio</span></label>
           <label><input type="radio" name="tipo" value="otra"><span>Otra cosa</span></label>
         </fieldset>
         <label class="wide" id="s-route-row">¿Cuál?<select id="s-route"></select></label>
-        <label class="wide">Cuéntame<textarea id="s-text" rows="6" maxlength="1000"></textarea></label>
-        <p class="note">Nada más yo lo leo, no se publica. Es anónimo, así que no pongas tus datos.</p>
+        <label class="wide">Tu sugerencia<textarea id="s-text" rows="6" maxlength="1000"></textarea></label>
+        <p class="note">Solo yo las leo, no se publican. Son anónimas, así que no pongas tus datos.</p>
         <button class="btn primary" id="s-send" type="submit">Enviar</button>
       </form>
       <p class="t-msg" id="s-msg" role="status"></p>
     </div>
     <div id="hoja-apoyar">
-      <p class="note">El sitio es gratis y no tiene anuncios. Si te sirvió para una rodada, échame la mano con lo que quieras. Con eso lo mantengo en línea y le voy sumando rutas.</p>
-      <p class="note try" id="apoyo-prueba"><b>Versión de prueba.</b> Falta el enlace de pago, así que el botón todavía no jala.</p>
+      <p class="note">Este sitio es gratis y no tiene anuncios. Si te gustó o te sirvió, puedes dejar una aportación de lo que quieras. Con eso lo mantengo y sigo subiendo rutas.</p>
+      <p class="note try" id="apoyo-prueba"><b>Versión de prueba.</b> Falta el enlace de pago, así que el botón todavía no funciona.</p>
       <div class="tip" id="apoyo-link"></div>
-      <p class="note">Tú dices cuánto. Ojo: se cobra en <b>dólares</b> (USD), no en pesos. Se paga en <span id="apoyo-donde"></span>, no aquí.</p>
-      <p class="note">¿Ahorita no se puede? No pasa nada. También ayuda que me <button class="link" type="button" data-hoja="sugerencias">mandes una idea</button> o le pases una ruta a alguien.</p>
+      <p class="note">Tú pones la cantidad. Ojo: es en <b>dólares</b> (USD), no en pesos, y se paga en <span id="apoyo-donde"></span>.</p>
+      <p class="note">También me ayuda que <button class="link" type="button" data-hoja="sugerencias">mandes una sugerencia</button> o que compartas una ruta con alguien.</p>
     </div>
   </div>
   <div id="map" aria-label="Mapa de la ruta"></div>
