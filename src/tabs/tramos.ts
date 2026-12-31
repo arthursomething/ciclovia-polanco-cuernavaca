@@ -31,7 +31,7 @@ export function renderTramos() {
 
   D.house_zones.forEach((z) => events.push({
     group: 'ojo', km: z.km0, lat: z.pt[0], lon: z.pt[1], title: `${z.n} construcciones junto al trazo`, tags: [['t-warn', 'construcciones']],
-    body: `Entre el km ${z.km0} y ${z.km1}${z.close ? `; ${z.close} a 8 m o menos` : ''}. OpenStreetMap no tiene todas las casas; échale un ojo a la capa satelital.`,
+    body: `Entre el km ${z.km0} y ${z.km1}${z.close ? `; ${z.close} a 8 m o menos` : ''}. OpenStreetMap no tiene todas las casas; revisa también la vista satelital.`,
   }));
 
   D.crossings.filter((c) => c.major).forEach((c) => events.push({

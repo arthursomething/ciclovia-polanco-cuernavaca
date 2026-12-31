@@ -9,7 +9,7 @@ const DRAFT = location.pathname.includes('/borrador/');
 /** El apoyo se publica hasta tener el enlace de pago; en el borrador se ve como prueba. */
 export const HOJAS: Hoja[] = APOYO_LISTO || DRAFT ? ['sugerencias', 'apoyar'] : ['sugerencias'];
 
-const TITLE: Record<Hoja, string> = { sugerencias: '¿Qué le falta?', apoyar: 'Apoya el proyecto' };
+const TITLE: Record<Hoja, string> = { sugerencias: '¿Qué le cambiarías?', apoyar: 'Apoya el proyecto' };
 const ERR: Record<string, string> = { muchos_intentos: 'Ya mandaste varias seguidas. Espera un rato y vuelve a intentar.' };
 const BEHIND = ['.intro', '#gallery', 'aside', '#map'];
 
@@ -62,11 +62,11 @@ export function initSheet() {
     const texto = text().value.trim();
     if (texto.length < 5) { say('Escribe un poco más.', true); text().focus(); return; }
     btn.disabled = true;
-    say('Enviando…');
+    say('Mandando…');
     try {
       await rpc('enviar_sugerencia', { p_tipo: kind(), p_ruta: (kind() === 'ruta' && $<HTMLSelectElement>('#s-route').value) || null, p_texto: texto });
       text().value = '';
-      say('Listo, ya me llegó. ¡Gracias!');
+      say('Ya me llegó. ¡Gracias!');
     } catch (e) {
       say(ERR[(e as Error).message] ?? 'No se pudo mandar. Tu texto sigue aquí, intenta otra vez.', true);
     } finally { btn.disabled = false; }

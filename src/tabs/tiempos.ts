@@ -31,7 +31,7 @@ function openForm(open: boolean) {
 function summary(ts: Tiempo[] | null) {
   const v = el('span', 'v');
   if (!ts) v.textContent = 'No cargaron';
-  else if (!ts.length) v.textContent = 'Nadie ha subido el suyo';
+  else if (!ts.length) v.textContent = 'Todavía no hay';
   else v.append(el('b', '', clock(ts[0].segundos)), ` ${ts[0].apodo}`);
   $('#times-sum').replaceChildren(v);
 }
@@ -46,7 +46,7 @@ function paint(ts: Tiempo[] | null, fresh?: string) {
     out.replaceChildren(el('p', 'note', 'No cargaron los tiempos.'), b);
     return;
   }
-  if (!ts.length) { out.replaceChildren(el('p', 'note', 'Todavía no hay tiempos. Sube el primero.')); return; }
+  if (!ts.length) { out.replaceChildren(el('p', 'note', 'Todavía no hay tiempos en esta ruta. Sube el tuyo.')); return; }
   const ol = el('ol', 'times');
   ts.forEach((t, i) => {
     const li = el('li', t.id === fresh ? 'fresh' : '');
@@ -86,7 +86,7 @@ export function renderTimes() {
   $('#times-list').replaceChildren();
   $<HTMLFormElement>('#t-form').reset();
   input('t-nick').value = me().apodo;
-  $('#times-note').textContent = `${R.loop ? 'La vuelta completa' : 'De inicio a fin, sin el regreso'}: ${R.km.toFixed(1)} km. Pon el tiempo que te marcó tu app o tu reloj.`;
+  $('#times-note').textContent = `${R.loop ? 'La vuelta completa' : 'Solo la ida'}: ${R.km.toFixed(1)} km. Pon el tiempo que te marcó Strava o tu reloj.`;
   say('');
   openForm(false);
   loadTimes();

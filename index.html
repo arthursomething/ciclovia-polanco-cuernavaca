@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Rutas en bici · Ciudad de México</title>
-  <meta name="description" content="Rutas por la red de ciclovías de la CDMX, tramo a tramo: dónde entrar, altimetría, denuncias y clima de los próximos 5 días.">
+  <meta name="description" content="Rutas en bici por las ciclovías de la CDMX. Ve por dónde van, cuánto suben, cómo está el clima y dónde ir con cuidado.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
@@ -48,7 +48,7 @@
         <div class="stat"><b id="s-unc"></b><span id="s-unc-l"></span></div>
       </div>
 
-      <p class="note one-way" id="one-way">Los km y la subida son solo de ida. Si te regresas por el mismo camino, es el doble de distancia.</p>
+      <p class="note one-way" id="one-way">Los km y la subida son de ida. Si regresas por el mismo camino, cuenta el doble de km.</p>
       <p class="note one-way" id="walk" hidden></p>
 
       <!-- Rutas cortas: un enlace. Rutas largas: se despliega un enlace por parte -->
@@ -90,7 +90,7 @@
     <section class="tab" id="view-ruta" role="tabpanel">
       <div class="profile">
         <canvas id="c-prof" role="img" aria-label="Perfil de elevación de la ruta"></canvas>
-        <p class="note">Aquí ves cuánto sube en cada km. Toca la gráfica para ver ese punto en el mapa.</p>
+        <p class="note">Toca la gráfica para ver ese punto en el mapa.</p>
       </div>
       <div id="mix"></div>
       <h2>Tramo a tramo</h2>
@@ -104,7 +104,7 @@
     <!-- Dónde entrar -->
     <section class="tab" id="view-entrar" role="tabpanel" hidden>
       <div class="near">
-        <b>Toca el mapa donde estás</b> o usa tu ubicación para ver por dónde entrar a la ruta.
+        <b>¿Dónde estás?</b> Toca el mapa o usa tu ubicación y te muestro las entradas más cercanas.
         <div class="links"><button class="btn primary" id="btn-gps" type="button">Usar mi ubicación</button></div>
         <div id="near-out"></div>
       </div>
@@ -156,7 +156,7 @@
       <div class="risk-stats" id="risk-stats"></div>
       <h2>Denuncias cada 500 m</h2>
       <canvas id="c-crime" role="img" aria-label="Denuncias por medio kilómetro"></canvas>
-      <p class="note">Son carpetas de investigación de la FGJ CDMX (2023–2024) a menos de 150 m de la ruta: robo a transeúnte, robo de objetos, robo de bicicleta, lesiones, abuso sexual y homicidio. Lo rojo sólido fue con violencia. Ojo: que haya pocas en la zona rural no quiere decir que sea segura, también hay menos gente que denuncie.</p>
+      <p class="note">Son las denuncias de 2023 y 2024 a menos de 150 m de la ruta, según la FGJ CDMX: robos (a transeúnte, de objetos y de bici), lesiones, abuso sexual y homicidio. En rojo sólido, las que fueron con violencia. En la zona rural hay menos denuncias, pero también menos gente que denuncie. No te confíes.</p>
       <h2>Tramos con más denuncias</h2>
       <div id="list-crime"></div>
       </div>
@@ -179,7 +179,7 @@
     </button>
     <h1 id="sheet-title" tabindex="-1"></h1>
     <div id="hoja-sugerencias">
-      <p class="note">¿Falta una ruta, cambiarías una calle o algo no funciona? Dime, todo sirve.</p>
+      <p class="note">Cuéntame qué ruta falta, qué calle no conviene o qué no te funcionó en el sitio.</p>
       <form id="s-form" class="t-form" novalidate>
         <fieldset class="kinds">
           <legend>¿Sobre qué es?</legend>
@@ -189,13 +189,13 @@
         </fieldset>
         <label class="wide" id="s-route-row">¿Cuál?<select id="s-route"></select></label>
         <label class="wide">Tu sugerencia<textarea id="s-text" rows="6" maxlength="1000"></textarea></label>
-        <p class="note">Solo yo las leo, no se publican. Son anónimas, así que no pongas tus datos.</p>
-        <button class="btn primary" id="s-send" type="submit">Enviar</button>
+        <p class="note">Solo yo las leo. Llegan sin tu nombre, así que no voy a poder contestarte.</p>
+        <button class="btn primary" id="s-send" type="submit">Mandar</button>
       </form>
       <p class="t-msg" id="s-msg" role="status"></p>
     </div>
     <div id="hoja-apoyar">
-      <p class="note">Este sitio es gratis y no tiene anuncios. Si te gustó o te sirvió, puedes dejar una aportación de lo que quieras. Con eso lo mantengo y sigo subiendo rutas.</p>
+      <p class="note">Este sitio es gratis y no tiene anuncios. Si te sirvió para salir a rodar, puedes apoyarme con lo que quieras para mantenerlo y subir más rutas.</p>
       <p class="note try" id="apoyo-prueba"><b>Versión de prueba.</b> Falta el enlace de pago, así que el botón todavía no funciona.</p>
       <div class="tip" id="apoyo-link"></div>
       <p class="note">Tú pones la cantidad. Ojo: es en <b>dólares</b> (USD), no en pesos, y se paga en <span id="apoyo-donde"></span>.</p>
