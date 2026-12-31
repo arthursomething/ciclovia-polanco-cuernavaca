@@ -102,6 +102,9 @@ export function drawProfile() {
   }
 }
 
+/** Mueve el cursor del perfil desde fuera (recorrido en 3D). */
+export function cursorAt(km: number | null) { cursorKm = km; if ($('#c-prof').offsetParent) drawProfile(); }
+
 export function initProfile() {
   const cv = $<HTMLCanvasElement>('#c-prof');
   const kmFromEvent = (ev: PointerEvent) => {
