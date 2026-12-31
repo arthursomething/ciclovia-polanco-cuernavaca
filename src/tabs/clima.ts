@@ -126,13 +126,13 @@ function tips(fc: Forecast[], pts: WxPoint[], i: number) {
   if (hrs.some((h) => h !== null)) {
     const first = Math.min(...hrs.map((h) => h ?? 99));
     const at = hrs[1] === first ? 1 : 0;
-    out.push(`Lluvia posible desde las ${first} h en ${pts[at].name}: conviene terminar antes.`);
+    out.push(`Lluvia posible desde las ${first} h en ${pts[at].name}: mejor termina antes.`);
   }
   const mins = fc.map((f) => f.daily.temperature_2m_min[i]);
   const cold = mins[1] <= mins[0] ? 1 : 0;
-  if (mins[cold] <= 6) out.push(`Al amanecer ${pts[cold].name} baja a ${r0(mins[cold])}°: lleva capa y guantes.`);
+  if (mins[cold] <= 6) out.push(`Al amanecer ${pts[cold].name} baja a ${r0(mins[cold])}°: llévate chamarra y guantes.`);
   const uv = Math.max(...fc.map((f) => f.daily.uv_index_max[i]));
-  if (uv >= 8) out.push(`UV ${r0(uv)} al mediodía: bloqueador, sobre todo donde no hay sombra.`);
+  if (uv >= 8) out.push(`UV ${r0(uv)} al mediodía: ponte bloqueador, hay partes sin sombra.`);
   return out;
 }
 
@@ -159,7 +159,7 @@ function render(fc: Forecast[], pts: WxPoint[]) {
       ${tips(fc, pts, i).map((x) => `<p class="wx-tip">${x}</p>`).join('')}
     </article>`;
   }).join('') +
-    `<p class="note" style="margin-top:8px">Barras: probabilidad de lluvia por hora. Pronóstico de <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, consultado el ${new Date().toLocaleString('es-MX', { timeZone: TZ, dateStyle: 'long', timeStyle: 'short' })}.</p>`;
+    `<p class="note" style="margin-top:8px">Las barras son la probabilidad de lluvia por hora. Pronóstico de <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>, consultado el ${new Date().toLocaleString('es-MX', { timeZone: TZ, dateStyle: 'long', timeStyle: 'short' })}.</p>`;
 
   // Resumen de hoy en el encabezado
   const rain = Math.max(...fc.map((f) => f.daily.precipitation_probability_max[0] ?? 0));
@@ -169,7 +169,7 @@ function render(fc: Forecast[], pts: WxPoint[]) {
 
 function renderError(err: unknown) {
   $('#wx-today').innerHTML = '<span class="v">Sin pronóstico</span>';
-  $('#wx-out').innerHTML = `<div class="wx-err"><b>No pude cargar el pronóstico.</b><p class="note">${err instanceof Error ? err.message : 'Sin conexión'}.</p><button class="btn" id="wx-retry" type="button">Reintentar</button></div>`;
+  $('#wx-out').innerHTML = `<div class="wx-err"><b>No pude cargar el pronóstico.</b><p class="note">${err instanceof Error ? err.message : 'Sin conexión'}.</p><button class="btn" id="wx-retry" type="button">Otra vez</button></div>`;
   $('#wx-retry').addEventListener('click', loadWeather);
 }
 

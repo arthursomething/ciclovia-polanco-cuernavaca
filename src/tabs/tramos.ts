@@ -25,13 +25,13 @@ export function renderTramos() {
   D.unclear.forEach((u) => events.push({
     group: 'ojo', km: u.km0, lat: u.start[0], lon: u.start[1], title: u.via ? 'Sin ciclovía' : KINDES[u.kind], tags: [['t-warn', u.via ? 'por calle' : 'ojo']],
     body: u.via !== undefined ? `${fmtL(u.len)} entre autos${u.via ? ` por ${u.via}` : ''}.` : u.kind === 'sin_marcar'
-      ? `Unos ${(u.len / 1000).toFixed(1)} km hasta el km ${u.km1}. En OpenStreetMap la ruta no está marcada aquí; el trazo sigue el Periférico. Revisa las fotos antes de ir.`
-      : `${u.len} m hasta el km ${u.km1}. Aquí no es obvio que sea ciclovía.`,
+      ? `Unos ${(u.len / 1000).toFixed(1)} km hasta el km ${u.km1}. En OpenStreetMap la ruta no está marcada aquí; el trazo sigue el Periférico. Checa las fotos antes de ir.`
+      : `${u.len} m hasta el km ${u.km1}. Aquí no se nota que sea ciclovía.`,
   }));
 
   D.house_zones.forEach((z) => events.push({
     group: 'ojo', km: z.km0, lat: z.pt[0], lon: z.pt[1], title: `${z.n} construcciones junto al trazo`, tags: [['t-warn', 'construcciones']],
-    body: `Entre el km ${z.km0} y ${z.km1}${z.close ? `; ${z.close} a 8 m o menos` : ''}. OpenStreetMap no tiene todas las casas; confírmalo con la capa satelital.`,
+    body: `Entre el km ${z.km0} y ${z.km1}${z.close ? `; ${z.close} a 8 m o menos` : ''}. OpenStreetMap no tiene todas las casas; échale un ojo a la capa satelital.`,
   }));
 
   D.crossings.filter((c) => c.major).forEach((c) => events.push({

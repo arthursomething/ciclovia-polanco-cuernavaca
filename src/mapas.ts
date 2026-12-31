@@ -81,9 +81,9 @@ export function renderMaps(path: LatLon[], cum: number[], gpx: string, letter: b
     : toggle('maps-apple', 'Abrir en Mapas de Apple, por partes', 'Mapas'));
   buttons.push(`<a class="btn" href="descargas/${gpx}" download aria-label="Descargar la ruta en GPX">GPX</a>`);
 
-  box.innerHTML = `<p class="note">${APPLE && letter ? 'Llévatela a tu app. Mapas de Apple solo te lleva al inicio.' : 'Llévatela a tu app'}</p><div class="maps-row">${buttons.join('')}</div>` +
-    (g.length > 1 ? `<div id="maps-google" hidden><p class="note">Google Maps solo acepta unas cuantas paradas, así que va en ${g.length} partes. Ojo: puede cambiar alguna calle.</p><div class="parts">${parts(g)}</div></div>` : '') +
-    (APPLE && !letter ? `<div id="maps-apple" hidden><p class="note">Mapas de Apple no acepta paradas en bici, así que va en tramos de unos ${APPLE_KM} km. Ojo: puede cambiar alguna calle.</p><div class="parts"><a class="wide" href="${appleUrl(path[0])}" ${NEW_TAB}><b>Ir al inicio</b><span>desde donde estás</span></a>${parts(apple(path, cum))}</div></div>` : '');
+  box.innerHTML = `<p class="note">${APPLE && letter ? 'Llévatela a tu app. Mapas de Apple nada más te lleva al inicio.' : 'Llévatela a tu app'}</p><div class="maps-row">${buttons.join('')}</div>` +
+    (g.length > 1 ? `<div id="maps-google" hidden><p class="note">Google Maps no aguanta la ruta completa, así que va en ${g.length} partes. Ojo: igual y te cambia alguna calle.</p><div class="parts">${parts(g)}</div></div>` : '') +
+    (APPLE && !letter ? `<div id="maps-apple" hidden><p class="note">Mapas de Apple no aguanta la ruta completa, así que va en partes de unos ${APPLE_KM} km. Ojo: igual y te cambia alguna calle.</p><div class="parts"><a class="wide" href="${appleUrl(path[0])}" ${NEW_TAB}><b>Ir al inicio</b><span>desde donde estás</span></a>${parts(apple(path, cum))}</div></div>` : '');
 
   const tabs = [...box.querySelectorAll<HTMLButtonElement>('button[aria-controls]')];
   tabs.forEach((b) => b.addEventListener('click', () => {

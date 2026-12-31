@@ -9,8 +9,8 @@ const DRAFT = location.pathname.includes('/borrador/');
 /** El apoyo se publica hasta tener el enlace de pago; en el borrador se ve como prueba. */
 export const HOJAS: Hoja[] = APOYO_LISTO || DRAFT ? ['sugerencias', 'apoyar'] : ['sugerencias'];
 
-const TITLE: Record<Hoja, string> = { sugerencias: '¿Qué le falta?', apoyar: 'Apoya el proyecto' };
-const ERR: Record<string, string> = { muchos_intentos: 'Ya van varias sugerencias seguidas. Espera un rato y vuelve a intentar.' };
+const TITLE: Record<Hoja, string> = { sugerencias: '¿Qué le falta?', apoyar: 'Échame la mano' };
+const ERR: Record<string, string> = { muchos_intentos: 'Ya mandaste varias seguidas. Aguanta un rato y vuelve a intentar.' };
 const BEHIND = ['.intro', '#gallery', 'aside', '#map'];
 
 const kind = () => $<HTMLInputElement>('#s-form input[name="tipo"]:checked').value;
@@ -52,15 +52,15 @@ export function initSheet() {
   $('#apoyo-prueba').hidden = APOYO_LISTO;
   $('#apoyo-donde').textContent = APOYO.donde;
   $('#apoyo-link').innerHTML = APOYO_LISTO
-    ? `<a class="btn primary" href="${APOYO.url}" target="_blank" rel="noopener">Dejar una propina</a>`
-    : '<button class="btn primary" type="button" disabled>Dejar una propina</button>';
+    ? `<a class="btn primary" href="${APOYO.url}" target="_blank" rel="noopener">Dejar mi aportación</a>`
+    : '<button class="btn primary" type="button" disabled>Dejar mi aportación</button>';
 
   document.querySelectorAll('#s-form input[name="tipo"]').forEach((i) => i.addEventListener('change', sync));
   const btn = $<HTMLButtonElement>('#s-send');
   $('#s-form').addEventListener('submit', async (ev) => {
     ev.preventDefault();
     const texto = text().value.trim();
-    if (texto.length < 5) { say('Cuéntame un poco más.', true); text().focus(); return; }
+    if (texto.length < 5) { say('Cuéntame tantito más.', true); text().focus(); return; }
     btn.disabled = true;
     say('Enviando…');
     try {
@@ -68,7 +68,7 @@ export function initSheet() {
       text().value = '';
       say('Listo, ya me llegó. ¡Gracias!');
     } catch (e) {
-      say(ERR[(e as Error).message] ?? 'No se pudo enviar. Tu texto sigue aquí: intenta otra vez.', true);
+      say(ERR[(e as Error).message] ?? 'No se mandó. Tu texto sigue aquí, dale otra vez.', true);
     } finally { btn.disabled = false; }
   });
 }

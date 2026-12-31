@@ -41,7 +41,7 @@ export function renderRiesgo() {
   $('#risk-data').hidden = none;
   const gap = R.gapKm ?? 0;
   $('#risk-partial').hidden = !gap;
-  $('#risk-partial').textContent = `Datos parciales: faltan denuncias en ${gap.toFixed(1)} de ${R.km.toFixed(1)} km (franjas grises). El total real es mayor.`;
+  $('#risk-partial').textContent = `Ojo, está incompleto: me faltan las denuncias de ${gap.toFixed(1)} de los ${R.km.toFixed(1)} km (las franjas grises). El total real puede ser mayor.`;
   compare();
   if (none) { $('#risk-sum').innerHTML = '<span class="v">Sin datos todavía</span>'; return; }
   const TOTAL = sum('total'), VIOLENT = sum('violent'), BIKE = sum('bike'), NIGHT = sum('night');

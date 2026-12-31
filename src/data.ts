@@ -54,7 +54,7 @@ const letter = (id: RouteId): RouteMeta => {
   const x = id.slice(6).toUpperCase(), year = /^\d+$/.test(x), t = year ? x : `Letra ${x}`, loop = id === 'letra-d' || id === 'letra-o';
   return make(id, {
     kind: 'Dibujo', title: t, heading: t, loop, blurb: '', files: [['Ruta (GPX)', `${id}.gpx`]],
-    wxNote: year ? 'Hoy y los 4 días siguientes en la salida y la llegada.' : 'Hoy y los 4 días siguientes. Todas las letras están en el centro, así que comparten pronóstico.',
+    wxNote: year ? 'De hoy a 4 días, en la salida y la llegada.' : 'Hoy y los 4 días siguientes. Todas las letras están en el centro, así que comparten pronóstico.',
   }, [['Inicio', 'Salida'], loop ? ['Punto más lejano', 'Lejano'] : ['Fin', 'Llegada']]);
 };
 
@@ -62,33 +62,33 @@ const letter = (id: RouteId): RouteMeta => {
 export const ROUTES: RouteMeta[] = [
   make('cuernavaca', {
     kind: 'Vía histórica', title: 'Soumaya a El Sifón', heading: 'Ciclovía de Soumaya a El Sifón', loop: false,
-    blurb: 'La antigua vía del tren a Cuernavaca, de Polanco al bosque del Ajusco. Casi todo es subida.',
+    blurb: 'La antigua vía del tren a Cuernavaca, de Polanco al bosque del Ajusco. Casi todo es subida, ve con tiempo.',
     files: [['Ruta (GPX)', 'ciclovia-cuernavaca-soumaya-sifon.gpx'], ['Capas (KML)', 'ciclovia-cuernavaca-capas.kml']],
-    wxNote: 'Hoy y los 4 días siguientes en los dos extremos de la ruta. El Sifón está 660 m más arriba que Polanco: casi siempre hace más frío y llueve antes.',
+    wxNote: 'De hoy a 4 días, en los dos extremos de la ruta. El Sifón está 660 m más arriba que Polanco: casi siempre hace más frío y llueve antes.',
   }, [['Polanco', 'Polanco'], ['El Sifón', 'Sifón']]),
   make('circuito', {
     kind: 'Circuito', title: 'Vuelta a la ciudad', heading: 'Vuelta a la ciudad', loop: true,
-    blurb: 'Un anillo que sale de Polanco y regresa al mismo punto, por el sur, el oriente y el norte.',
+    blurb: 'Sales de Polanco y regresas al mismo lugar, dándole la vuelta al sur, al oriente y al norte.',
     files: [['Ruta (GPX)', 'circuito.gpx']],
-    wxNote: 'Hoy y los 4 días siguientes en la salida y en el punto más al sur del circuito.',
+    wxNote: 'De hoy a 4 días, en la salida y en el punto más al sur del circuito.',
   }, [['Polanco', 'Polanco'], ['Extremo sur', 'Sur']]),
   make('larga', {
     kind: 'Reto', title: 'La más larga', heading: 'La ruta más larga por ciclovía', loop: false,
-    blurb: 'De Huipulco a Fierro del Toro, en el límite con Morelos. Cruza la ciudad entera y termina con la subida al Ajusco.',
+    blurb: 'De Huipulco a Fierro del Toro, ya casi en Morelos. Cruzas toda la ciudad y cierras con la subida al Ajusco.',
     files: [['Ruta (GPX)', 'larga.gpx']],
-    wxNote: 'Hoy y los 4 días siguientes en la salida y la llegada. Fierro del Toro está 700 m más arriba que Huipulco: llegas cansado y con más frío.',
+    wxNote: 'De hoy a 4 días, en la salida y la llegada. Fierro del Toro está 700 m más arriba que Huipulco: llegas sin pila y con más frío.',
   }, [['Huipulco', 'Salida'], ['Fierro del Toro', 'Llegada']]),
   make('dinamos', {
     kind: 'Reto', title: 'Huipulco a Los Dinamos', heading: 'De Huipulco a Los Dinamos, la larga', loop: false,
-    blurb: 'Recorre la ciudad por ciclovía y sube al Cuarto Dinamo. Los últimos 9 km son por la carretera del bosque.',
+    blurb: 'Le das por ciclovía a media ciudad y luego subes al Cuarto Dinamo. Los últimos 9 km son por la carretera del bosque.',
     files: [['Ruta (GPX)', 'dinamos.gpx']],
-    wxNote: 'Hoy y los 4 días siguientes en la salida y la llegada. El Cuarto Dinamo está más de 800 m más arriba que Huipulco: llegas cansado y con más frío.',
+    wxNote: 'De hoy a 4 días, en la salida y la llegada. El Cuarto Dinamo está más de 800 m arriba que Huipulco: llegas sin pila y con más frío.',
   }, [['Huipulco', 'Salida'], ['Cuarto Dinamo', 'Llegada']]),
   make('dinamos-polanco', {
     kind: 'Reto', title: 'Polanco a Los Dinamos', heading: 'De Polanco a Los Dinamos', loop: false,
-    blurb: 'Sale del Museo Jumex, rodea el centro y el sur por ciclovía y sube al Cuarto Dinamo. Los últimos 9 km son por carretera.',
+    blurb: 'Sales del Museo Jumex, rodeas el centro y el sur por ciclovía y subes al Cuarto Dinamo. Los últimos 9 km son por carretera.',
     files: [['Ruta (GPX)', 'dinamos-polanco.gpx']],
-    wxNote: 'Hoy y los 4 días siguientes en la salida y la llegada. El Cuarto Dinamo está más de 800 m más arriba que Polanco: llegas cansado y con más frío.',
+    wxNote: 'De hoy a 4 días, en la salida y la llegada. El Cuarto Dinamo está más de 800 m arriba que Polanco: llegas sin pila y con más frío.',
   }, [['Museo Jumex', 'Salida'], ['Cuarto Dinamo', 'Llegada']]),
   ...(Object.keys(I) as RouteId[]).filter((id) => id.startsWith('letra-')).sort().map(letter),
 ];

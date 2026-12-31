@@ -79,7 +79,7 @@ function fillHeader() {
   $('#s-km-l').textContent = R.loop ? 'km' : 'km solo de ida';
   $('#one-way').hidden = R.loop; // el circuito ya regresa al punto de salida
   $('#walk').hidden = !(D.walk && D.walk >= 50);
-  $('#walk').textContent = `Unos ${Math.round((D.walk ?? 0) / 10) * 10} m van por andador o banqueta: ahí toca bajarse de la bici.`;
+  $('#walk').textContent = `Unos ${Math.round((D.walk ?? 0) / 10) * 10} m van por andador o banqueta: ahí toca bajarse y caminar.`;
   $('#s-up').textContent = fmt(R.up);
   $('#s-pct').textContent = R.pct + '%';
   $('#s-unc').textContent = String(R.streets);
