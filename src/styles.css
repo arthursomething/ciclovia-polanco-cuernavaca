@@ -511,6 +511,9 @@ button.stamp[aria-pressed="true"] { outline: 2.5px solid var(--ink); outline-off
 [data-mode="gallery"] .overview .taller { pointer-events: none; } /* para que se pueda tocar la ruta de abajo */
 .item a { white-space: nowrap; color: var(--ink); text-underline-offset: 2px; }
 
+.g-card { max-height: min(300px, 30vh); overflow-y: auto; width: 260px; max-width: 100%; margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+.g-card gmp-place-details { width: 100%; }
+
 .focus-ring {
   position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; border-radius: 50%;
   border: 2px solid var(--accent); pointer-events: none;
