@@ -94,7 +94,7 @@ Para agregar una ruta: generar `src/data/routes/<id>.json`, sumarla a `make-inde
 
 ### Talleres de bici
 
-`src/data/talleres.json` tiene todos los de la ciudad; la página calcula cuáles le quedan cerca a cada ruta (`src/tabs/talleres.ts`), así que una ruta nueva no necesita nada. Salen del [DENUE del INEGI](https://www.inegi.org.mx/app/descarga/?ti=6) (actividad 811493, noviembre de 2026) y de OpenStreetMap. El DENUE solo cubre la CDMX aquí: en el Estado de México y Morelos solo hay lo de OpenStreetMap. Las tiendas que no dicen si reparan quedan fuera. Para actualizar, bajar el CSV de la entidad 09 y el resultado de `talleres.overpassql` en `cache/talleres.json`:
+`src/data/talleres.json` tiene todos los de la ciudad; la página calcula cuáles le quedan cerca a cada ruta (`src/tabs/talleres.ts`), así que una ruta nueva no necesita nada. Salen del [DENUE del INEGI](https://www.inegi.org.mx/app/descarga/?ti=6) (actividad 811493, noviembre de 2026) y de OpenStreetMap. El DENUE solo cubre la CDMX aquí: en el Estado de México y Morelos solo hay lo de OpenStreetMap. Las tiendas que no dicen si reparan quedan fuera. Overture Maps solo sirve para confirmar: un taller queda sin confirmar si ninguna otra fuente reciente lo tiene, y eso no prueba que cerró. Para quitar uno que ya cerró, sumar su `"lat,lon"` a `talleres-cerrados.json`; los avisos de **¿Ya cerró?** llegan a la tabla `sugerencias`. Para actualizar, bajar el CSV de la entidad 09 y el resultado de `talleres.overpassql` en `cache/talleres.json`, correr `talleres-overture.sql` con DuckDB, y luego:
 
 ```bash
 node talleres.mjs cache/denue_inegi_09_.csv
