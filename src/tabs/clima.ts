@@ -21,8 +21,10 @@ interface Forecast { daily: Daily; hourly: Hourly }
 
 // Una sola consulta para todas las rutas: sirve a las tarjetas de la galería y al detalle
 // Las letras están a menos de 4 km entre sí: comparten los puntos de la A, que va al final. El 2027 queda más al sur
-const ASK = ROUTES.filter((r) => r.group === 'rutas' || r.id === 'letra-2027' || r.id === 'letra-a');
-const POINTS: WxPoint[] = ASK.flatMap((r) => r.wx);
+const ASK = ROUTES.filter((r) => r.group !== 'letras' || r.id === 'letra-2027' || r.id === 'letra-a');
+const key = (p: WxPoint) => `${p.lat},${p.lon}`;
+// Varias rutas comparten salida o llegada: cada punto se pide una sola vez
+const POINTS: WxPoint[] = [...new Map(ASK.flatMap((r) => r.wx).map((p) => [key(p), p])).values()];
 
 function url() {
   const p = new URLSearchParams({
@@ -175,7 +177,7 @@ function renderError(err: unknown) {
 
 let pending: Promise<Forecast[]> | null = null;
 const all = () => (pending ??= fetchForecast().catch((e) => { pending = null; throw e; }));
-const slice = (fc: Forecast[], id: RouteId) => { const own = ASK.findIndex((r) => r.id === id), i = (own < 0 ? ASK.length - 1 : own) * 2; return fc.slice(i, i + 2); };
+const slice = (fc: Forecast[], id: RouteId) => { const own = ASK.findIndex((r) => r.id === id), { wx } = ASK[own < 0 ? ASK.length - 1 : own]; return wx.map((p) => fc[POINTS.findIndex((x) => key(x) === key(p))]); };
 
 /** Resumen de hoy para las tarjetas de la galería. Si falla, la tarjeta simplemente no lo muestra. */
 export async function todayFor(id: RouteId) {

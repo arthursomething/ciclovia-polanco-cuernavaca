@@ -1,4 +1,4 @@
-import { ROUTES, type Group, type RouteId, type RouteMeta } from './data';
+import { retoActual, ROUTES, type Group, type RouteId, type RouteMeta } from './data';
 import { frame, highlight, onRoutePick, showGroup } from './map';
 import { todayFor } from './tabs/clima';
 import { $, fmt } from './ui';
@@ -28,6 +28,7 @@ export const shown = () => ROUTES.filter((r) => r.group === group);
 
 const INTRO: Record<Group, string> = {
   rutas: '¿A dónde rodamos hoy? Escoge una ruta y checa por dónde va, cómo está el clima y dónde irte con cuidado. Ojo: los km son solo de ida.',
+  retos: 'Un reto por mes. Todos salen de Huipulco y cada mes llegas más lejos, hasta que en diciembre te avientas La más larga completa. Ojo: los km son solo de ida.',
   letras: 'También puedes dibujar con tu ruta. Escoge una letra, sigue el trazo y graba tu rodada para que quede el dibujo. Ojo: muchas calles no tienen ciclovía.',
 };
 export function setGroup(g: Group) {
@@ -35,10 +36,11 @@ export function setGroup(g: Group) {
   document.documentElement.dataset.group = g; // cambia el color de los tramos por calle
   showGroup(g);
   $('#cards').classList.toggle('tiles', g === 'letras');
+  $('#cards').classList.toggle('meses', g === 'retos');
   document.querySelectorAll<HTMLElement>('.card').forEach((c) => { c.hidden = c.dataset.group !== g; });
   document.querySelectorAll<HTMLButtonElement>('#groups button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.group === g)));
   $('#intro-text').textContent = INTRO[g];
-  if (!shown().some((r) => r.id === active)) active = shown()[0].id;
+  if (!shown().some((r) => r.id === active)) active = g === 'retos' ? retoActual() : shown()[0].id;
 }
 
 export function setActive(id: RouteId, opts: { scroll?: boolean; fit?: boolean } = {}) {
@@ -56,7 +58,7 @@ export function initGallery(open: (id: RouteId) => void) {
   const box = $('#cards');
   box.innerHTML = ROUTES.map((r, i) => (r.group === 'letras' ? `
     <button type="button" class="card tile${/\d/.test(r.id) ? ' year' : ''}" data-id="${r.id}" data-group="letras" style="--i:0" aria-label="${r.title}, ${r.km.toFixed(1)} km">${shape(r)}<b>${/\d/.test(r.id) ? `${r.title} · ` : ''}${r.km.toFixed(1)} km</b></button>` : `
-    <button type="button" class="card" data-id="${r.id}" data-group="${r.group}" style="--i:${i}">
+    <button type="button" class="card" data-id="${r.id}" data-group="${r.group}" style="--i:${i % 5}">
       <span class="card-top"><span class="kind">${r.kind}</span><span class="card-wx" data-wx="${r.id}"></span></span>
       <strong>${r.title}</strong>
       <span class="blurb">${r.blurb}</span>
@@ -113,7 +115,7 @@ export function initGallery(open: (id: RouteId) => void) {
   // Tocar una línea en el mapa: primero la elige, la segunda vez la abre
   onRoutePick((id) => { if (document.body.dataset.mode !== 'gallery') return; if (id === active) open(id); else setActive(id, { scroll: true, fit: true }); });
 
-  ROUTES.filter((r) => r.group === 'rutas').forEach((r) => todayFor(r.id).then((w) => {
+  ROUTES.filter((r) => r.group !== 'letras').forEach((r) => todayFor(r.id).then((w) => {
     $(`[data-wx="${r.id}"]`).innerHTML = `<b>${w.temp}</b> <span class="tag ${w.cls}">${w.text}</span>`;
   }).catch(() => { /* sin pronóstico: la tarjeta funciona igual */ }));
 }

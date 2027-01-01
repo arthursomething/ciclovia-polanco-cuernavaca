@@ -1,6 +1,6 @@
 // Índice ligero para la galería + red ciclista de fondo. Correr después de build-route.mjs
 import { load } from './graph.mjs'; import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
-const dir = new URL('../src/data/', import.meta.url), IDS = ['cuernavaca', 'circuito', 'larga', 'dinamos', 'dinamos-polanco', ...readdirSync(new URL('routes/', dir)).filter((f) => f.startsWith('letra-')).sort().map((f) => f.slice(0, -5))], r = (v, d = 1) => +v.toFixed(d);
+const dir = new URL('../src/data/', import.meta.url), IDS = ['cuernavaca', 'circuito', 'larga', 'dinamos-polanco', ...readdirSync(new URL('routes/', dir)).filter((f) => /^(letra|reto)-/.test(f)).sort().map((f) => f.slice(0, -5))], r = (v, d = 1) => +v.toFixed(d);
 const simp = (p, tol) => { const st = [[0, p.length - 1]], k = new Set([0, p.length - 1]); while (st.length) { const [a, b] = st.pop(); let m = 0, mi = 0; const [A, B] = [p[a], p[b]], L = Math.hypot(B[0] - A[0], B[1] - A[1]); for (let i = a + 1; i < b; i++) { const d = L < 1e-6 ? Math.hypot(p[i][0] - A[0], p[i][1] - A[1]) : Math.abs((B[0] - A[0]) * (A[1] - p[i][1]) - (A[0] - p[i][0]) * (B[1] - A[1])) / L; if (d > m) { m = d; mi = i; } } if (m > tol) { k.add(mi); st.push([a, mi], [mi, b]); } } return [...k].sort((a, b) => a - b).map((i) => p[i]); };
 const out = {};
 for (const id of IDS) { const f = new URL(`routes/${id}.json`, dir), D = JSON.parse(readFileSync(f)); if (D.network) { delete D.network; writeFileSync(f, JSON.stringify(D)); }
