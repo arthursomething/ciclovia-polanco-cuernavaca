@@ -87,9 +87,12 @@ export async function renderTalleres() {
 export function initTalleres() {
   const b = $('#btn-talleres');
   b.addEventListener('click', () => {
-    const on = toggleShops();
-    b.setAttribute('aria-pressed', String(on));
-    b.textContent = on ? 'Quitar talleres' : 'Ver talleres de bici';
-    if (on) load().catch(() => { toggleShops(); b.setAttribute('aria-pressed', 'false'); b.textContent = 'No se pudieron cargar. Toca para reintentar'; });
+    const on = toggleShops(), label = $('#talleres-label');
+    b.setAttribute('aria-checked', String(on));
+    label.textContent = 'Talleres';
+    if (on) load().catch(() => {
+      if (b.getAttribute('aria-checked') === 'true') { toggleShops(); b.setAttribute('aria-checked', 'false'); }
+      label.textContent = 'No cargaron, intenta otra vez';
+    });
   });
 }
