@@ -1,6 +1,7 @@
 import L from 'leaflet';
 import { D, type LatLon } from '../data';
 import { flyTo, map, shopsL, toggleShops } from '../map';
+import { googleCard, googleId } from '../google';
 import { is3d } from '../vista3d';
 import { $, bindItems, fmt, post } from '../ui';
 
@@ -23,6 +24,15 @@ const load = () => (loading ??= import('../data/talleres.json').then((mod) => {
   pins = (mod.default as unknown as Shop[]).map((s) => {
     const pin: Pin = { s, near: null, m: L.marker([s[0], s[1]], { icon: icon(false), pane: 'talleres', keyboard: false }) };
     pin.m.bindPopup(() => `<h4>${esc(s[2])}</h4>` + (pin.near ? `<div class="kv">a ${Math.round(pin.near.d)} m de la ruta · km ${pin.near.km.toFixed(1)}</div>` : '') + `<p>${[esc(s[3]) || 'Sin dirección registrada', tel(s[4]), gmaps(s)].filter(Boolean).join('<br>')}</p>`);
+    const id = googleId(s[0], s[1]);
+    if (id) pin.m.on('popupopen', ({ popup }) => {
+      const box = document.createElement('div');
+      box.className = 'g-card'; box.textContent = 'Cargando foto y horario…';
+      popup.getElement()!.querySelector('.leaflet-popup-content')!.append(box);
+      // popup.update() volvería a escribir el contenido y borraría la ficha: solo se reacomoda
+      const p = popup as unknown as Record<'_updateLayout' | '_updatePosition' | '_adjustPan', () => void>;
+      googleCard(box, id, () => { if (popup.isOpen()) { p._updateLayout(); p._updatePosition(); p._adjustPan(); } });
+    });
     shopsL.addLayer(pin.m);
     return pin;
   });
