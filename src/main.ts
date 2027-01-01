@@ -16,6 +16,7 @@ import { initShare, resetShare } from './share';
 import { close3d, init3d } from './vista3d';
 import { renderMaps } from './mapas';
 import { closeSheet, HOJAS, initSheet, openSheet, type Hoja } from './hoja';
+import { initPasaporte, miPasaporte } from './pasaporte';
 
 /*
   Navegación (todo vive en el hash, para que el botón atrás y los enlaces directos funcionen)
@@ -27,6 +28,8 @@ import { closeSheet, HOJAS, initSheet, openSheet, type Hoja } from './hoja';
     #/larga/tiempos|talleres|clima|riesgo  vistas de detalle, con "Volver"
     #/sugerencias[/larga] hoja para mandar una sugerencia (sobre una ruta)
     #/apoyar              hoja para apoyar el proyecto
+    #/pasaporte[/CODIGO]  pasaporte de los retos; sin código, el de este navegador o uno nuevo
+    #/sellar[/CLAVE]      escanear pasaportes y sellarlos (solo con clave de organizador)
 */
 type View = 'ruta' | 'entrar' | 'tiempos' | 'talleres' | 'clima' | 'riesgo';
 interface Place { route: RouteId | null; view: View; group?: Group; hoja?: Hoja; sobre?: string }
@@ -117,8 +120,10 @@ function setMode(mode: 'gallery' | 'route') {
 async function render(next: Place, first = false) {
   if (next.hoja) {
     if (first) render({ route: null, view: 'ruta', group: 'rutas' }, true);
+    // Con el código en la dirección, guardar la página o ponerla en la pantalla de inicio guarda la tarjeta
+    if (next.hoja === 'pasaporte' && !next.sobre && miPasaporte()) { next = { ...next, sobre: miPasaporte() }; history.replaceState(null, '', hashOf(next)); }
     sheet = next;
-    openSheet(next.hoja, next.sobre);
+    openSheet(next.hoja!, next.sobre);
     return;
   }
   if (sheet) {
@@ -204,6 +209,12 @@ initShare();
 init3d();
 document.querySelectorAll('.year-now').forEach((e) => { e.textContent = String(new Date().getFullYear()); });
 initSheet();
+initPasaporte((hoja, sobre, replace) => {
+  const next: Place = { route: null, view: 'ruta', group: 'rutas', hoja, sobre };
+  if (!replace) { go(next); return; }
+  history.replaceState(null, '', hashOf(next));
+  render(next);
+});
 initGallery((id) => go({ route: id, view: 'ruta' }));
 
 document.querySelectorAll<HTMLButtonElement>('#tabs button').forEach((b) => b.addEventListener('click', () => go({ route: place.route, view: b.dataset.view as View })));

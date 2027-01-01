@@ -416,6 +416,45 @@ footer { padding: 10px 22px 12px; border-top: 1px solid var(--line); font-size: 
 .tip .btn { width: 100%; height: 44px; justify-content: center; font-size: 14px; }
 .tip .btn:disabled { opacity: .5; cursor: default; }
 
+/* ---------- Pasaporte de retos ---------- */
+.passport { display: none; margin-top: 12px; }
+[data-group="retos"] .passport { display: inline-flex; }
+.old { margin-top: 14px; }
+#p-msg:empty { display: none; }
+.pass { margin-top: 14px; padding: 18px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); box-shadow: var(--shadow); }
+.pass-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.pass-top b { flex: none; font: 600 20px/1.1 var(--f-ui); letter-spacing: -.035em; color: var(--accent); }
+.pass-top span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--ink); }
+.stamps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 18px 0; }
+.stamp {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; aspect-ratio: 1; min-width: 0; padding: 0;
+  border: 1.5px dashed var(--faint); border-radius: 50%; background: none; color: var(--muted);
+}
+.stamp b { font: 500 10px/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; }
+.stamp span { font: 600 20px/1 var(--f-ui); letter-spacing: -.04em; }
+.stamp i { font: 500 9px/1 var(--f-mono); }
+.stamp.on { border: 2px solid var(--accent); background: var(--accent); color: #fff; transform: rotate(-7deg); }
+.stamp.on:nth-child(3n) { transform: rotate(6deg); }
+.stamp.on:nth-child(4n + 2) { transform: rotate(3deg); }
+.stamp.fresh { animation: stamp .5s var(--ease); }
+@keyframes stamp { from { scale: 1.9; opacity: 0; } }
+button.stamp { cursor: pointer; }
+button.stamp[aria-pressed="true"] { outline: 2.5px solid var(--ink); outline-offset: 2px; border-radius: 50%; }
+.pass-facts { display: flex; justify-content: space-between; }
+.pass-facts div:last-child { text-align: right; }
+.pass-facts span { display: block; font: 500 10.5px/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.pass-facts b { display: block; margin-top: 6px; font: 400 20px/1.1 var(--f-ui); letter-spacing: -.02em; color: var(--ink); }
+/* El QR siempre va negro sobre blanco, también en modo oscuro: si no, hay cámaras que no lo leen */
+.qr { width: 196px; margin: 20px auto 0; padding: 16px 16px 10px; border-radius: 10px; background: #fff; color: #111; text-align: center; }
+.qr svg { display: block; width: 100%; height: auto; }
+.qr span { display: block; margin-top: 10px; font: 500 11px/1.3 var(--f-mono); white-space: nowrap; }
+.pass-actions { display: grid; gap: 8px; margin-top: 12px; }
+.pass-actions .btn { height: 44px; justify-content: center; font-size: 14px; }
+.pass-actions .btn:disabled { opacity: .5; }
+.pass-actions .note { margin: 0; }
+.scan { overflow: hidden; border-radius: 12px; background: #111; aspect-ratio: 1; }
+.scan video { display: block; width: 100%; height: 100%; object-fit: cover; }
+
 /* ---------- Leaflet ---------- */
 .leaflet-container { font: 13px/1.5 var(--f-ui); background: var(--bg); }
 /* Mapa base silencioso: gris cálido en claro, carbón en oscuro */

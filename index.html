@@ -21,6 +21,7 @@
       <button class="chip" type="button" data-group="retos">Retos</button>
       <button class="chip" type="button" data-group="letras">Letras</button>
     </div>
+    <button class="btn passport" type="button" data-hoja="pasaporte">Mi pasaporte de retos</button>
     <div class="more">
       <button type="button" id="btn-talleres" aria-pressed="false">Ver talleres de bici</button>
       <button type="button" data-hoja="sugerencias">Sugerencias</button>
@@ -208,6 +209,48 @@
         <button class="btn primary" id="s-send" type="submit">Enviar</button>
       </form>
       <p class="t-msg" id="s-msg" role="status"></p>
+    </div>
+    <div id="hoja-pasaporte">
+      <div id="p-new" hidden>
+        <p class="note">Son 12 retos y 12 sellos. Terminas el del mes, me enseñas tu QR y te pongo el sello.</p>
+        <form id="p-form" class="t-form" novalidate>
+          <label class="wide">Tu apodo (opcional)<input id="p-nick" type="text" maxlength="30" autocomplete="off" autocorrect="off" spellcheck="false"></label>
+          <p class="note">No necesitas cuenta. Lo único que guardo es el apodo y tus sellos. Lo ve quien tenga tu QR o tu enlace.</p>
+          <button class="btn primary" id="p-create" type="submit">Crear mi pasaporte</button>
+        </form>
+        <p class="note old">¿Ya tenías uno? Ábrelo con el enlace que guardaste.</p>
+      </div>
+      <p class="t-msg" id="p-msg" role="status"></p>
+      <div class="pass-actions" id="p-admin" hidden>
+        <p class="note">Toca un mes para cambiar de sello.</p>
+        <button class="btn primary" id="p-stamp" type="button"></button>
+        <button class="btn" id="p-next" type="button">Escanear otro</button>
+      </div>
+      <div id="p-card" hidden>
+        <div class="pass">
+          <div class="pass-top"><b>Rutas CDMX</b><span id="p-name"></span></div>
+          <div class="stamps" id="p-stamps"></div>
+          <div class="pass-facts"><div><span>Llevas</span><b id="p-count"></b></div><div><span>Te faltan</span><b id="p-left"></b></div></div>
+          <div class="qr"><div id="p-qr" role="img" aria-label="QR de este pasaporte"></div><span id="p-code"></span></div>
+        </div>
+      </div>
+      <div class="pass-actions" id="p-own" hidden>
+        <button class="btn" id="p-link" type="button">Guardar mi enlace</button>
+        <p class="note">Ojo: guarda tu enlace o agrega esta página a tu pantalla de inicio. Si tu navegador borra sus datos, es la única forma de volver a tu pasaporte.</p>
+      </div>
+      <div class="pass-actions"><button class="btn" id="p-keep" type="button" hidden>Es mío, recordarlo en este teléfono</button></div>
+    </div>
+    <div id="hoja-sellar">
+      <div id="x-ok" hidden>
+        <p class="note">Escanea el QR del pasaporte y ponle su sello. También puedes usar la cámara normal de tu teléfono.</p>
+        <div class="scan" id="x-view" hidden><video id="x-video" muted playsinline></video></div>
+        <div class="pass-actions"><button class="btn primary" id="x-start" type="button">Abrir la cámara</button></div>
+        <form id="x-form" class="t-form" novalidate>
+          <label class="wide">O escribe el código<input id="x-code" type="text" maxlength="120" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"></label>
+          <button class="btn" type="submit">Buscar</button>
+        </form>
+      </div>
+      <p class="t-msg" id="x-msg" role="status"></p>
     </div>
     <div id="hoja-apoyar">
       <p class="note">Este sitio es gratis y no tiene anuncios. Si te gustó o te sirvió, puedes dejar una aportación de lo que quieras. Con eso lo mantengo y sigo subiendo rutas.</p>

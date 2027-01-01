@@ -116,6 +116,18 @@ En las rutas (no en las letras) el botón **3D** abre el mapa con relieve, y **R
 - Imagen: la misma foto satelital de Esri del mapa normal.
 - Necesita WebGL y conexión. **Dónde entrar** y **Riesgo** regresan al mapa normal.
 
+### Pasaporte de retos
+
+`#/pasaporte` le da a cada ciclista una tarjeta con 12 sellos y un QR, sin cuenta (`src/pasaporte.ts`). El código va en el enlace, así que guardar el enlace es guardar la tarjeta. El QR abre ese mismo enlace y sirve igual si un día la tarjeta pasa a Apple Wallet o Google Wallet.
+
+Los sellos los pone un organizador: abre una vez `#/sellar/<clave>` en su teléfono y desde ahí escanea. La base revisa la clave en cada sello y solo guarda su hash, en la tabla `organizadores`. Para cambiarla, borrar la fila y poner otra:
+
+```bash
+CLAVE=$(openssl rand -hex 24); echo "$CLAVE"; printf %s "$CLAVE" | sha256sum   # el hash va en clave_hash
+```
+
+La clave nunca va en el repositorio. Las tablas están en `supabase/migrations/0009_pasaporte.sql`.
+
 ### Sugerencias y apoyo
 
 `#/sugerencias` manda una sugerencia a la tabla `sugerencias` del mismo proyecto de Supabase (`src/hoja.ts`). La página no puede leerlas: se ven en el panel, en Table Editor, y ahí se marca `atendida`. Cinco por hora por conexión.
