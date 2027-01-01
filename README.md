@@ -15,6 +15,7 @@ Cada ruta tiene:
 
 - **Ruta**: perfil de elevación interactivo, tipo de carril y lista tramo a tramo con filtros. Descarga en GPX.
 - **Dónde entrar**: estaciones cercanas, cruces, calles, puentes y bolardos. Toca el mapa para ver las 5 entradas más cercanas.
+- **Taller**: los talleres de bici a menos de 500 m, por kilómetro, y el tramo más largo sin ninguno.
 - **Clima**: hoy y los 4 días siguientes en dos puntos de la ruta (Open-Meteo, en vivo).
 - **Riesgo**: denuncias de la FGJ CDMX (2023–2024) a menos de 150 m, y comparación por kilómetro entre rutas. Polanco a Los Dinamos todavía no tiene estos datos, y los de La más larga son parciales.
 
@@ -22,7 +23,7 @@ El botón **Compartir** de cada ruta abre el menú del celular (WhatsApp, Mensaj
 
 Cada ruta se puede llevar a otra app con tres botones (`src/mapas.ts`). **Google Maps** calcula su propio camino entre un máximo de 9 paradas, así que se eligen las que mejor siguen el trazo y las rutas de más de 20 km van en partes. **Mapas** (de Apple, solo en iPhone, iPad y Mac) no acepta paradas en bici, así que va en tramos de unos 5 km; en las letras solo lleva al inicio. Los dos pueden variar alguna calle; el trazo exacto está en el **GPX**.
 
-Direcciones: `#/`, `#/larga`, `#/larga/entrar`, `#/larga/clima`, `#/larga/riesgo`.
+Direcciones: `#/`, `#/larga`, `#/larga/entrar`, `#/larga/talleres`, `#/larga/clima`, `#/larga/riesgo`.
 
 ## Uso
 
@@ -91,6 +92,14 @@ La búsqueda es al azar: cada corrida da opciones distintas y conviene escoger a
 
 Para agregar una ruta: generar `src/data/routes/<id>.json`, sumarla a `make-index.mjs` y a `ROUTES` en `src/data.ts`.
 
+### Talleres de bici
+
+`src/data/talleres.json` tiene todos los de la ciudad; la página calcula cuáles le quedan cerca a cada ruta (`src/tabs/talleres.ts`), así que una ruta nueva no necesita nada. Salen del [DENUE del INEGI](https://www.inegi.org.mx/app/descarga/?ti=6) (actividad 811493, noviembre de 2026) y de OpenStreetMap. El DENUE solo cubre la CDMX aquí: en el Estado de México y Morelos solo hay lo de OpenStreetMap. Las tiendas que no dicen si reparan quedan fuera. Para actualizar, bajar el CSV de la entidad 09 y el resultado de `talleres.overpassql` en `cache/talleres.json`:
+
+```bash
+node talleres.mjs cache/denue_inegi_09_.csv
+```
+
 ### Tiempos
 
 Cada ruta y cada letra tiene una lista de tiempos con el usuario de Strava que escribe cada quien, sin verificar (`src/tabs/tiempos.ts`). Se guardan en el proyecto `rutas-cdmx` de Supabase, y `src/tiempos-api.ts` tiene su dirección y su llave pública. Sin esos datos, cada tiempo se queda solo en el navegador de quien lo escribe.
@@ -117,4 +126,4 @@ En las rutas (no en las letras) el botón **3D** abre el mapa con relieve, y **R
 
 Los trazos dependen de lo que está mapeado en OpenStreetMap y no se han recorrido en persona. La ciclovía puede estar cerrada, invadida o en obra: revisa el trazo antes de salir.
 
-Datos: © OpenStreetMap (ODbL), Open-Meteo, FGJ CDMX.
+Datos: © OpenStreetMap (ODbL), Open-Meteo, FGJ CDMX, INEGI (DENUE 11/2026).

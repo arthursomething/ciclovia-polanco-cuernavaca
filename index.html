@@ -22,6 +22,7 @@
       <button class="chip" type="button" data-group="letras">Letras</button>
     </div>
     <div class="more">
+      <button type="button" id="btn-talleres" aria-pressed="false">Ver talleres de bici</button>
       <button type="button" data-hoja="sugerencias">Sugerencias</button>
       <button type="button" data-hoja="apoyar">Apoyar</button>
     </div>
@@ -60,6 +61,11 @@
         <button class="sum-row" type="button" data-open="tiempos" aria-label="Ver y agregar tiempos">
           <span class="lbl">Tiempos</span>
           <span class="sum-body" id="times-sum"></span>
+          <svg class="chev" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+        </button>
+        <button class="sum-row" type="button" data-open="talleres" aria-label="Ver los talleres de bici cerca de la ruta">
+          <span class="lbl">Taller</span>
+          <span class="sum-body" id="shop-sum"><span class="v">Cargando…</span></span>
           <svg class="chev" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
         </button>
         <button class="sum-row" type="button" data-open="clima" aria-label="Ver el pronóstico de 5 días">
@@ -144,6 +150,13 @@
       <div id="times-list"></div>
     </section>
 
+    <!-- Detalle: talleres -->
+    <section class="tab" id="view-talleres" hidden>
+      <p class="note" id="shop-note"></p>
+      <div id="list-talleres"></div>
+      <p class="note">Salen del directorio de negocios del INEGI (DENUE, noviembre de 2026) y de OpenStreetMap. Ojo: algunos pueden haber cerrado o cambiado de lugar. Antes de ir, búscalo en Google Maps para ver fotos y horario, o márcale.</p>
+    </section>
+
     <!-- Detalle: clima -->
     <section class="tab" id="view-clima" hidden>
       <p class="note" id="wx-note"></p>
@@ -170,7 +183,7 @@
       <button type="button" data-hoja="sugerencias">Mandar una sugerencia</button>
       <button type="button" data-hoja="apoyar">Apoyar el proyecto</button>
     </div>
-    <footer>© OpenStreetMap (ODbL) · Open-Meteo · FGJ CDMX. <span id="foot"></span><br>© <span class="year-now">2026</span> Todos los derechos reservados · Creado por <a href="https://www.instagram.com/arthur_something/" target="_blank" rel="noopener">@arthur_something</a></footer>
+    <footer>© OpenStreetMap (ODbL) · Open-Meteo · FGJ CDMX · INEGI (DENUE). <span id="foot"></span><br>© <span class="year-now">2026</span> Todos los derechos reservados · Creado por <a href="https://www.instagram.com/arthur_something/" target="_blank" rel="noopener">@arthur_something</a></footer>
   </aside>
 
   <!-- Sugerencias y apoyo -->

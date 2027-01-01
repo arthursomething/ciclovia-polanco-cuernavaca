@@ -461,6 +461,22 @@ footer { padding: 10px 22px 12px; border-top: 1px solid var(--line); font-size: 
   position: absolute; transform: translate(-50%, -30px); padding: 3px 8px; border-radius: 5px; white-space: nowrap;
   font: 500 11px/1.4 var(--f-ui); color: var(--surface); background: var(--ink);
 }
+/* Talleres: de lejos un punto, de cerca un pin con llave. En una ruta, los que no le quedan cerca salen hasta acercarse */
+.taller {
+  position: absolute; left: -11px; top: -11px; width: 22px; height: 22px; box-sizing: border-box; border-radius: 50%; cursor: pointer;
+  display: grid; place-items: center; color: var(--surface); background: var(--yellow); border: 1.5px solid var(--surface); box-shadow: 0 1px 3px rgba(0, 0, 0, .25);
+}
+.taller svg { width: 12px; height: 12px; }
+.taller.far { opacity: .6; }
+.overview .taller { left: -4.5px; top: -4.5px; width: 9px; height: 9px; border-width: 1px; box-shadow: none; }
+.overview .taller svg, [data-mode="route"] .overview .taller.far { display: none; }
+[data-mode="gallery"] .taller { opacity: 1; }
+[data-mode="gallery"] .overview .taller { pointer-events: none; } /* para que se pueda tocar la ruta de abajo */
+.item a { white-space: nowrap; color: var(--ink); text-underline-offset: 2px; }
+
+.g-card { max-height: min(300px, 30vh); overflow-y: auto; width: 260px; max-width: 100%; margin-top: 10px; font-size: 12.5px; color: var(--muted); }
+.g-card gmp-place-details { width: 100%; }
+
 .focus-ring {
   position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; border-radius: 50%;
   border: 2px solid var(--accent); pointer-events: none;

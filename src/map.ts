@@ -91,12 +91,22 @@ let mounted: L.Layer[] = [];
 let control: L.Control.Layers | null = null;
 let open = false;
 
+/** Todos los talleres de la ciudad (src/tabs/talleres.ts): siempre en una ruta; en la galería, solo con el botón. */
+export const shopsL = L.layerGroup();
+let shopsInGallery = false;
+export function toggleShops() {
+  shopsInGallery = !shopsInGallery;
+  if (shopsInGallery) map.addLayer(shopsL); else map.removeLayer(shopsL);
+  return shopsInGallery;
+}
+
 const syncKm = () => { if (open && map.getZoom() >= 13 && map.hasLayer(kmL)) kmFine.addTo(map); else map.removeLayer(kmFine); };
 map.on('zoomend overlayadd overlayremove', syncKm);
 
 // Los puntos de detalle viven en su propio panel, oculto en vista general para no saturar el trazo
 const DETAIL_ZOOM = 14;
 map.createPane('detail').style.zIndex = '450';
+map.createPane('talleres').style.zIndex = '460'; // debajo de las etiquetas de inicio, fin y km
 const syncDetail = () => map.getContainer().classList.toggle('overview', map.getZoom() < DETAIL_ZOOM);
 map.on('zoomend', syncDetail);
 syncDetail();
@@ -114,6 +124,7 @@ export function unmountRoute() {
   [...mounted, entryL, crimeL, kmFine].forEach((l) => map.removeLayer(l));
   mounted = [];
   if (control) { control.remove(); control = null; }
+  if (!shopsInGallery) map.removeLayer(shopsL);
   map.closePopup();
   hoverPoint(null);
   clearFocus();
@@ -190,8 +201,9 @@ export function mountRoute(loop: boolean) {
   mounted = [route, altL, invL, kmL, crossL, bridgeL, houseL, metroL];
   mounted.forEach((l) => l.addTo(map));
   mounted.push(barrierL);
+  shopsL.addTo(map);
 
-  const overlays: Record<string, L.LayerGroup> = { 'Ruta': route, 'Kilómetros': kmL, 'Red ciclista': net, 'Cruces de avenidas': crossL, 'Puentes': bridgeL };
+  const overlays: Record<string, L.LayerGroup> = { 'Ruta': route, 'Kilómetros': kmL, 'Red ciclista': net, 'Cruces de avenidas': crossL, 'Puentes': bridgeL, 'Talleres de bici': shopsL };
   if (D.invasions.length) { overlays['Casas sobre la vía'] = invL; overlays['Rodeos'] = altL; }
   if (D.houses.length) overlays['Construcciones pegadas'] = houseL;
   if (D.metro?.length) overlays['Estaciones de metro'] = metroL;
