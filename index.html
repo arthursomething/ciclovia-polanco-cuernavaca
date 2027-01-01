@@ -10,8 +10,8 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap">
   <meta name="theme-color" content="#f7f6f3" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#111111" media="(prefers-color-scheme: dark)">
-  <script type="module" crossorigin src="./assets/index-D0BT0VlW.js"></script>
-  <link rel="stylesheet" crossorigin href="./assets/index-BDr27zQm.css">
+  <script type="module" crossorigin src="./assets/index-4E9B82lv.js"></script>
+  <link rel="stylesheet" crossorigin href="./assets/index-pBUp590m.css">
 </head>
 <body data-mode="gallery">
   <!-- Galería: el mapa de la ciudad con todas las rutas y una tarjeta por ruta -->
@@ -20,9 +20,12 @@
     <p id="intro-text"></p>
     <div class="chips groups" id="groups" role="group" aria-label="Tipo de ruta">
       <button class="chip" type="button" data-group="rutas">Rutas</button>
+      <button class="chip" type="button" data-group="retos">Retos</button>
       <button class="chip" type="button" data-group="letras">Letras</button>
     </div>
+    <button class="btn passport" type="button" data-hoja="pasaporte">Mi pasaporte de retos</button>
     <div class="more">
+      <button type="button" id="btn-talleres" aria-pressed="false">Ver talleres de bici</button>
       <button type="button" data-hoja="sugerencias">Sugerencias</button>
       <button type="button" data-hoja="apoyar">Apoyar</button>
     </div>
@@ -61,6 +64,11 @@
         <button class="sum-row" type="button" data-open="tiempos" aria-label="Ver y agregar tiempos">
           <span class="lbl">Tiempos</span>
           <span class="sum-body" id="times-sum"></span>
+          <svg class="chev" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
+        </button>
+        <button class="sum-row" type="button" data-open="talleres" aria-label="Ver los talleres de bici cerca de la ruta">
+          <span class="lbl">Taller</span>
+          <span class="sum-body" id="shop-sum"><span class="v">Cargando…</span></span>
           <svg class="chev" width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5"/></svg>
         </button>
         <button class="sum-row" type="button" data-open="clima" aria-label="Ver el pronóstico de 5 días">
@@ -145,6 +153,13 @@
       <div id="times-list"></div>
     </section>
 
+    <!-- Detalle: talleres -->
+    <section class="tab" id="view-talleres" hidden>
+      <p class="note" id="shop-note"></p>
+      <div id="list-talleres"></div>
+      <p class="note">Salen del directorio de negocios del INEGI (DENUE, noviembre de 2026) y de OpenStreetMap. Ojo: algunos pueden haber cerrado o cambiado de lugar. Antes de ir, búscalo en Google Maps para ver fotos y horario, o márcale.</p>
+    </section>
+
     <!-- Detalle: clima -->
     <section class="tab" id="view-clima" hidden>
       <p class="note" id="wx-note"></p>
@@ -171,7 +186,7 @@
       <button type="button" data-hoja="sugerencias">Mandar una sugerencia</button>
       <button type="button" data-hoja="apoyar">Apoyar el proyecto</button>
     </div>
-    <footer>© OpenStreetMap (ODbL) · Open-Meteo · FGJ CDMX. <span id="foot"></span><br>© <span class="year-now">2026</span> Todos los derechos reservados · Creado por <a href="https://www.instagram.com/arthur_something/" target="_blank" rel="noopener">@arthur_something</a></footer>
+    <footer>© OpenStreetMap (ODbL) · Open-Meteo · FGJ CDMX · INEGI (DENUE). <span id="foot"></span><br>© <span class="year-now">2026</span> Todos los derechos reservados · Creado por <a href="https://www.instagram.com/arthur_something/" target="_blank" rel="noopener">@arthur_something</a></footer>
   </aside>
 
   <!-- Sugerencias y apoyo -->
@@ -196,6 +211,49 @@
         <button class="btn primary" id="s-send" type="submit">Enviar</button>
       </form>
       <p class="t-msg" id="s-msg" role="status"></p>
+    </div>
+    <div id="hoja-pasaporte">
+      <div id="p-new" hidden>
+        <p class="note">Son 12 retos y 12 sellos. Terminas el del mes, me enseñas tu QR y te pongo el sello.</p>
+        <form id="p-form" class="t-form" novalidate>
+          <label class="wide">Tu correo<input id="p-mail" type="email" inputmode="email" maxlength="254" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+          <label class="wide">Tu apodo (opcional)<input id="p-nick" type="text" maxlength="30" autocomplete="off" autocorrect="off" spellcheck="false"></label>
+          <p class="note">Tu correo solo lo veo yo, y lo uso para encontrar tu pasaporte si pierdes el enlace. El apodo y los sellos los ve quien tenga tu QR.</p>
+          <button class="btn primary" id="p-create" type="submit">Crear mi pasaporte</button>
+        </form>
+        <p class="note old">¿Ya tenías uno? Ábrelo con el enlace que guardaste. Si lo perdiste, búscame y lo encuentro con tu correo.</p>
+      </div>
+      <p class="t-msg" id="p-msg" role="status"></p>
+      <div class="pass-actions" id="p-admin" hidden>
+        <p class="note">Toca un mes para cambiar de sello.</p>
+        <button class="btn primary" id="p-stamp" type="button"></button>
+        <button class="btn" id="p-next" type="button">Escanear otro</button>
+      </div>
+      <div id="p-card" hidden>
+        <div class="pass">
+          <div class="pass-top"><b>Rutas CDMX</b><span id="p-name"></span></div>
+          <div class="stamps" id="p-stamps"></div>
+          <div class="pass-facts"><div><span>Llevas</span><b id="p-count"></b></div><div><span>Te faltan</span><b id="p-left"></b></div></div>
+          <div class="qr"><div id="p-qr" role="img" aria-label="QR de este pasaporte"></div><span id="p-code"></span></div>
+        </div>
+      </div>
+      <div class="pass-actions" id="p-own" hidden>
+        <button class="btn" id="p-link" type="button">Guardar mi enlace</button>
+        <p class="note">Ojo: guarda tu enlace o agrega esta página a tu pantalla de inicio. Si tu navegador borra sus datos, es la única forma de volver a tu pasaporte.</p>
+      </div>
+      <div class="pass-actions"><button class="btn" id="p-keep" type="button" hidden>Es mío, recordarlo en este teléfono</button></div>
+    </div>
+    <div id="hoja-sellar">
+      <div id="x-ok" hidden>
+        <p class="note">Escanea el QR del pasaporte y ponle su sello. También puedes usar la cámara normal de tu teléfono.</p>
+        <div class="scan" id="x-view" hidden><video id="x-video" muted playsinline></video></div>
+        <div class="pass-actions"><button class="btn primary" id="x-start" type="button">Abrir la cámara</button></div>
+        <form id="x-form" class="t-form" novalidate>
+          <label class="wide">O búscalo por correo o código<input id="x-code" type="text" maxlength="254" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
+          <button class="btn" type="submit">Buscar</button>
+        </form>
+      </div>
+      <p class="t-msg" id="x-msg" role="status"></p>
     </div>
     <div id="hoja-apoyar">
       <p class="note">Este sitio es gratis y no tiene anuncios. Si te gustó o te sirvió, puedes dejar una aportación de lo que quieras. Con eso lo mantengo y sigo subiendo rutas.</p>
