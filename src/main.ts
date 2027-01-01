@@ -2,6 +2,7 @@ import 'leaflet/dist/leaflet.css';
 import './styles.css';
 import type L from 'leaflet';
 import { D, loadRoute, R, ROUTES, setRoute, type Group, type RouteId } from './data';
+import { initTalleres, renderTalleres } from './tabs/talleres';
 import { crimeL, entryL, frame, galleryL, map, mountRoute, unmountRoute } from './map';
 import { $, FAC, fmt } from './ui';
 import { activeRoute, initGallery, setActive, setGroup, shown } from './gallery';
@@ -23,15 +24,15 @@ import { closeSheet, HOJAS, initSheet, openSheet, type Hoja } from './hoja';
     #/letras              galería de las rutas que dibujan una letra
     #/larga               ruta abierta, pestaña Ruta
     #/larga/entrar        pestaña Dónde entrar
-    #/larga/tiempos|clima|riesgo  vistas de detalle, con "Volver"
+    #/larga/tiempos|talleres|clima|riesgo  vistas de detalle, con "Volver"
     #/sugerencias[/larga] hoja para mandar una sugerencia (sobre una ruta)
     #/apoyar              hoja para apoyar el proyecto
 */
-type View = 'ruta' | 'entrar' | 'tiempos' | 'clima' | 'riesgo';
+type View = 'ruta' | 'entrar' | 'tiempos' | 'talleres' | 'clima' | 'riesgo';
 interface Place { route: RouteId | null; view: View; group?: Group; hoja?: Hoja; sobre?: string }
 const TABS: View[] = ['ruta', 'entrar'];
-const VIEWS: View[] = ['ruta', 'entrar', 'tiempos', 'clima', 'riesgo'];
-const DETAIL: Partial<Record<View, string>> = { tiempos: 'Tiempos', clima: 'Clima · 5 días', riesgo: 'Riesgo · denuncias' };
+const VIEWS: View[] = ['ruta', 'entrar', 'tiempos', 'talleres', 'clima', 'riesgo'];
+const DETAIL: Partial<Record<View, string>> = { tiempos: 'Tiempos', talleres: 'Talleres de bici', clima: 'Clima · 5 días', riesgo: 'Riesgo · denuncias' };
 const layersOf = (v: View): L.Layer[] => (v === 'entrar' ? [entryL, nearL] : v === 'riesgo' ? [crimeL] : []);
 
 function parse(): Place {
@@ -54,7 +55,7 @@ let depth = 0; // pasos dados dentro de la página: si hay, "volver" usa el hist
 let ticket = 0;
 
 function showView(view: View) {
-  if (view === 'entrar' || view === 'riesgo') close3d(); // estas vistas viven en el mapa normal
+  if (view === 'entrar' || view === 'riesgo' || view === 'talleres') close3d(); // estas vistas viven en el mapa normal
   place.view = view;
   const title = DETAIL[view];
   if (!title) lastTab = view;
@@ -162,6 +163,7 @@ async function render(next: Place, first = false) {
     renderTramos();
     renderEntrar();
     renderRiesgo();
+    renderTalleres();
     renderTimes();
     loadWeather();
     $('aside').scrollTop = 0;
@@ -196,6 +198,7 @@ if (location.pathname.includes('/borrador/')) {
 initProfile();
 initEntrar();
 initRiesgo();
+initTalleres();
 initTimes();
 initShare();
 init3d();
