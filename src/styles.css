@@ -119,6 +119,12 @@ aside {
 /* Con espacio, el abecedario completo en dos filas */
 @media (min-width: 1100px) {
   .cards.tiles { display: grid; grid-template-columns: repeat(14, minmax(0, 108px)); justify-content: center; gap: 8px; }
+  /* Los 12 retos también, en tarjetas chicas y sin descripción (sale en pantallas más angostas) */
+  .cards.meses { display: grid; grid-template-columns: repeat(6, minmax(0, 260px)); justify-content: center; gap: 8px; }
+  .meses .card { padding: 10px 14px; }
+  .meses .card strong { margin-top: 2px; font-size: 16px; }
+  .meses .blurb, .meses .tag, .meses .facts > :nth-child(3) { display: none; }
+  .meses .spark { height: 28px; padding-top: 6px; }
 }
 .chips.groups { margin: 12px 0 0; }
 .facts { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 10px; font-size: 12px; color: var(--muted); }

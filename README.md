@@ -7,7 +7,6 @@ Galería de rutas sobre la red de ciclovías de la CDMX. La entrada es el mapa d
 | **Soumaya a El Sifón**: la antigua vía del tren a Cuernavaca | 45.8 | 777 m | 92% |
 | **Vuelta a la ciudad**: circuito que sale de Polanco y regresa | 39.1 | 106 m | 95% |
 | **La más larga**: de Huipulco a Fierro del Toro, sin repetir camino | 177.5 | 1,184 m | 96% |
-| **Huipulco a Los Dinamos**: la larga, de la ciudad al Cuarto Dinamo | 148 | 1,170 m | 89% |
 | **Polanco a Los Dinamos**: del Museo Jumex al Cuarto Dinamo | 66.6 | 996 m | 80% |
 
 Cada ruta empieza en el extremo más cercano a la ciudad y termina en el más lejano. Los kilómetros y la subida son solo de inicio a fin: el regreso no está incluido y puede duplicar la distancia. La excepción es el circuito, que regresa al punto de salida.
@@ -17,7 +16,7 @@ Cada ruta tiene:
 - **Ruta**: perfil de elevación interactivo, tipo de carril y lista tramo a tramo con filtros. Descarga en GPX.
 - **Dónde entrar**: estaciones cercanas, cruces, calles, puentes y bolardos. Toca el mapa para ver las 5 entradas más cercanas.
 - **Clima**: hoy y los 4 días siguientes en dos puntos de la ruta (Open-Meteo, en vivo).
-- **Riesgo**: denuncias de la FGJ CDMX (2023–2024) a menos de 150 m, y comparación por kilómetro entre rutas. Las rutas a Los Dinamos todavía no tienen estos datos, y los de La más larga son parciales.
+- **Riesgo**: denuncias de la FGJ CDMX (2023–2024) a menos de 150 m, y comparación por kilómetro entre rutas. Polanco a Los Dinamos todavía no tiene estos datos, y los de La más larga son parciales.
 
 El botón **Compartir** de cada ruta abre el menú del celular (WhatsApp, Mensajes…) o copia el enlace en la computadora.
 
@@ -47,7 +46,7 @@ En `pipeline/` (Node, sin dependencias). Los datos descargados quedan en `pipeli
 6. `audit.mjs`: revisa sentidos, continuidad y tramos repetidos.
 7. `crime-fetch.mjs`, `build-route.mjs`, `make-index.mjs`: denuncias, elevación, guía de calles e índice de la galería.
 
-La más larga se calculó primero de Fierro del Toro a Huipulco. La versión actual y las dos rutas a Los Dinamos salen de la ciudad, pero no son aquella línea al revés: muchas ciclovías de la ciudad son de un solo sentido. Se recalcularon en el sentido en que se ruedan, con la salida, el Museo Jumex y la entrada a Magdalena Contreras fijos. Desde `pipeline/`:
+La más larga se calculó primero de Fierro del Toro a Huipulco. La versión actual y Polanco a Los Dinamos salen de la ciudad, pero no son aquella línea al revés: muchas ciclovías de la ciudad son de un solo sentido. Se recalcularon en el sentido en que se ruedan, con la salida, el Museo Jumex y la entrada a Magdalena Contreras fijos. Desde `pipeline/`:
 
 ```bash
 git show defed7d:public/descargas/larga.gpx > cache/larga-original.gpx
@@ -57,17 +56,23 @@ node anchor.mjs ciudad-corredor.json ciudad-0.json 19.44064,-99.20378   # imprim
 node longest.mjs 2 60 5 ciudad-0.json <nodos fijos>
 node realize.mjs long-5-2-fijo.json ciudad-crudo.json
 node tidy.mjs ciudad-crudo.json ciudad-nodos.json   # quita rodeos por calle
-node extend.mjs ciudad-nodos.json 19.2657,-99.2940 dinamos-nodos.json   # la subida, por el camino más corto
-node extend.mjs ciudad-nodos.json 19.2657,-99.2940 dinamos-polanco-nodos.json 19.44064,-99.20378
+node extend.mjs ciudad-nodos.json 19.2657,-99.2940 dinamos-polanco-nodos.json 19.44064,-99.20378   # la subida, por el camino más corto
 node append-back.mjs ciudad-nodos.json cache/larga-original.gpx larga-nodos.json   # la ciclopista del sur tiene los dos sentidos
 node build-route.mjs larga larga-nodos.json
-node build-route.mjs dinamos dinamos-nodos.json --titulo="Huipulco a Los Dinamos"
 node build-route.mjs dinamos-polanco dinamos-polanco-nodos.json --titulo="Museo Jumex a Los Dinamos"
 ```
 
 `points.overpassql` y `places.overpassql` van en `cache/pts.json` y `cache/poi.json`. Si faltan las denuncias, la ruta queda marcada como sin datos (`crime_gap`) y la página lo dice.
 
 Las denuncias de La más larga vienen de la versión anterior, solo donde las dos van por las mismas calles: `node carry-crime.mjs cache/larga-original.json larga`. El resto está en `crime_gaps` (59.7 de 177.5 km), así que su total es parcial.
+
+### Retos
+
+Un reto por mes (`#/retos`): La más larga en 12 pasos. Todos salen de Huipulco y cada mes terminan más lejos, hasta la ruta completa en diciembre. Dónde corta cada uno está en `retos.mjs`, y los textos en `src/data.ts`. Hay que volver a generarlos si cambia La más larga:
+
+```bash
+node retos.mjs && node make-index.mjs
+```
 
 ### Letras
 

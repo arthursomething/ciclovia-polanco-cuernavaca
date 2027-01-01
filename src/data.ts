@@ -35,9 +35,9 @@ export interface RouteData {
   crime_gaps?: [number, number][];
 }
 
-export type RouteId = 'cuernavaca' | 'circuito' | 'larga' | 'dinamos' | 'dinamos-polanco' | `letra-${string}`;
-/** La galería muestra un grupo a la vez: rutas para ir a un lugar, o rutas que dibujan una letra. */
-export type Group = 'rutas' | 'letras';
+export type RouteId = 'cuernavaca' | 'circuito' | 'larga' | 'dinamos-polanco' | `letra-${string}` | `reto-${string}`;
+/** La galería muestra un grupo a la vez: rutas para ir a un lugar, el reto de cada mes, o rutas que dibujan una letra. */
+export type Group = 'rutas' | 'retos' | 'letras';
 export interface WxPoint { name: string; short: string; lat: number; lon: number; ele: number }
 export interface RouteMeta {
   id: RouteId; group: Group; kind: string; title: string; heading: string; blurb: string; files: [string, string][]; wx: [WxPoint, WxPoint]; wxNote: string; loop: boolean;
@@ -47,7 +47,7 @@ export interface RouteMeta {
 type Raw = Omit<RouteMeta, 'id' | 'group' | 'kind' | 'title' | 'heading' | 'blurb' | 'files' | 'wx' | 'wxNote' | 'loop'> & { wx: { lat: number; lon: number; ele: number }[] };
 const I = index as unknown as Record<RouteId, Raw>;
 const make = (id: RouteId, t: Pick<RouteMeta, 'kind' | 'title' | 'heading' | 'blurb' | 'files' | 'wxNote' | 'loop'>, names: [string, string][]): RouteMeta =>
-  ({ id, group: id.startsWith('letra-') ? 'letras' : 'rutas', ...I[id], ...t, wx: I[id].wx.map((p, i) => ({ ...p, name: names[i][0], short: names[i][1] })) as [WxPoint, WxPoint] });
+  ({ id, group: id.startsWith('letra-') ? 'letras' : id.startsWith('reto-') ? 'retos' : 'rutas', ...I[id], ...t, wx: I[id].wx.map((p, i) => ({ ...p, name: names[i][0], short: names[i][1] })) as [WxPoint, WxPoint] });
 
 /** Las letras (y el 2027, que queda antes de la A) salen solas del índice: basta con generar src/data/routes/letra-<x>.json. */
 const letter = (id: RouteId): RouteMeta => {
@@ -57,6 +57,29 @@ const letter = (id: RouteId): RouteMeta => {
     wxNote: year ? 'Hoy y los próximos 4 días en la salida y la llegada.' : 'Hoy y los 4 días siguientes. Todas las letras están en el centro, así que comparten pronóstico.',
   }, [['Inicio', 'Salida'], loop ? ['Punto más lejano', 'Lejano'] : ['Fin', 'Llegada']]);
 };
+
+/** Un reto por mes, de enero a diciembre: La más larga en 12 pasos. Dónde corta cada uno está en pipeline/retos.mjs. */
+const RETOS: [mes: string, meta: string, corto: string, blurb: string][] = [
+  ['enero', 'Metro Lázaro Cárdenas', 'L. Cárdenas', 'Para empezar el año: de Huipulco al metro Lázaro Cárdenas, casi todo por Tlalpan y planito.'],
+  ['febrero', 'Ángel Urraza', 'Del Valle', 'Lo de enero y un poco más: bajas por Lázaro Cárdenas y terminas en la Del Valle.'],
+  ['marzo', 'Metro San Antonio Abad', 'San A. Abad', 'Le das la vuelta a la Del Valle y a la Narvarte, y cierras en San Antonio Abad, a un paso del Centro.'],
+  ['abril', 'Acueducto de Chapultepec', 'Chapultepec', 'Aquí ya cruzas el Centro: pasas por la Alameda y Garibaldi, y acabas en el acueducto.'],
+  ['mayo', 'Centro de Azcapotzalco', 'Azcapo', 'Subes al norte por la México-Tacuba hasta el centro de Azcapotzalco.'],
+  ['junio', 'Ángel de la Independencia', 'El Ángel', 'Medio año, medio camino. Te toca festejar en el Ángel.'],
+  ['julio', 'Metro San Pedro de los Pinos', 'San Pedro', 'El primero de más de 100 km. Pasas Polanco y Chapultepec, y terminas en San Pedro de los Pinos.'],
+  ['agosto', 'Metro Chilpancingo', 'Chilpancingo', 'El último planito: das la vuelta por la Condesa y la Roma, y llegas a Chilpancingo.'],
+  ['septiembre', 'Vía del tren, Unidad Independencia', 'U. Indep.', 'Dejas la ciudad plana y agarras la vía del tren a Cuernavaca. Ojo: aquí empieza la subida.'],
+  ['octubre', 'Parque Lineal, Ajusco', 'Ajusco', 'Ahora sí, a subir: por la ciclopista hasta el Parque Lineal del Ajusco.'],
+  ['noviembre', 'El Sifón', 'El Sifón', 'Ya en el bosque, hasta El Sifón. Llévate agua y algo para el frío.'],
+  ['diciembre', 'Fierro del Toro', 'F. del Toro', 'La más larga completa, de Huipulco a Fierro del Toro. Si llegaste hasta aquí, ya la tienes.'],
+];
+const reto = ([mes, meta, corto, blurb]: (typeof RETOS)[number], i: number): RouteMeta => make(`reto-${mes}`, {
+  kind: `Mes ${i + 1} de 12`, title: `Reto de ${mes}`, heading: `Reto de ${mes}`, loop: false, blurb,
+  files: [['Ruta (GPX)', `reto-${mes}.gpx`]],
+  wxNote: 'Hoy y los próximos 4 días en la salida y la llegada.' + (i < 8 ? '' : ' La llegada está más arriba que Huipulco: cuando llegas ya hace más frío.'),
+}, [['Huipulco', 'Salida'], [meta, corto]]);
+/** El reto del mes en curso, en la Ciudad de México. */
+export const retoActual = (): RouteId => `reto-${RETOS[+new Date().toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' }).slice(5, 7) - 1][0]}`;
 
 /** Para agregar una ruta: generar sus datos con pipeline/ y sumarla aquí. */
 export const ROUTES: RouteMeta[] = [
@@ -73,23 +96,18 @@ export const ROUTES: RouteMeta[] = [
     wxNote: 'Hoy y los próximos 4 días en la salida y en el punto más al sur del circuito.',
   }, [['Polanco', 'Polanco'], ['Extremo sur', 'Sur']]),
   make('larga', {
-    kind: 'Reto', title: 'La más larga', heading: 'La ruta más larga por ciclovía', loop: false,
+    kind: 'De punta a punta', title: 'La más larga', heading: 'La ruta más larga por ciclovía', loop: false,
     blurb: 'De Huipulco a Fierro del Toro, ya casi en Morelos. Cruzas toda la ciudad y al final subes el Ajusco.',
     files: [['Ruta (GPX)', 'larga.gpx']],
     wxNote: 'Hoy y los próximos 4 días en la salida y la llegada. Fierro del Toro está 700 m más arriba que Huipulco: cuando llegas ya hace más frío.',
   }, [['Huipulco', 'Salida'], ['Fierro del Toro', 'Llegada']]),
-  make('dinamos', {
-    kind: 'Reto', title: 'Huipulco a Los Dinamos', heading: 'De Huipulco a Los Dinamos, la larga', loop: false,
-    blurb: 'Cruzas la ciudad por ciclovía y subes hasta el Cuarto Dinamo. Los últimos 9 km son por la carretera del bosque.',
-    files: [['Ruta (GPX)', 'dinamos.gpx']],
-    wxNote: 'Hoy y los próximos 4 días en la salida y la llegada. El Cuarto Dinamo está más de 800 m arriba que Huipulco: cuando llegas ya hace más frío.',
-  }, [['Huipulco', 'Salida'], ['Cuarto Dinamo', 'Llegada']]),
   make('dinamos-polanco', {
-    kind: 'Reto', title: 'Polanco a Los Dinamos', heading: 'De Polanco a Los Dinamos', loop: false,
+    kind: 'Al bosque', title: 'Polanco a Los Dinamos', heading: 'De Polanco a Los Dinamos', loop: false,
     blurb: 'Sales del Museo Jumex, rodeas el centro y el sur por ciclovía y subes al Cuarto Dinamo. Los últimos 9 km son por carretera.',
     files: [['Ruta (GPX)', 'dinamos-polanco.gpx']],
     wxNote: 'Hoy y los próximos 4 días en la salida y la llegada. El Cuarto Dinamo está más de 800 m arriba que Polanco: cuando llegas ya hace más frío.',
   }, [['Museo Jumex', 'Salida'], ['Cuarto Dinamo', 'Llegada']]),
+  ...RETOS.map(reto),
   ...(Object.keys(I) as RouteId[]).filter((id) => id.startsWith('letra-')).sort().map(letter),
 ];
 

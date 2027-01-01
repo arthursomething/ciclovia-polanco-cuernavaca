@@ -49,7 +49,8 @@ export function showGroup(g: Group) {
   galleryL.clearLayers();
   galleryL.addLayer(endsL);
   dim = g === 'letras' ? 0.12 : 0.45; // las letras se enciman: solo se lee la elegida
-  ROUTES.filter((r) => r.group === g).forEach((r) => { const l = lines.get(r.id)!; [l.casing, l.line, l.hit].forEach((x) => galleryL.addLayer(x)); });
+  // Los retos van uno encima de otro: el más corto queda arriba, así al tocar un tramo se elige el primer mes que llega ahí
+  ROUTES.filter((r) => r.group === g).reverse().forEach((r) => { const l = lines.get(r.id)!; [l.casing, l.line, l.hit].forEach((x) => galleryL.addLayer(x)); });
 }
 let dim = 0.45;
 export function onRoutePick(fn: (id: RouteId) => void) { lines.forEach((l, id) => l.hit.on('click', () => fn(id))); }
@@ -60,11 +61,11 @@ export function highlight(id: RouteId) {
   ends(r.line, r.loop).forEach((m) => endsL.addLayer(m));
   lines.forEach((l, k) => {
     const on = k === id;
-    l.line.setStyle({ color: on ? C.accent : C.ink, weight: on ? 6 : 2.5, opacity: on ? 1 : dim });
+    l.line.setStyle({ color: on ? C.accent : C.ink, weight: on ? 6 : 2.5, opacity: on ? 1 : k.startsWith('reto-') && k !== 'reto-diciembre' ? 0 : dim });
     l.casing.setStyle({ opacity: on ? 0.95 : 0 });
   });
   const a = lines.get(id)!;
-  if (galleryL.hasLayer(a.line) && map.hasLayer(galleryL)) { a.casing.bringToFront(); a.line.bringToFront(); lines.forEach((l) => l.hit.bringToFront()); }
+  if (galleryL.hasLayer(a.line) && map.hasLayer(galleryL)) { a.casing.bringToFront(); a.line.bringToFront(); [...lines.values()].reverse().forEach((l) => l.hit.bringToFront()); }
 }
 
 // Área libre del mapa según el modo: galería (tarjetas abajo) o ruta (panel a la izquierda)

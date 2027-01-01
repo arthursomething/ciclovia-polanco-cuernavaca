@@ -19,6 +19,7 @@ import { closeSheet, HOJAS, initSheet, openSheet, type Hoja } from './hoja';
 /*
   Navegación (todo vive en el hash, para que el botón atrás y los enlaces directos funcionen)
     #/                    galería: el mapa con todas las rutas y sus tarjetas
+    #/retos               galería de los 12 retos del año
     #/letras              galería de las rutas que dibujan una letra
     #/larga               ruta abierta, pestaña Ruta
     #/larga/entrar        pestaña Dónde entrar
@@ -39,9 +40,9 @@ function parse(): Place {
   if (VIEWS.includes(p[0] as View)) return { route: 'cuernavaca', view: p[0] as View };
   if (HOJAS.includes(p[0] as Hoja)) return { route: null, view: 'ruta', group: 'rutas', hoja: p[0] as Hoja, sobre: p[1] };
   const route = ROUTES.find((r) => r.id === p[0])?.id ?? null;
-  return { route, view: route && VIEWS.includes(p[1] as View) ? (p[1] as View) : 'ruta', group: p[0] === 'letras' ? 'letras' : 'rutas' };
+  return { route, view: route && VIEWS.includes(p[1] as View) ? (p[1] as View) : 'ruta', group: p[0] === 'letras' || p[0] === 'retos' ? p[0] : 'rutas' };
 }
-const hashOf = ({ route, view, group, hoja, sobre }: Place) => (hoja ? `#/${hoja}${sobre ? '/' + sobre : ''}` : route ? `#/${route}${view === 'ruta' ? '' : '/' + view}` : group === 'letras' ? '#/letras' : '#/');
+const hashOf = ({ route, view, group, hoja, sobre }: Place) => (hoja ? `#/${hoja}${sobre ? '/' + sobre : ''}` : route ? `#/${route}${view === 'ruta' ? '' : '/' + view}` : group && group !== 'rutas' ? `#/${group}` : '#/');
 /** La galería de la que viene la ruta abierta. */
 const home = (): Place => ({ route: null, view: 'ruta', group: R.group });
 

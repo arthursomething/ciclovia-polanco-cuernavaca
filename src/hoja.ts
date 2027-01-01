@@ -46,7 +46,7 @@ export function closeSheet() {
 
 export function initSheet() {
   document.querySelectorAll<HTMLElement>('[data-hoja="apoyar"]').forEach((b) => { b.hidden = !HOJAS.includes('apoyar'); });
-  $('#s-route').innerHTML = '<option value="">Una ruta nueva</option>' + ([['rutas', 'Rutas'], ['letras', 'Letras']] as const)
+  $('#s-route').innerHTML = '<option value="">Una ruta nueva</option>' + ([['rutas', 'Rutas'], ['retos', 'Retos'], ['letras', 'Letras']] as const)
     .map(([g, n]) => `<optgroup label="${n}">${ROUTES.filter((r) => r.group === g).map((r) => `<option value="${r.id}">${r.title}</option>`).join('')}</optgroup>`).join('');
 
   $('#apoyo-prueba').hidden = APOYO_LISTO;
