@@ -11,6 +11,8 @@ interface Pin { s: Shop; m: L.Marker; near: { km: number; d: number } | null }
 
 const esc = (s: string) => s.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 const tel = (t: string) => (t ? `<a href="tel:+52${t}">${t.replace(/(\d\d)(\d{4})(\d{4})/, '$1 $2 $3')}</a>` : '');
+/** Búsqueda en Google Maps: ahí salen fotos, horario y si sigue abierto. No usa llave ni guarda nada de Google. */
+const gmaps = ([lat, lon, name, addr]: Shop) => `<a href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(addr ? `${name}, ${addr}, Ciudad de México` : `${name} ${lat},${lon}`)}" target="_blank" rel="noopener">Buscar en Google Maps</a>`;
 const WRENCH = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 13.5 8 8M13.6 4.6a3.6 3.6 0 1 1-2.2-2.2L9.6 4.3v2.1h2.1z"/></svg>';
 const icon = (far: boolean) => L.divIcon({ className: '', html: `<span class="taller${far ? ' far' : ''}">${WRENCH}</span>`, iconSize: [0, 0] });
 
@@ -20,7 +22,7 @@ let loading: Promise<Pin[]> | null = null;
 const load = () => (loading ??= import('../data/talleres.json').then((mod) => {
   pins = (mod.default as unknown as Shop[]).map((s) => {
     const pin: Pin = { s, near: null, m: L.marker([s[0], s[1]], { icon: icon(false), pane: 'talleres', keyboard: false }) };
-    pin.m.bindPopup(() => `<h4>${esc(s[2])}</h4>` + (pin.near ? `<div class="kv">a ${Math.round(pin.near.d)} m de la ruta · km ${pin.near.km.toFixed(1)}</div>` : '') + `<p>${[esc(s[3]), tel(s[4])].filter(Boolean).join('<br>') || 'Sin dirección registrada'}</p>`);
+    pin.m.bindPopup(() => `<h4>${esc(s[2])}</h4>` + (pin.near ? `<div class="kv">a ${Math.round(pin.near.d)} m de la ruta · km ${pin.near.km.toFixed(1)}</div>` : '') + `<p>${[esc(s[3]) || 'Sin dirección registrada', tel(s[4]), gmaps(s)].filter(Boolean).join('<br>')}</p>`);
     shopsL.addLayer(pin.m);
     return pin;
   });
@@ -67,7 +69,7 @@ export async function renderTalleres() {
   $('#shop-note').innerHTML = near.length
     ? `Hay <b>${fmt(near.length)}</b> a menos de ${NEAR} m de la ruta, en línea recta.${gap >= 3 ? ` El tramo más largo sin taller va del km <b>${stops[g - 1].toFixed(1)}</b> al <b>${stops[g].toFixed(1)}</b>: llévate cámara y bomba.` : ''}`
     : `No encontré talleres a menos de ${NEAR} m de esta ruta. Llévate cámara y bomba.`;
-  box.innerHTML = near.map(({ s, near: n }, i) => `<div class="item" tabindex="0" data-i="${i}">${post(n!.km)}<div><h3>${esc(s[2])}</h3><p>${[`a ${Math.round(n!.d)} m`, esc(s[3]), tel(s[4])].filter(Boolean).join(' · ')}</p></div></div>`).join('');
+  box.innerHTML = near.map(({ s, near: n }, i) => `<div class="item" tabindex="0" data-i="${i}">${post(n!.km)}<div><h3>${esc(s[2])}</h3><p>${[`a ${Math.round(n!.d)} m`, esc(s[3]), tel(s[4])].filter(Boolean).join(' · ')}<br>${gmaps(s)}</p></div></div>`).join('');
   box.querySelectorAll('a').forEach((a) => ['click', 'keydown'].forEach((e) => a.addEventListener(e, (ev) => ev.stopPropagation()))); // llamar no mueve el mapa
   bindItems(box, (el) => { const { s, m } = near[+el.dataset.i!]; map.closePopup(); flyTo(s[0], s[1], 17); map.once('moveend', () => { if (route === D && !is3d()) m.openPopup(); }); });
 }
