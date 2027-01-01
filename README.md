@@ -118,7 +118,7 @@ En las rutas (no en las letras) el botón **3D** abre el mapa con relieve, y **R
 
 ### Pasaporte de retos
 
-`#/pasaporte` le da a cada ciclista una tarjeta con 12 sellos y un QR, sin cuenta (`src/pasaporte.ts`). El código va en el enlace, así que guardar el enlace es guardar la tarjeta. El QR abre ese mismo enlace y sirve igual si un día la tarjeta pasa a Apple Wallet o Google Wallet.
+`#/pasaporte` le da a cada ciclista una tarjeta con 12 sellos y un QR, sin cuenta (`src/pasaporte.ts`). Pide un correo, uno por pasaporte, que no se verifica ni sale en la tarjeta: sirve para que el organizador la encuentre desde `#/sellar` si alguien pierde su enlace. El código va en el enlace, así que guardar el enlace es guardar la tarjeta. El QR abre ese mismo enlace y sirve igual si un día la tarjeta pasa a Apple Wallet o Google Wallet.
 
 Los sellos los pone un organizador: abre una vez `#/sellar/<clave>` en su teléfono y desde ahí escanea. La base revisa la clave en cada sello y solo guarda su hash, en la tabla `organizadores`. Para cambiarla, borrar la fila y poner otra:
 
@@ -126,7 +126,7 @@ Los sellos los pone un organizador: abre una vez `#/sellar/<clave>` en su teléf
 CLAVE=$(openssl rand -hex 24); echo "$CLAVE"; printf %s "$CLAVE" | sha256sum   # el hash va en clave_hash
 ```
 
-La clave nunca va en el repositorio. Las tablas están en `supabase/migrations/0009_pasaporte.sql`.
+La clave nunca va en el repositorio. Las tablas están en `supabase/migrations/0009_pasaporte.sql` y `0010_pasaporte_correo.sql`.
 
 ### Sugerencias y apoyo
 

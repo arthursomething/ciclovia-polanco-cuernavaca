@@ -214,11 +214,12 @@
       <div id="p-new" hidden>
         <p class="note">Son 12 retos y 12 sellos. Terminas el del mes, me enseñas tu QR y te pongo el sello.</p>
         <form id="p-form" class="t-form" novalidate>
+          <label class="wide">Tu correo<input id="p-mail" type="email" inputmode="email" maxlength="254" autocomplete="email" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
           <label class="wide">Tu apodo (opcional)<input id="p-nick" type="text" maxlength="30" autocomplete="off" autocorrect="off" spellcheck="false"></label>
-          <p class="note">No necesitas cuenta. Lo único que guardo es el apodo y tus sellos. Lo ve quien tenga tu QR o tu enlace.</p>
+          <p class="note">Tu correo solo lo veo yo, y lo uso para encontrar tu pasaporte si pierdes el enlace. El apodo y los sellos los ve quien tenga tu QR.</p>
           <button class="btn primary" id="p-create" type="submit">Crear mi pasaporte</button>
         </form>
-        <p class="note old">¿Ya tenías uno? Ábrelo con el enlace que guardaste.</p>
+        <p class="note old">¿Ya tenías uno? Ábrelo con el enlace que guardaste. Si lo perdiste, búscame y lo encuentro con tu correo.</p>
       </div>
       <p class="t-msg" id="p-msg" role="status"></p>
       <div class="pass-actions" id="p-admin" hidden>
@@ -246,7 +247,7 @@
         <div class="scan" id="x-view" hidden><video id="x-video" muted playsinline></video></div>
         <div class="pass-actions"><button class="btn primary" id="x-start" type="button">Abrir la cámara</button></div>
         <form id="x-form" class="t-form" novalidate>
-          <label class="wide">O escribe el código<input id="x-code" type="text" maxlength="120" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false"></label>
+          <label class="wide">O búscalo por correo o código<input id="x-code" type="text" maxlength="254" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false"></label>
           <button class="btn" type="submit">Buscar</button>
         </form>
       </div>

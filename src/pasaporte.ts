@@ -12,6 +12,7 @@ import { $ } from './ui';
 interface Pase { codigo: string; apodo: string | null; sellos: Record<string, string> }
 const RETOS = ROUTES.filter((r) => r.group === 'retos');
 const mes = (id: string) => id.slice(5);
+const MAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const CODE = /^[0-9A-HJKMNP-TV-Z]{16}$/;
 
 const store = (k: string) => ({
@@ -31,6 +32,7 @@ const linkOf = (code: string) => `${location.origin}${location.pathname}#/pasapo
 const ERR: Record<string, string> = {
   no_existe: 'No encontré ese pasaporte.',
   sin_permiso: 'Este teléfono ya no tiene permiso para sellar. Abre otra vez tu enlace de organizador.',
+  correo_invalido: 'Checa tu correo, parece que le falta algo.',
   apodo_invalido: 'Usa solo letras, números, espacios, puntos o guiones.',
   muchos_intentos: 'Se crearon muchos seguidos desde esta conexión. Espera un rato y vuelve a intentar.',
 };
@@ -243,11 +245,14 @@ export function initPasaporte(go: typeof open) {
   const save = $<HTMLButtonElement>('#p-create');
   $('#p-form').addEventListener('submit', async (ev) => {
     ev.preventDefault();
+    const correo = $<HTMLInputElement>('#p-mail').value.trim();
+    if (!MAIL.test(correo)) { say(ERR.correo_invalido, true); $('#p-mail').focus(); return; }
     const my = ticket, apodo = $<HTMLInputElement>('#p-nick').value.trim().replace(/’/g, "'");
     save.disabled = true;
     say('Creando…');
     try {
-      const code = await rpc<string>('crear_pasaporte', { p_apodo: apodo || null });
+      const code = await rpc<string | null>('crear_pasaporte', { p_correo: correo, p_apodo: apodo || null });
+      if (!code) { if (my === ticket) say('Ese correo ya tiene un pasaporte. Ábrelo con el enlace que guardaste, o búscame para encontrarlo.', true); return; }
       mio.set(code); // aunque ya se haya cerrado la hoja, para no perderlo
       if (my === ticket) open('pasaporte', code, true);
     } catch (e) { if (my === ticket) say(errText(e, 'No se pudo crear. Intenta otra vez.'), true); } finally { save.disabled = false; }
@@ -266,10 +271,18 @@ export function initPasaporte(go: typeof open) {
   $('#p-link').addEventListener('click', shareLink);
   $('#p-keep').addEventListener('click', () => { mio.set(pase!.codigo); mine(); say('Listo, este teléfono ya lo recuerda.'); });
   $('#x-start').addEventListener('click', startCam);
-  $('#x-form').addEventListener('submit', (ev) => {
+  $('#x-form').addEventListener('submit', async (ev) => {
     ev.preventDefault();
-    const code = codeOf($<HTMLInputElement>('#x-code').value);
-    if (!code) { sayScan('El código son 16 letras y números.', true); return; }
+    const my = ticket, text = $<HTMLInputElement>('#x-code').value.trim();
+    let code: string | null = codeOf(text);
+    if (MAIL.test(text)) {
+      sayScan('Buscando…');
+      try { code = await rpc<string | null>('buscar_pasaporte', { p_clave: clave.get(), p_correo: text }); }
+      catch (e) { if (my === ticket) sayScan(errText(e, 'No se pudo buscar. Revisa tu conexión e intenta otra vez.'), true); return; }
+      if (my !== ticket) return;
+      if (!code) { sayScan('No hay un pasaporte con ese correo.', true); return; }
+    }
+    if (!code) { sayScan('Escribe el correo completo, o las 16 letras y números del código.', true); return; }
     $<HTMLInputElement>('#x-code').value = '';
     open('pasaporte', code);
   });

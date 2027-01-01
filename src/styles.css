@@ -428,18 +428,16 @@ footer { padding: 10px 22px 12px; border-top: 1px solid var(--line); font-size: 
 .stamps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: 18px 0; }
 .stamp {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; aspect-ratio: 1; min-width: 0; padding: 0;
-  border: 1.5px dashed var(--faint); border-radius: 50%; background: none; color: var(--muted);
+  border: 1.5px dashed var(--faint); border-radius: 8px; background: none; color: var(--muted);
 }
 .stamp b { font: 500 10px/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; }
 .stamp span { font: 600 20px/1 var(--f-ui); letter-spacing: -.04em; }
 .stamp i { font: 500 9px/1 var(--f-mono); }
-.stamp.on { border: 2px solid var(--accent); background: var(--accent); color: #fff; transform: rotate(-7deg); }
-.stamp.on:nth-child(3n) { transform: rotate(6deg); }
-.stamp.on:nth-child(4n + 2) { transform: rotate(3deg); }
+.stamp.on { border: 2px solid var(--accent); background: var(--accent); color: #fff; }
 .stamp.fresh { animation: stamp .5s var(--ease); }
 @keyframes stamp { from { scale: 1.9; opacity: 0; } }
 button.stamp { cursor: pointer; }
-button.stamp[aria-pressed="true"] { outline: 2.5px solid var(--ink); outline-offset: 2px; border-radius: 50%; }
+button.stamp[aria-pressed="true"] { outline: 2.5px solid var(--ink); outline-offset: 2px; border-radius: 8px; }
 .pass-facts { display: flex; justify-content: space-between; }
 .pass-facts div:last-child { text-align: right; }
 .pass-facts span { display: block; font: 500 10.5px/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
