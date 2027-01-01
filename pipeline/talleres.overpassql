@@ -4,4 +4,4 @@
   nwr["amenity"="bicycle_repair_station"];
   nwr["service:bicycle:repair"="yes"];
 );
-out center;
+out center meta;
